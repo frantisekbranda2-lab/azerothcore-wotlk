@@ -1,0 +1,272 @@
+/*
+ * Hero Defense - most mezi hacky hry (hd_core_hooks.h) a udalostmi AzerothCore.
+ *
+ * Ve vmangos volalo hacky primo upravene jadro. AzerothCore ma pro vetsinu z nich skriptove
+ * udalosti, takze jadro neni potreba menit:
+ *
+ *   hacek                    udalost AzerothCore
+ *   AddonCommand, Chat       PlayerScript::OnPlayerBeforeSendChatMessage (+ OnPlayerCanUseChat: prikaz
+ *                            addonu se dal nikomu neposila)
+ *   SpellCast, SpellCastAt   PlayerScript::OnPlayerSpellCast
+ *   TeleportAllowed          PlayerScript::OnPlayerBeforeTeleport
+ *   PlayerFaction            PlayerScript::OnPlayerUpdateFaction
+ *   Repop                    PlayerScript::OnPlayerCanRepopAtGraveyard
+ *   ItemUse                  PlayerScript::OnPlayerCanCastItemUseSpell
+ *   DamageTaken              UnitScript::ModifySpellDamageTaken, ModifyMeleeDamage, ModifyPeriodicDamageAurasTick
+ *   PeriodicTick             UnitScript::ModifyPeriodicDamageAurasTick
+ *   BlockRepop               ServerScript::CanPacketReceive (CMSG_REPOP_REQUEST)
+ *   NoAutoAttack             ServerScript::CanPacketReceive (CMSG_ATTACKSWING)
+ *   VendorAllowed, VendorList  ServerScript::CanPacketReceive (CMSG_LIST_INVENTORY)
+ *   VendorAllowed, VendorBuy   ServerScript::CanPacketReceive (CMSG_BUY_ITEM, CMSG_BUY_ITEM_IN_SLOT)
+ *   CharEnum                 ServerScript::OnPacketSent (SMSG_CHAR_ENUM)
+ *
+ * Zatim nenapojene (AzerothCore pro ne udalost nema, bude potreba mala uprava jadra ve forku):
+ *   HeroSpellCrit, HeroCritBonusPct (sance a sila kritickeho zasahu hrdiny), SpellCoeff (koeficient
+ *   sily kouzel; pouziva ho jen HdSpellPowerBonus), SureHit (utok na nepritele hry nemine),
+ *   SpellDamage a SpellHitDamage (poskozeni kouzla po vypoctu a pred pohlcenim), MeleeHit (rana zbrani).
+ */
+
+#include "hd_compat.h"
+#include "hd_defs.h"
+#include "WorldSessionMgr.h"
+
+namespace
+{
+    // Prikaz addonu Hero Defense: radek chatu v jazyce LANG_ADDON, ktery zacina "HD<TAB>".
+    bool IsHdAddonCommand(uint32 lang, std::string const& msg)
+    {
+        return lang == LANG_ADDON && msg.compare(0, 3, "HD\t") == 0;
+    }
+
+    class HdPlayerBridge : public PlayerScript
+    {
+    public:
+        HdPlayerBridge() : PlayerScript("hd_player_bridge") {}
+
+        void OnPlayerBeforeSendChatMessage(Player* pPlayer, uint32& /*type*/, uint32& lang, std::string& msg) override
+        {
+            if (!pPlayer)
+                return;
+            if (lang == LANG_ADDON)
+            {
+                if (HeroDefense_AddonCommand && IsHdAddonCommand(lang, msg))
+                    HeroDefense_AddonCommand(pPlayer, msg.substr(3));
+                return;
+            }
+            if (HeroDefense_Chat)
+                HeroDefense_Chat(pPlayer, msg);
+        }
+
+        // Prikaz addonu je jen pro server: do skupiny, gildy ani septem se dal neposila.
+        bool OnPlayerCanUseChat(Player*, uint32, uint32 lang, std::string& msg) override { return !IsHdAddonCommand(lang, msg); }
+        bool OnPlayerCanUseChat(Player*, uint32, uint32 lang, std::string& msg, Player*) override { return !IsHdAddonCommand(lang, msg); }
+        bool OnPlayerCanUseChat(Player*, uint32, uint32 lang, std::string& msg, Group*) override { return !IsHdAddonCommand(lang, msg); }
+        bool OnPlayerCanUseChat(Player*, uint32, uint32 lang, std::string& msg, Guild*) override { return !IsHdAddonCommand(lang, msg); }
+        bool OnPlayerCanUseChat(Player*, uint32, uint32 lang, std::string& msg, Channel*) override { return !IsHdAddonCommand(lang, msg); }
+
+        void OnPlayerSpellCast(Player* pPlayer, Spell* pSpell, bool /*skipCheck*/) override
+        {
+            if (!pPlayer || !pSpell || pSpell->IsTriggered())
+                return;
+            SpellInfo const* pInfo = pSpell->GetSpellInfo();
+            Unit* pTarget = pSpell->m_targets.GetUnitTarget();
+            if (HeroDefense_SpellCast)
+                HeroDefense_SpellCast(pPlayer, pInfo, pTarget);
+            if (HeroDefense_SpellCastAt)
+            {
+                bool const hasDest = pSpell->m_targets.HasDst();
+                WorldLocation const* pDest = hasDest ? pSpell->m_targets.GetDstPos() : nullptr;
+                HeroDefense_SpellCastAt(pPlayer, pInfo, pTarget, pDest != nullptr,
+                    pDest ? pDest->GetPositionX() : 0.0f, pDest ? pDest->GetPositionY() : 0.0f,
+                    pDest ? pDest->GetPositionZ() : 0.0f);
+            }
+        }
+
+        bool OnPlayerBeforeTeleport(Player* pPlayer, uint32 mapId, float x, float y, float z, float /*o*/,
+                                    uint32 /*options*/, Unit* /*target*/) override
+        {
+            return !HeroDefense_TeleportAllowed || HeroDefense_TeleportAllowed(pPlayer, mapId, x, y, z);
+        }
+
+        void OnPlayerUpdateFaction(Player* pPlayer) override
+        {
+            if (HeroDefense_PlayerFaction)
+                if (uint32 const faction = HeroDefense_PlayerFaction(pPlayer))
+                    pPlayer->SetFaction(faction);
+        }
+
+        bool OnPlayerCanRepopAtGraveyard(Player* pPlayer) override
+        {
+            // true = normalni presun na hrbitov; hra vraci true, kdyz oziveni resi sama.
+            return !(HeroDefense_Repop && pPlayer && !pPlayer->IsAlive() && HeroDefense_Repop(pPlayer));
+        }
+
+        bool OnPlayerCanCastItemUseSpell(Player* pPlayer, Item* pItem, SpellCastTargets const& /*targets*/,
+                                         uint8 /*castCount*/, uint32 /*glyphIndex*/) override
+        {
+            // false = kouzlo itemu se nesesle; hra vraci true, kdyz pouziti itemu vyridila (knizka kouzel).
+            return !(HeroDefense_ItemUse && pPlayer && pItem && HeroDefense_ItemUse(pPlayer, pItem));
+        }
+    };
+
+    class HdUnitBridge : public UnitScript
+    {
+    public:
+        HdUnitBridge() : UnitScript("hd_unit_bridge") {}
+
+        void ModifySpellDamageTaken(Unit* pTarget, Unit* pAttacker, int32& damage, SpellInfo const* pSpell) override
+        {
+            if (HeroDefense_DamageTaken && pTarget && damage > 0)
+                damage = int32(float(damage) * HeroDefense_DamageTaken(pTarget, pAttacker,
+                    pSpell ? uint32(pSpell->GetSchoolMask()) : uint32(SPELL_SCHOOL_MASK_NORMAL)));
+        }
+
+        void ModifyMeleeDamage(Unit* pTarget, Unit* pAttacker, uint32& damage) override
+        {
+            if (HeroDefense_DamageTaken && pTarget && damage)
+                damage = uint32(float(damage) * HeroDefense_DamageTaken(pTarget, pAttacker, uint32(SPELL_SCHOOL_MASK_NORMAL)));
+        }
+
+        void ModifyPeriodicDamageAurasTick(Unit* pTarget, Unit* pAttacker, uint32& damage, SpellInfo const* pSpell) override
+        {
+            if (HeroDefense_DamageTaken && pTarget && damage)
+                damage = uint32(float(damage) * HeroDefense_DamageTaken(pTarget, pAttacker,
+                    pSpell ? uint32(pSpell->GetSchoolMask()) : uint32(SPELL_SCHOOL_MASK_NORMAL)));
+            if (HeroDefense_PeriodicTick && pTarget && pSpell && damage)
+                HeroDefense_PeriodicTick(pAttacker, pTarget, pSpell, damage);
+        }
+    };
+
+    class HdServerBridge : public ServerScript
+    {
+    public:
+        HdServerBridge() : ServerScript("hd_server_bridge") {}
+
+        bool CanPacketReceive(WorldSession* pSession, WorldPacket const& packet) override
+        {
+            Player* pPlayer = pSession ? pSession->GetPlayer() : nullptr;
+            if (!pPlayer || !pPlayer->IsInWorld())
+                return true;
+
+            switch (packet.GetOpcode())
+            {
+                case CMSG_REPOP_REQUEST:
+                    // Hrdina v bezici hre zustane lezet, ozije na konci kola.
+                    if (HeroDefense_BlockRepop && !pPlayer->IsAlive() && !pPlayer->HasPlayerFlag(PLAYER_FLAGS_GHOST)
+                        && HeroDefense_BlockRepop(pPlayer))
+                        return false;
+                    break;
+                case CMSG_ATTACKSWING:
+                    // Hrdina normalnim utokem zbrani neutoci: klientovi se utok zase vypne.
+                    if (HeroDefense_NoAutoAttack && HeroDefense_NoAutoAttack(pPlayer))
+                    {
+                        WorldPacket copy(packet);
+                        ObjectGuid guid;
+                        copy >> guid;
+                        pPlayer->SendAttackSwingCancelAttack();
+                        if (Unit* pEnemy = ObjectAccessor::GetUnit(*pPlayer, guid))
+                            pPlayer->SendMeleeAttackStop(pEnemy);
+                        return false;
+                    }
+                    break;
+                case CMSG_LIST_INVENTORY:
+                {
+                    if (!HeroDefense_VendorAllowed && !HeroDefense_VendorList)
+                        break;
+                    WorldPacket copy(packet);
+                    ObjectGuid guid;
+                    copy >> guid;
+                    Creature* pVendor = pPlayer->GetNPCIfCanInteractWith(guid, UNIT_NPC_FLAG_VENDOR);
+                    if (!pVendor)
+                        break;
+                    if (HeroDefense_VendorAllowed && !HeroDefense_VendorAllowed(pPlayer, pVendor))
+                        return false;
+                    if (HeroDefense_VendorList && HeroDefense_VendorList(pPlayer, pVendor))
+                        return false;   // nabidku poslala hra
+                    break;
+                }
+                case CMSG_BUY_ITEM:
+                case CMSG_BUY_ITEM_IN_SLOT:
+                {
+                    if (!HeroDefense_VendorAllowed && !HeroDefense_VendorBuy)
+                        break;
+                    WorldPacket copy(packet);
+                    ObjectGuid guid;
+                    uint32 item = 0;
+                    copy >> guid >> item;
+                    Creature* pVendor = pPlayer->GetNPCIfCanInteractWith(guid, UNIT_NPC_FLAG_VENDOR);
+                    if (!pVendor)
+                        break;
+                    if (HeroDefense_VendorAllowed && !HeroDefense_VendorAllowed(pPlayer, pVendor))
+                        return false;
+                    // Misto v batohu vybere server (NULL_BAG), jako u nakupu pravym tlacitkem.
+                    if (HeroDefense_VendorBuy && HeroDefense_VendorBuy(pPlayer, pVendor, item, NULL_BAG, NULL_SLOT))
+                        return false;   // nakup vyridila hra
+                    break;
+                }
+                default:
+                    break;
+            }
+            return true;
+        }
+
+        void OnPacketSent(WorldSession* pSession, WorldPacket const& packet) override
+        {
+            // Hned za seznamem postav data pro menu klienta (statistiky hrdinu, zebricek).
+            // Radky se odesilaji az po navratu z teto udalosti (m_sending brani zacykleni:
+            // i ony prochazeji pres OnPacketSent).
+            if (packet.GetOpcode() != SMSG_CHAR_ENUM || !HeroDefense_CharEnum || !pSession || m_sending)
+                return;
+            m_pending.push_back(pSession->GetAccountId());
+        }
+
+        // Odlozene radky menu: vola se z WorldScript nize jednou za tik.
+        void Flush()
+        {
+            if (m_pending.empty())
+                return;
+            std::vector<uint32> accounts;
+            accounts.swap(m_pending);
+            m_sending = true;
+            for (uint32 accountId : accounts)
+                if (WorldSession* pSession = sWorldSessionMgr->FindSession(accountId))
+                    if (HeroDefense_CharEnum)
+                        HeroDefense_CharEnum(pSession);
+            m_sending = false;
+        }
+
+    private:
+        std::vector<uint32> m_pending;
+        bool m_sending = false;
+    };
+
+    HdServerBridge* g_serverBridge = nullptr;
+
+    class HdWorldBridge : public WorldScript
+    {
+    public:
+        HdWorldBridge() : WorldScript("hd_world_bridge") {}
+
+        // Okoli hradu se nahraje hned po startu serveru: hrad (aktivni objekt) pak mapu drzi
+        // nahranou a lobby existuje driv, nez prijde prvni hrac.
+        void OnStartup() override
+        {
+            if (Map* pMap = sMapMgr->CreateBaseMap(HeroDefense::HD_CASTLE_MAP))
+                pMap->LoadGrid(HeroDefense::HD_CASTLE_X, HeroDefense::HD_CASTLE_Y);
+        }
+
+        void OnUpdate(uint32 /*diff*/) override
+        {
+            if (g_serverBridge)
+                g_serverBridge->Flush();
+        }
+    };
+}
+
+void AddSC_hd_core_bridge()
+{
+    new HdPlayerBridge();
+    new HdUnitBridge();
+    g_serverBridge = new HdServerBridge();
+    new HdWorldBridge();
+}
