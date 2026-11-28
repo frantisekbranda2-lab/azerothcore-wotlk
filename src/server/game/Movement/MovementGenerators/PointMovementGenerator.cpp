@@ -88,7 +88,11 @@ void PointMovementGenerator<T>::DoInitialize(T* unit)
             i_y += 0.2f * std::sin(unit->GetOrientation());
         }
 
-        init.MoveTo(i_x, i_y, i_z, true);
+        // Hero Defense (mod-hero-defense): a caller that asked for no path gets a straight line to the
+        // point it named. Upstream searched the navmesh here anyway and took the height from the
+        // server's map; the Hero Defense arenas stand on terrain only the client draws (a plateau
+        // 5 yd above the map), so its units ended up under the ground.
+        init.MoveTo(i_x, i_y, i_z, false);
     }
     if (speed > 0.0f)
         init.SetVelocity(speed);
@@ -222,7 +226,7 @@ bool PointMovementGenerator<T>::DoUpdate(T* unit, uint32 diff)
             }
         }
         else
-            init.MoveTo(i_x, i_y, i_z, true);
+            init.MoveTo(i_x, i_y, i_z, _generatePath); // Hero Defense: no path asked for, no path made (see DoInitialize)
 
         if (speed > 0.0f) // Default value for point motion type is 0.0, if 0.0 spline will use GetSpeed on unit
             init.SetVelocity(speed);

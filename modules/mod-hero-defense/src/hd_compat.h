@@ -76,9 +76,23 @@ inline float HdDisplayScale(CreatureTemplate const* pInfo)
 // ---- pohyb -------------------------------------------------------------------------------
 // Primo do bodu, bez hledani cesty: teren oblasti hry zna jen nas klient, navigacni site serveru
 // jsou z puvodniho terenu a vysku (z) pocita hra sama. speed 0 = rychlost jednotky.
+// POZOR: spoleha na upravu jadra v nasem forku (PointMovementGenerator.cpp): puvodni AzerothCore
+// cestu hledal i s generatePath = false a vysku bral z mapy serveru, jednotky pak byly pod plosinou areny.
 inline void HdMovePoint(Unit* pUnit, uint32 id, float x, float y, float z, float speed = 0.0f)
 {
     pUnit->GetMotionMaster()->MovePoint(id, x, y, z, FORCED_MOVEMENT_NONE, speed, 0.0f, false, true);
+}
+
+// Mrtvola zustane tam, kde jednotka padla. AzerothCore necha mrtvou jednotku, ktera je nad vyskou mapy
+// serveru, spadnout na zem (Creature::setDeathState -> MoveFall); arena je ale na plosine, kterou zna jen
+// klient, a mrtvola (i s koristi) by skoncila pod terenem. Volat na zacatku JustDied: pad uz je spusteny,
+// poloha se jeste nezmenila.
+inline void HdKeepDeathHeight(Creature* pCreature)
+{
+    float const z = pCreature->GetPositionZ();
+    pCreature->GetMotionMaster()->MovementExpiredOnSlot(MOTION_SLOT_CONTROLLED, false);
+    pCreature->RemoveUnitMovementFlag(MOVEMENTFLAG_FALLING);
+    pCreature->NearTeleportTo(pCreature->GetPositionX(), pCreature->GetPositionY(), z, pCreature->GetOrientation());
 }
 
 // ---- korist ------------------------------------------------------------------------------

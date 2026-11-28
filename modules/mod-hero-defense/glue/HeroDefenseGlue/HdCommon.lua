@@ -1,0 +1,253 @@
+-- Hero Defense: spolecne prvky menu (glue). Vzhled jako UI ve hre (addon Skin.lua, styl karet
+-- Azeroth Survivors): tmave panely s ostrymi rohy, jemnym prechodem a tenkym matne zlatym ramem,
+-- nadpis na stitku pres horni hranu, tlacitka jako male panely (pod mysi se rozsviti). Vse jen
+-- z bile textury WHITE8X8 (ram = backdrop s hranou 2 px), bez souboru addonu. Nadpisy pismem Morpheus.
+-- Lua 5.1 klienta 3.3.5a (handlery dostavaji self, event, ...). Fonty bez ceske diakritiky.
+
+HDG = {};
+
+-- Klient 1.12 mel pro menu vlastni funkce na CVary "hd*" (menu tam GetCVar/SetCVar nemelo). Menu
+-- 3.3.5a je ma, jmena zustavaji kvuli skriptum.
+if ( not HeroDefense_GetCVar and GetCVar ) then
+    function HeroDefense_GetCVar(name) return GetCVar(name); end
+    function HeroDefense_SetCVar(name, value) SetCVar(name, value); end
+end
+if ( not getglobal ) then
+    function getglobal(name) return _G[name]; end
+end
+
+HDG.TITLE_FONT = "Fonts\\MORPHEUS.TTF";
+HDG.DIVIDER_HEIGHT = 1;
+
+-- Barvy class (nasich 5 class podle puvodniho souboru class; Shaman od changelogu 123).
+HDG.CLASS = {
+    WARRIOR = { name = "Melee",  r = 0.78, g = 0.61, b = 0.43, role = "Role: tank, poskozeni zblizka",
+                text = "Boj nablizko, stit nebo dve zbrane. Drzi nepratele na miste a brani vychod z areny." },
+    HUNTER  = { name = "Ranged", r = 0.67, g = 0.83, b = 0.45, role = "Role: poskozeni na dalku",
+                text = "Luk a puska bez munice. Strili z bezpecne vzdalenosti, znacky a zpomaleni." },
+    MAGE    = { name = "Spell",  r = 0.25, g = 0.78, b = 0.92, role = "Role: burst, plosne poskozeni",
+                text = "Kouzla s okamzitym poskozenim a plosne utoky. Kontroluje davy nepratel." },
+    WARLOCK = { name = "DoT",    r = 0.53, g = 0.53, b = 0.93, role = "Role: poskozeni v case",
+                text = "Kletby a poskozeni v case. Oznaci cele vlny a necha je dohorivat." },
+    SHAMAN  = { name = "Shaman", r = 0.0,  g = 0.44, b = 0.87, role = "Role: poskozeni zblizka nebo podpora",
+                text = "Dve sekery, nebo hul a totemy. Bojuje zblizka (Enhancement), nebo leci a posiluje jednotky (Restoration)." },
+};
+-- Poradi jako seznam class v klientu (benilla chr_classes.rs HD_CLASS_NAMES): index = SetSelectedClass.
+HDG.CLASS_ORDER = { "WARRIOR", "HUNTER", "MAGE", "WARLOCK", "SHAMAN" };
+
+-- Ikony class z puvodni textury tvorby postavy.
+HDG.CLASS_ICONS = "Interface\\Glues\\CharacterCreate\\UI-CharacterCreate-Classes";
+HDG.CLASS_TCOORDS = {
+    WARRIOR = { 0, 0.25, 0, 0.25 },
+    MAGE    = { 0.25, 0.49609375, 0, 0.25 },
+    HUNTER  = { 0, 0.25, 0.25, 0.5 },
+    SHAMAN  = { 0.25, 0.49609375, 0.25, 0.5 },
+    WARLOCK = { 0.7421875, 0.98828125, 0.25, 0.5 },
+};
+
+-- Barvy jako Skin.lua addonu.
+HDG.WHITE = "Interface\\Buttons\\WHITE8X8";
+HDG.RING = { 0.55, 0.45, 0.27 };
+HDG.RING_HOVER = { 0.85, 0.7, 0.4 };
+HDG.RING_OFF = { 0.3, 0.29, 0.27 };
+
+-- Ostry ram 2 px (hrana backdropu z bile textury, barvi ji SetBackdropBorderColor).
+HDG.EDGE_BACKDROP = {
+    edgeFile = "Interface\\Buttons\\WHITE8X8",
+    tile = false, edgeSize = 2,
+    insets = { left = 2, right = 2, top = 2, bottom = 2 },
+};
+-- Slot (polozka seznamu, karta class, statistika): tmava vypln a tenky ram.
+HDG.SLOT_BACKDROP = {
+    bgFile = "Interface\\Buttons\\WHITE8X8",
+    edgeFile = "Interface\\Buttons\\WHITE8X8",
+    tile = false, edgeSize = 2,
+    insets = { left = 2, right = 2, top = 2, bottom = 2 },
+};
+-- Barvy slotu: normalni a vybrany.
+HDG.SLOT_BG = { 0.05, 0.045, 0.04, 0.85 };
+HDG.SLOT_BG_ON = { 0.16, 0.12, 0.06, 0.95 };
+
+-- Svisly prechod textury (nahore top, dole bottom).
+local function Gradient(t, top, bottom)
+    t:SetGradientAlpha("VERTICAL", bottom[1], bottom[2], bottom[3], bottom[4], top[1], top[2], top[3], top[4]);
+end
+
+-- Panel: tmavy prechod shora dolu (nahore nadech zlate), ostry matne zlaty ram.
+function HDG.Panel(name, parent, width, height)
+    local f = CreateFrame("Frame", name, parent);
+    f:SetWidth(width);
+    f:SetHeight(height);
+    local fill = f:CreateTexture(nil, "BACKGROUND");
+    fill:SetTexture(HDG.WHITE);
+    fill:SetAllPoints(f);
+    Gradient(fill, { 0.08, 0.07, 0.04, 0.92 }, { 0.02, 0.018, 0.016, 0.92 });
+    f:SetBackdrop(HDG.EDGE_BACKDROP);
+    f:SetBackdropBorderColor(HDG.RING[1], HDG.RING[2], HDG.RING[3], 0.9);
+    return f;
+end
+
+function HDG.Slot(name, parent, width, height)
+    local f = CreateFrame("Frame", name, parent);
+    f:SetWidth(width);
+    f:SetHeight(height);
+    f:SetBackdrop(HDG.SLOT_BACKDROP);
+    HDG.SlotColors(f, false);
+    return f;
+end
+
+-- Barvy slotu podle vyberu (karta class, hrdina v seznamu).
+function HDG.SlotColors(f, on)
+    local bg = on and HDG.SLOT_BG_ON or HDG.SLOT_BG;
+    local ring = on and HDG.RING_HOVER or HDG.RING;
+    f:SetBackdropColor(bg[1], bg[2], bg[3], bg[4]);
+    f:SetBackdropBorderColor(ring[1], ring[2], ring[3]);
+end
+
+-- Text: font glue (zlaty GlueFontNormal, bily GlueFontHighlight...).
+function HDG.Text(parent, font, point, rel, relPoint, x, y)
+    local t = parent:CreateFontString(nil, "OVERLAY", font or "GlueFontNormal");
+    t:SetPoint(point, rel, relPoint, x or 0, y or 0);
+    return t;
+end
+
+-- Nadpis pismem Morpheus, zlaty s obrysem.
+function HDG.Title(parent, size, point, rel, relPoint, x, y)
+    local t = HDG.Text(parent, "GlueFontNormal", point, rel, relPoint, x, y);
+    t:SetFont(HDG.TITLE_FONT, size or 20, "OUTLINE");
+    t:SetTextColor(1, 0.82, 0);
+    t:SetShadowColor(0, 0, 0, 1);
+    t:SetShadowOffset(2, -2);
+    return t;
+end
+
+-- Oddelovac sekci: tenka matne zlata linka (1 px).
+function HDG.Divider(parent, width, point, rel, relPoint, x, y)
+    local t = parent:CreateTexture(nil, "ARTWORK");
+    t:SetTexture(HDG.WHITE);
+    t:SetVertexColor(HDG.RING[1], HDG.RING[2], HDG.RING[3], 0.6);
+    t:SetWidth(width);
+    t:SetHeight(HDG.DIVIDER_HEIGHT);
+    t:SetPoint(point, rel, relPoint, x or 0, (y or 0) + 14);
+    return t;
+end
+
+-- Hlavicka panelu: stitek s nadpisem pres horni hranu (13 px nad ni), sirka podle textu.
+local tabs = {};
+function HDG.Header(parent, text, width)
+    local h = CreateFrame("Frame", nil, parent);
+    h:SetHeight(24);
+    h:SetWidth(120);
+    h:SetPoint("TOP", parent, "TOP", 0, 13);
+    local fill = h:CreateTexture(nil, "BACKGROUND");
+    fill:SetTexture(HDG.WHITE);
+    fill:SetAllPoints(h);
+    Gradient(fill, { 0.14, 0.11, 0.06, 0.96 }, { 0.06, 0.05, 0.03, 0.96 });
+    h:SetBackdrop(HDG.EDGE_BACKDROP);
+    h:SetBackdropBorderColor(HDG.RING[1], HDG.RING[2], HDG.RING[3], 0.9);
+    local t = HDG.Text(h, "GlueFontNormal", "CENTER", h, "CENTER", 0, 0);
+    t:SetText(text);
+    table.insert(tabs, { h = h, t = t });
+    return h, t;
+end
+
+-- Tlacitko: maly panel jako tlacitka ve hre (puvodni cervene textury pryc). big = vetsi pismo.
+local buttons = {};
+local BUTTON = { { 0.13, 0.1, 0.055, 0.95 }, { 0.05, 0.04, 0.025, 0.95 } };
+local HOVER = { { 0.22, 0.17, 0.085, 0.97 }, { 0.09, 0.07, 0.035, 0.97 } };
+local OFF = { { 0.08, 0.08, 0.075, 0.9 }, { 0.04, 0.04, 0.04, 0.9 } };
+
+local function Paint(b, state)
+    local c, ring = BUTTON, HDG.RING;
+    if ( state == "hover" ) then c, ring = HOVER, HDG.RING_HOVER;
+    elseif ( state == "off" ) then c, ring = OFF, HDG.RING_OFF; end
+    Gradient(b.hdFill, c[1], c[2]);
+    b:SetBackdropBorderColor(ring[1], ring[2], ring[3], 1);
+    b.hdState = state;
+end
+
+-- Prestylovat existujici glue tlacitko (nase i puvodni, napr. Login).
+function HDG.StyleButton(b)
+    if ( not b or b.hdFill ) then return; end
+    for _, get in pairs({ "GetNormalTexture", "GetPushedTexture", "GetDisabledTexture", "GetHighlightTexture" }) do
+        local t = b[get] and b[get](b);
+        if ( t ) then t:SetTexture(nil); t:SetAlpha(0); end
+    end
+    -- Glow sablony (GlueButtonTemplate ma pulzujici zari) pryc.
+    local name = b:GetName();
+    local glow = name and getglobal(name.."Glow");
+    if ( glow ) then glow:SetAlpha(0); end
+    local fill = b:CreateTexture(nil, "BACKGROUND");
+    fill:SetTexture(HDG.WHITE);
+    fill:SetAllPoints(b);
+    b.hdFill = fill;
+    b:SetBackdrop(HDG.EDGE_BACKDROP);
+    -- Stejne pismo na vsech tlacitkach (male glue tlacitko ma mensi).
+    if ( b.SetNormalFontObject ) then
+        b:SetNormalFontObject(GlueFontNormal);
+        b:SetHighlightFontObject(GlueFontHighlight);
+    end
+    Paint(b, "on");
+    table.insert(buttons, b);
+end
+
+function HDG.Button(name, parent, text, width, height, big)
+    local b = CreateFrame("Button", name, parent, big and "GlueButtonTemplate" or "GlueButtonSmallTemplate");
+    if ( width ) then b:SetWidth(width); end
+    if ( height ) then b:SetHeight(height); end
+    HDG.StyleButton(b);
+    b:SetText(text);
+    return b;
+end
+
+-- Prestylovat editacni pole glue: puvodni textury ramu pryc, tmava vypln a tenky ram.
+function HDG.StyleEdit(e)
+    if ( not e or e.hdEdit ) then return; end
+    e.hdEdit = true;
+    local regions = { e:GetRegions() };
+    for _, r in pairs(regions) do
+        if ( r:GetObjectType() == "Texture" ) then r:SetAlpha(0); end
+    end
+    e:SetBackdrop(HDG.SLOT_BACKDROP);
+    HDG.SlotColors(e, false);
+end
+
+local function Over(f)
+    local l, r, t, bt = f:GetLeft(), f:GetRight(), f:GetTop(), f:GetBottom();
+    if ( not l ) then return false; end
+    local x, y = GetCursorPosition();
+    local s = f:GetEffectiveScale();
+    x, y = x / s, y / s;
+    return x >= l and x <= r and y >= bt and y <= t;
+end
+
+-- Stav tlacitek (pod mysi, vypnute) a sirka stitku nadpisu.
+local driver = CreateFrame("Frame", "HdgSkinDriver", GlueParent);
+driver:SetScript("OnUpdate", function()
+    for _, b in pairs(buttons) do
+        if ( b:IsVisible() ) then
+            local state = "on";
+            if ( b.IsEnabled and not b:IsEnabled() ) then state = "off";
+            elseif ( Over(b) ) then state = "hover"; end
+            if ( state ~= b.hdState ) then Paint(b, state); end
+        end
+    end
+    for _, e in pairs(tabs) do
+        if ( e.h:IsVisible() ) then
+            local w = math.max(90, (e.t:GetStringWidth() or 0) + 40);
+            if ( math.abs(w - e.h:GetWidth()) > 0.5 ) then e.h:SetWidth(w); end
+        end
+    end
+end);
+
+function HDG.Hide(...)
+    for i = 1, select("#", ...) do
+        local f = getglobal((select(i, ...)));
+        if ( f ) then f:Hide(); end
+    end
+end
+
+-- Info o class podle souboru class ("WARRIOR"...).
+function HDG.ClassInfo(file)
+    return HDG.CLASS[strupper(file or "")];
+end

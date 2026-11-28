@@ -1,0 +1,340 @@
+-- Hero Defense: okna WoW ve vzhledu UI Hero Defense (Skin.lua).
+--
+-- Kazdemu oknu se schova puvodni grafika (ram backdropu, obrazkovy podklad, banner nadpisu, kulaty
+-- portret) a misto ni se nakresli panel jako nase okna: na celou plochu okna (okna s backdropem),
+-- na pevnou oblast (okna 384 x 512 s pruhlednymi okraji: kniha kouzel, obchod, rozhovor) nebo na
+-- oblast podle obsahu (batoh, loot, nastaveni rozhrani; prepocitava se). Nadpis jde na stitek,
+-- krizek do rohu, tlacitka sablony UIPanelButtonTemplate a zalozky dostanou nas styl. Ovladani
+-- (zaskrtavatka, posuvniky, rolovani, sloty predmetu) zustava z WoW. Logika oken je porad z WoW.
+-- Okna nactena az na pozadani (klavesy, makra) se predelaji pri ADDON_LOADED.
+
+-- Grafika oken, ktera se schova (cesta textury obsahuje nektery z textu).
+local ART = {
+    "DialogFrame\\UI%-DialogBox", "Tooltips\\UI%-Tooltip", "ContainerFrame\\UI%-Bag", "Spellbook\\UI%-Spellbook",
+    "Spellbook\\Spellbook%-Icon", "MerchantFrame\\UI%-", "LootFrame\\UI%-LootPanel", "TargetingFrame\\TargetDead",
+    "QuestFrame\\UI%-Quest", "OptionsFrame\\UIOptionsFrame", "KeyBindingFrame\\", "MacroFrame\\",
+    "PaperDollInfoFrame\\", "HelpFrame\\", "BankFrame\\",
+}
+
+local function IsArt(path)
+    if not path then return false end
+    for _, p in pairs(ART) do
+        if string.find(path, p) then return true end
+    end
+    return false
+end
+
+-- Schova grafiku okna (jeho vlastni textury; deti zustanou). Alfa 0: kod WoW textury jinak
+-- znovu ukazuje (portret, zalozky obchodu).
+local function HideArt(f, extra)
+    if f.SetBackdrop and f.GetBackdrop and f:GetBackdrop() then f:SetBackdrop(nil) end
+    local regions = { f:GetRegions() }
+    for _, r in pairs(regions) do
+        if r:GetObjectType() == "Texture" then
+            local n = r:GetName() or ""
+            if IsArt(r:GetTexture()) or string.find(n, "Portrait") or (extra and extra[n]) then
+                r:SetAlpha(0)
+            end
+        end
+    end
+end
+
+-- Tlacitka a zalozky v okne (i hloubeji): sablona UIPanelButtonTemplate, krizek, zalozky.
+local function SkinButtons(f, skipClose)
+    local kids = { f:GetChildren() }
+    for _, c in pairs(kids) do
+        local t = c:GetObjectType()
+        if t == "Button" then
+            local n = c:GetName()
+            local mid = n and getglobal(n .. "Middle")
+            local midTex = mid and mid.GetTexture and mid:GetTexture() or ""
+            local nt = c.GetNormalTexture and c:GetNormalTexture()
+            local path = nt and nt:GetTexture() or ""
+            if string.find(midTex, "Tab") or string.find(path, "Tab") then
+                HeroDefense_SkinTab(c)
+            elseif string.find(path, "UI%-Panel%-Button") then
+                HeroDefense_SkinButton(c)
+            elseif string.find(path, "UI%-Panel%-MinimizeButton") and c ~= skipClose then
+                HeroDefense_SkinClose(c)
+            end
+        end
+        SkinButtons(c, skipClose)
+    end
+end
+
+-- Vnitrni ramecky (skupiny v nastaveni: backdrop s ramem tooltipu) jako tmave vnitrni panely.
+local function SkinBoxes(f)
+    local kids = { f:GetChildren() }
+    for _, c in pairs(kids) do
+        local bd = c.GetBackdrop and c:GetBackdrop()
+        if type(bd) == "table" and bd.edgeFile and string.find(bd.edgeFile, "Tooltip") then
+            HeroDefense_Skin(c, { shadow = false, glow = false })
+        end
+        SkinBoxes(c)
+    end
+end
+
+-- Oblast panelu: textura bez obrazku, na kterou se skin kotvi.
+local function Area(f, l, t, r, b)
+    local a = f:CreateTexture(nil, "BACKGROUND")
+    a:SetPoint("TOPLEFT", f, "TOPLEFT", l, -t)
+    a:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -r, b)
+    return a
+end
+
+local fits = {}     -- okna s oblasti podle obsahu
+
+-- Oblast podle obsahu: obdelnik pres vybrane deti (i skryte, maji polohu) + okraj.
+local function Fit(e)
+    local f = e.f
+    local fl, ft = f:GetLeft(), f:GetTop()
+    if not fl then return end
+    local l, r, t, b
+    for _, name in pairs(e.parts()) do
+        local c = getglobal(name)
+        if c and c:GetLeft() and (c:IsShown() or e.hidden) then
+            l = math.min(l or c:GetLeft(), c:GetLeft())
+            r = math.max(r or c:GetRight(), c:GetRight())
+            t = math.max(t or c:GetTop(), c:GetTop())
+            b = math.min(b or c:GetBottom(), c:GetBottom())
+        end
+    end
+    if not l then return end
+    local p = e.pad
+    local x1, y1 = l - fl - p[1], t - ft + p[3]
+    local x2, y2 = r - fl + p[2], b - ft - p[4]
+    local key = math.floor(x1) .. "," .. math.floor(y1) .. "," .. math.floor(x2) .. "," .. math.floor(y2)
+    if key == e.key then return end
+    e.key = key
+    e.area:ClearAllPoints()
+    e.area:SetPoint("TOPLEFT", f, "TOPLEFT", x1, y1)
+    e.area:SetPoint("BOTTOMRIGHT", f, "TOPLEFT", x2, y2)
+end
+
+-- Predela okno. spec: insets {l, t, r, b} pevne oblasti, nebo parts (funkce vracejici jmena deti)
+-- a pad {l, r, t, b} pro oblast podle obsahu; title = nadpis (jmeno FontStringu nebo funkce);
+-- close = jmeno krizku (presune se do rohu oblasti); hide = dalsi textury ke schovani podle jmena;
+-- sweep = dalsi deti, kterym se schova grafika; glow = false bez zare.
+local function SkinWindow(name, spec)
+    local f = getglobal(name)
+    if not f or f.hdBlizzard then return end
+    f.hdBlizzard = true
+    spec = spec or {}
+    HideArt(f, spec.hide)
+    if spec.sweep then
+        for _, s in pairs(spec.sweep) do
+            local c = getglobal(s)
+            if c then HideArt(c, spec.hide) end
+        end
+    end
+    local area
+    if spec.parts then
+        area = Area(f, 0, 0, 0, 0)
+        local e = { f = f, area = area, parts = spec.parts, pad = spec.pad or { 12, 12, 12, 12 }, hidden = spec.hidden }
+        table.insert(fits, e)
+        Fit(e)
+        -- Prepocet oblasti hned (Frames.lua pred otevrenim batohu, jinak az do 0,2 s po zobrazeni).
+        f.hdFit = function() Fit(e) end
+    elseif spec.insets then
+        local i = spec.insets
+        area = Area(f, i[1], i[2], i[3], i[4])
+    end
+    f.hdArea = area     -- viditelna oblast okna (Frames.lua podle ni rozmistuje batoh)
+    HeroDefense_Skin(f, { rel = area, glow = spec.glow, shadow = spec.shadow })
+    local title = spec.title
+    if type(title) == "function" then title = title(f) elseif type(title) == "string" then title = getglobal(title) end
+    if title then HeroDefense_SkinTitle(f, title, area) end
+    local close = spec.close and getglobal(spec.close)
+    if close then
+        HeroDefense_SkinClose(close)
+        if spec.moveClose ~= false then
+            close:ClearAllPoints()
+            close:SetPoint("TOPRIGHT", area or f, "TOPRIGHT", -6, -6)
+        end
+    end
+    SkinButtons(f, close)
+    SkinBoxes(f)
+end
+
+-- Nadpis pod bannerem dialogu (FontString kotveny k texture <jmeno>Header).
+local function HeaderTitle(f)
+    local header = getglobal(f:GetName() .. "Header")
+    local regions = { f:GetRegions() }
+    for _, r in pairs(regions) do
+        if r:GetObjectType() == "FontString" then
+            local _, rel = r:GetPoint(1)
+            if rel and rel == header then return r end
+        end
+    end
+end
+
+-- Okna 384 x 512 (kniha kouzel, obchod, rozhovor): viditelna cast podkladu.
+local PANEL = { 12, 12, 32, 76 }
+
+local function Range(prefix, n)
+    local t = {}
+    for i = 1, n do table.insert(t, prefix .. i) end
+    return t
+end
+
+-- Dialogy s backdropem: cele okno, nadpis z banneru.
+local function Dialog(name, extra)
+    local spec = { title = HeaderTitle }
+    if extra then for k, v in pairs(extra) do spec[k] = v end end
+    SkinWindow(name, spec)
+end
+
+local function SkinAll()
+    -- Menu (Esc) a nastaveni.
+    Dialog("GameMenuFrame")
+    Dialog("OptionsFrame")
+    Dialog("SoundOptionsFrame")
+    SkinWindow("UIOptionsFrame", {
+        title = "UIOptionsFrameTitle",
+        hide = { UIOptionsBlackground = true },     -- ztmaveni cele obrazovky pod oknem
+        parts = function()
+            local t = { "UIOptionsFrameOkay", "UIOptionsFrameCancel", "UIOptionsFrameDefaults" }
+            if BasicOptions and BasicOptions:IsShown() then table.insert(t, "BasicOptions") end
+            if AdvancedOptions and AdvancedOptions:IsShown() then table.insert(t, "AdvancedOptions") end
+            return t
+        end,
+        pad = { 16, 16, 30, 14 },
+        hidden = true,
+    })
+    -- Potvrzovaci dialogy.
+    for i = 1, 4 do
+        SkinWindow("StaticPopup" .. i, { glow = false })
+    end
+    -- Tooltipy.
+    for _, t in pairs({ "GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2", "WorldMapTooltip" }) do
+        if getglobal(t) and not getglobal(t).hdBlizzard then
+            getglobal(t).hdBlizzard = true
+            HideArt(getglobal(t))
+            HeroDefense_Skin(getglobal(t), { glow = false })
+        end
+    end
+    -- Batohy.
+    for i = 1, 12 do
+        local n = "ContainerFrame" .. i
+        if getglobal(n) then
+            SkinWindow(n, {
+                title = n .. "Name",
+                close = n .. "CloseButton",
+                parts = function()
+                    local t = Range(n .. "Item", 36)
+                    table.insert(t, n .. "MoneyFrame")
+                    return t
+                end,
+                pad = { 10, 10, 30, 8 },
+            })
+        end
+    end
+    -- Kniha kouzel, obchod, rozhovor s NPC.
+    SkinWindow("SpellBookFrame", { insets = PANEL, title = "SpellBookTitleText", close = "SpellBookCloseButton" })
+    SkinWindow("MerchantFrame", { insets = PANEL, title = "MerchantNameText", close = "MerchantFrameCloseButton" })
+    SkinWindow("GossipFrame", {
+        insets = PANEL, title = "GossipFrameNpcNameText", close = "GossipFrameCloseButton",
+        sweep = { "GossipFrameGreetingPanel" },
+    })
+    -- Loot: oblast podle tlacitek predmetu a krizku (krizek zustava, je v rohu podkladu).
+    SkinWindow("LootFrame", {
+        close = "LootCloseButton", moveClose = false,
+        parts = function()
+            local t = Range("LootButton", 4)
+            table.insert(t, "LootCloseButton")
+            table.insert(t, "LootFrameUpButton")
+            table.insert(t, "LootFrameDownButton")
+            return t
+        end,
+        pad = { 10, 6, 6, 8 },
+        hidden = true,
+    })
+end
+
+-- Text rozhovoru je psany na pergamen (tmave pismo); na tmavem panelu ho zesvetlime.
+local function GossipColors()
+    if GossipGreetingText then GossipGreetingText:SetTextColor(0.9, 0.86, 0.76) end
+    for i = 1, 32 do
+        local b = getglobal("GossipTitleButton" .. i)
+        if not b then break end
+        if b.SetTextColor then b:SetTextColor(1, 0.82, 0) end
+    end
+end
+if GossipFrameUpdate then
+    local orig = GossipFrameUpdate
+    GossipFrameUpdate = function(a1, a2, a3)
+        orig(a1, a2, a3)
+        GossipColors()
+    end
+end
+
+SkinAll()
+
+-- Okna nactena na pozadani (klavesy, makra): obecne, oblast podle vsech viditelnych deti.
+local function LoadOnDemand(frame, titleName, closeName)
+    SkinWindow(frame, {
+        title = titleName, close = closeName,
+        parts = function()
+            local t = {}
+            local f = getglobal(frame)
+            local kids = { f:GetChildren() }
+            for _, c in pairs(kids) do
+                local n = c:GetName()
+                if n and n ~= closeName and c:IsShown() then table.insert(t, n) end
+            end
+            return t
+        end,
+        pad = { 14, 14, 30, 14 },
+    })
+end
+
+local events = CreateFrame("Frame", "HeroDefenseBlizzardEvents")
+events:RegisterEvent("ADDON_LOADED")
+events:RegisterEvent("PLAYER_ENTERING_WORLD")
+events:SetScript("OnEvent", function()
+    SkinAll()
+    if KeyBindingFrame then LoadOnDemand("KeyBindingFrame", "KeyBindingFrameHeaderText", "KeyBindingFrameCloseButton") end
+    if MacroFrame then LoadOnDemand("MacroFrame", "MacroFrameTitle", "MacroFrameCloseButton") end
+end)
+
+-- Oblasti podle obsahu se prepocitaji (batoh meni velikost, nastaveni zalozky).
+local elapsed = 0
+events:SetScript("OnUpdate", function()
+    elapsed = elapsed + arg1
+    if elapsed < 0.2 then return end
+    elapsed = 0
+    for _, e in pairs(fits) do
+        if e.f:IsVisible() then Fit(e) end
+    end
+end)
+
+-- Cisla na listach (zivoty, mana, XP v liste zkusenosti): zapnuta vsem (Nastaveni rozhrani "Status Bar
+-- Text", CVar statusBarText). Jen jednou na ucet (HeroDefenseDB.statusText), kdo je pak vypne, ma je
+-- vypnute.
+local statusText = CreateFrame("Frame")
+statusText:RegisterEvent("PLAYER_ENTERING_WORLD")
+statusText:SetScript("OnEvent", function()
+    if not HeroDefenseDB then HeroDefenseDB = {} end
+    if not HeroDefenseDB.statusText then
+        HeroDefenseDB.statusText = 1
+        SetCVar("statusBarText", "1", "STATUS_BAR_TEXT")
+    end
+end)
+
+-- Smazani predmetu: u vzacnejsich (Rare a lepsi) WoW chce napsat "DELETE" (dialog DELETE_GOOD_ITEM).
+-- V Hero Defense staci bezne potvrzeni Ano / Ne jako u ostatnich predmetu (DELETE_ITEM).
+if StaticPopupDialogs and StaticPopupDialogs["DELETE_ITEM"] then
+    StaticPopupDialogs["DELETE_GOOD_ITEM"] = StaticPopupDialogs["DELETE_ITEM"]
+end
+
+-- Hraci jedne hry jsou spolu v parte nebo raidu (server, kvuli hodu o loot bosse). Ramecky party
+-- WoW by vlevo nahore lezly pres ramecek hrdiny: schovane natrvalo (ostatni hrdinove jsou ve
+-- Statistikach a na minimape).
+for i = 1, 4 do
+    local f = getglobal("PartyMemberFrame" .. i)
+    if f then
+        f:UnregisterAllEvents()
+        f:Hide()
+        f.Show = function() end
+    end
+end

@@ -1,0 +1,27 @@
+## Interface: 30300
+## Secure: 1
+## Title: Hero Defense
+## Notes: Horni lista (HP hradu, vlna, odpocet), goldy a statistiky hracu pro Hero Defense.
+## Author: Hero Defense
+## Version: 0.1
+## SavedVariables: HeroDefenseDB
+Skin.lua
+HeroDefense.lua
+Lobby.lua
+Talents.lua
+Hud.lua
+Character.lua
+Layout.lua
+Chat.lua
+Spellbook.lua
+Unit.lua
+Blizzard.lua
+Pause.lua
+Meter.lua
+Procs.lua
+Sounds.lua
+Compare.lua
+Dev.lua
+ItemAffixes.lua
+Loot.lua
+Frames.lua

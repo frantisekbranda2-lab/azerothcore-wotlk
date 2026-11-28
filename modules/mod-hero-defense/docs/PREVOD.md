@@ -9,31 +9,72 @@ Původní verze se dál vyvíjí zvlášť. Co do ní přibude po changelogu 127
 
 | Část | Kde | Stav |
 |---|---|---|
-| Serverové skripty hry (19 800 řádků) | `src/` | přeložené a sestavené; ve hře vyzkoušen jen start |
-| Most na jádro | `src/hd_compat.*`, `src/hd_core_hooks.*`, `src/hd_core_bridge.cpp` | hotový, 7 háčků nenapojených (viz níže) |
+| Serverové skripty hry (19 800 řádků) | `src/` | přeložené a sestavené; ve hře vyzkoušen start, první tři vlny, stavba jednotek a kouzlo hrdiny |
+| Most na jádro | `src/hd_compat.*`, `src/hd_core_hooks.*`, `src/hd_core_bridge.cpp` | hotový, 6 háčků nenapojených a jeden zčásti (viz níže) |
+| Kouzla stavby, vizuální aury, svitek | `src/hd_spells.cpp` | hotovo, úprava v paměti při startu serveru |
+| Kouzla hrdinů (knížky kouzel) | `src/hd_hero_spell_patches.cpp` (generuje `tools/prevod/gen_hero_spells.js`) | 63 kouzel převedeno; vyzkoušeno jedno (Cleave) |
 | Databáze – základ | `data/sql/db-world/`, `data/sql/db-characters/` | hotovo: 14 tabulek hry, 256 šablon NPC, 191 předmětů, 4 objekty, hrad, start nových postav před hradem |
-| Databáze – zbytek | – | chybí: úpravy kouzel (i kouzla stavby jednotek), zbytek tvorby postav, obchodníci, vypnuté spawny v oblasti hry |
-| Addon | – | nezačato (Lua pro 1.12, API 3.3.5a se liší) |
-| Klient (terén, mřížka, ukazatele, karty…) | fork `benilla-wotlk`, větev `hero-defense` | nezačato |
+| Databáze – zbytek | – | chybí: zbytek tvorby postav (startovní kouzla a výbava), obchodníci, vypnuté spawny v oblasti hry |
+| Menu (přihlášení, hlavní menu, tvorba hrdiny) | `glue/HeroDefenseGlue/` | převedené na GlueXML 3.3.5a, vyzkoušené se snímky |
+| Addon (rozhraní ve hře) | `addon/HeroDefense/` | převedený na Lua 5.1 a API 3.3.5a, načte se a kreslí; jednotlivá okna vyzkoušená nejsou |
+| Modely a obrázky | `assets/` | hrad, načítací obrazovka |
+| Klient | fork `benilla-wotlk`, větev `hero-defense` | viz tabulka níže |
 | Nástroje (generátory dat, terén, balíček) | – | nezačato |
+
+### Klient (`benilla-wotlk`)
+
+| Funkce | Stav |
+|---|---|
+| Terén oblasti hry (srovnaná plocha, povrch, voda, schované objekty) | hotovo, vyzkoušeno |
+| Vlastní modely GLB (hrad) přes zdroj `hd://` | hotovo, vyzkoušeno |
+| Datový kanál `SMSG_DBLOOKUP` → událost `HD_GLUE_DATA` | hotovo |
+| Načtení menu `HeroDefenseGlue` nad původním GlueXML, CVary `hd*` | hotovo, vyzkoušeno |
+| Hlavní menu s vlastním obrázkem místo scény výběru postavy | hotovo, vyzkoušeno |
+| Kamera: oddálení 100 yd, válečný pohled (`HeroDefense_CameraPose`) | hotovo, vyzkoušeno |
+| Kamera diváka (`HeroDefense_Spectate`) | přeložené, nevyzkoušené |
+| Ukazatele životů nad jednotkami | hotovo, vyzkoušeno (rozestup, text životů, ikona role); klik na ukazatel nevyzkoušený |
+| Varování na zemi, šipka nad jednotkou, rotující gleva | přeložené, nevyzkoušené |
+| Přepis kouzel v katalogu klienta (stavba, aury, kouzla hrdinů), názvy class | hotovo; ikony a ceny stavebních kouzel v panelu jednotek a startovní kouzlo na liště jsou vidět |
+| Addon HeroDefense jako součást rozhraní (smí sesílat kouzla) | hotovo, vyzkoušeno (viz Menu a addon) |
+| Popis kouzla v tooltipu (`{zbran}`, rozpis poškození), strop zkrácení cooldownu | přeložené, nevyzkoušené |
+| Mřížka arén, vzdálený log | hotovo, vyzkoušeno |
+| Karty knížek, sloup světla nad kořistí, načítací obrazovka, hudba | přeložené beze změn z 1.12, nevyzkoušené |
+| Model v okně podle `SetDisplayInfo` (model nepřítele v banneru vlny) | **nepřevedeno**, funkce v klientovi není a addon se bez ní obejde |
+| Akční lišta: nová kouzla se na ni sama nedávají (skládá ji hra) | hotovo, nevyzkoušené |
+| Názvy a barvy modifikátorů předmětů v tooltipu | **nepřevedeno** (tooltip předmětu je v 3.3.5a jiný) |
+| Opravy střel z 1.12 (znovuzaměření, strop doby letu), červená kvalita 6, plovoucí čísla jen od vlastních jednotek | **nepřevedeno** |
+
+Úpravy klienta se dělaly dávkami `tools/vyvoj/k1.js` až `k22.js` (přesné náhrady textu, záznam
+postupu); seznam kousků z 1.12, které při slučování vypadly, je v pracovním prostředí v
+`hd112_konflikty.txt`.
 
 **Co je ověřeno:**
 
-- server se s modulem sestaví a spustí, SQL modulu si nahraje sám,
+- server se s modulem sestaví a spustí, SQL modulu si nahraje sám, při startu upraví 126 kouzel,
 - hrad se po startu postaví na své místo a vyvolá Game mastera a Spirit Healera,
 - nová postava začíná před hradem,
-- příkazy addonu dojdou ke hře (lobby `join` a `start`, vývojářské `DEV;arenas;1`, `DEV;wave`),
-- **průběh hry do první vlny** (zkouška s klientem i se snímky): připojení do lobby, start, hrdina
-  dostane startovní výbavu a přesune se do své arény, hrad hlásí odpočet, vlna 14 zajíců se vyvolá
-  a zajíci na hrdinu v aréně útočí; bez hrdiny v aréně dojdou po trase k hradu a server pošle souhrn
-  vlny. Bez pádu a bez chyb v logu.
+- příkazy addonu dojdou ke hře (lobby `join` a `start`, vývojářské `DEV;…`),
+- průběh hry do třetí vlny: připojení do lobby, start, výběr rasy stavby a startovního kouzla kartou
+  (příkaz `P;0`), startovní výbava, přesun do arény, odpočet, vlny, nepřátelé útočí na hrdinu nebo
+  dojdou k hradu, postavená jednotka střílí a počítá se jí poškození,
+- stavba jednotek všech 36 linií (příkaz `DEV;build;<linie>`: správná jednotka, usazení na mřížku,
+  odmítnutí obsazeného pole a stavby během vlny),
+- kouzlo hrdiny: Cleave se naučí kartou, sešle se a zasáhne (`tools/vyvoj/zkouska_kouzlo.sh`),
+- klient: přihlašovací obrazovka, hlavní menu, tvorba hrdiny (karta class vybere správnou class),
+  terén hry, model hradu, rozhraní addonu ve hře (lišta hradu, goldy, arény, panel jednotek s cenami,
+  měřič poškození, statistiky), mřížka arény, ukazatele životů, válečný pohled kamery.
 
-**Co ověřeno není:** rozhovor s Game masterem, další vlny a boss, konec hry a zápis výsledku, stavba
-jednotek (chybí kouzla stavby), boj hrdiny kouzly, kořist, talenty, itemy, obchodník, více hráčů.
-Klient zatím nemá terén hry, mřížku ani ukazatele, takže aréna vypadá jako holá solná pláň.
+**Co ověřeno není:** rozhovor s Game masterem, boss, konec hry a zápis výsledku, ostatních 62 kouzel
+hrdinů a jejich vylepšení z knížek, kořist, talenty, itemy, obchodník, více hráčů, stavba kliknutím
+v klientovi (ověřena jen serverová cesta příkazem `DEV;build;<linie>`), varování na zemi, kamera diváka.
 
-Zkouška bez addonu: `tools/vyvoj/zkouska.sh <jméno> <vteřin> "<čas>:<příkaz>" …` přihlásí zkušební
-postavu, pošle příkazy a vypíše logy serveru.
+Zkoušky bez ručního hraní (`tools/vyvoj/`):
+
+- `zkouska.sh <jméno> <vteřin> "<čas>:<příkaz>" …` přihlásí zkušební postavu, pošle příkazy addonu
+  a vypíše logy serveru (okno klienta je mimo obrazovku; se snímkem je vidět),
+- řádek `lua:<kód>` v příkazech `zkouska.sh` spustí kód v klientovi; `zkouska_kouzlo.sh [kouzlo]` jím
+  sešle kouzlo hrdiny a vypíše zásahy z bojového logu,
+- `menu.sh <jméno> <čas> [lua] [proměnné]` vyfotí obrazovku menu.
 
 ## Jak vznikl serverový kód
 
@@ -64,6 +105,81 @@ Co se při převodu dat změnilo:
 - nepřevedeno: imunity vůči mechanikám (9 šablon) a způsob pohybu `inhabit_type` (40 šablon),
 - 4 šablony mají nulovou rychlost pohybu, server je při načtení opraví a ohlásí.
 
+## Kouzla
+
+Klient zná jen kouzla ze svého `Spell.dbc`. Hra proto používá existující NPC kouzla jako „nosiče“:
+server jim dá jiný účinek, klient jiný název, ikonu a míření. Čísla musí sedět na obou stranách.
+
+| | Verze 1.12 | Verze 3.3.5a |
+|---|---|---|
+| Server | SQL nad `spell_template` (`hero_defense_towers.sql`, `hero_defense_loot.sql`) | `src/hd_spells.cpp`: úprava `SpellInfo` v paměti po načtení (`GlobalScript::OnLoadSpellCustomAttr`), do databáze ani DBC se nic nepíše |
+| Klient | `benilla-formats` `spells/hero_defense.rs` | stejný soubor ve forku `benilla-wotlk` |
+
+Server při startu napíše do logu „upraveno 126 kouzel“: 36 kouzel stavby, 24 vizuálních aur,
+2 rychlosti střel, svitek zkušenosti a 63 kouzel hrdinů. Menší číslo znamená, že některé kouzlo
+v `Spell.dbc` chybí.
+
+Deset nosičů z 1.12 ve verzi 3.3.5a neexistuje a má **jiná čísla**:
+
+| K čemu | 1.12 | 3.3.5a |
+|---|---|---|
+| stavba Necromancer | 20734 | 42585 |
+| stavba Banshee | 26620 | 42605 |
+| stavba Abomination | 16771 | 48764 |
+| stavba Jedovatec | 28218 | 45277 |
+| stavba Harpunář | 28535 | 42321 |
+| aura zpomalení | 6388 | 3600 |
+| aura nemoc | 28356 | 12627 |
+| aura kořínky | 24152 | 11922 |
+| aura posílení od hrdiny | 2189 | 22805 |
+| aura ochrana od hrdiny | 2194 | 26563 |
+
+Náhrady se hledaly skripty `tools/vyvoj/najdi_nosice.js` a `najdi_aury.js`; `spell335.js` vypíše
+stavbu kouzla ze `Spell.dbc` serveru.
+
+Stavba jednotky: kouzlo má efekt vyvolání (`SPELL_EFFECT_SUMMON`, vlastnosti 64) na místo kliknutí,
+vyvolaná jednotka je dočasné vyvolání hráče a `hd_tower.cpp` ji usadí na mřížku arény nebo odmítne
+(obojí zapíše do `Server.log`).
+
+**Kouzla hrdinů** (63 kouzel: katalog z `tools/heroes/spells.csv` verze 1.12 a jejich pomocná kouzla):
+čísla jsou kouzla class z 1.12, v 3.3.5a všechna existují, ale 26 z nich má jinou stavbu efektů
+(Whirlwind spouští další kouzlo, Blizzard, Volley a Rain of Fire dávají poškození přes spouštěné
+kouzlo, Stormstrike je úplně jiný…). Převod dělá `tools/prevod/gen_hero_spells.js`:
+
+- co Hero Defense nastavuje, bere ze SQL verze 1.12 (`hero_defense_hero_spells.sql`), hodnoty
+  z databáze verze 1.12 (jen čte),
+- sloupce, které SQL nastavuje (cena, čas, cooldown, dosah, trvání, rodina a její bit, příznaky),
+  převezme; **efekty nastaví celé podle 1.12** (typ, aura, cíle, hodnoty, polomer, perioda),
+- ostatní (vizuál, škola, příznaky, které Hero Defense nemění) zůstává podle 3.3.5a,
+- výsledek zapíše do `src/hd_hero_spell_patches.cpp` (ručně neupravovat). `node gen_hero_spells.js
+  zprava` jen vypíše, co se u kterého kouzla mění.
+
+Klient má tatáž kouzla v `hero_defense_heroes.rs` (vygenerováno ve verzi 1.12); bity rodiny kouzel
+jsou srovnané se serverem dávkou `tools/vyvoj/k19.js`. `porovnej_kouzla.js` vypíše rozdíly stavby
+kouzel mezi 1.12 a 3.3.5a.
+
+Co je u kouzel hrdinů jinak než ve verzi 1.12:
+
+- Střely (Arcane Shot, Serpent Sting, Multi-Shot, Aimed Shot, Volley, Jedová střela): AzerothCore
+  přičítá kouzlům ze střelné zbraně 0,5 s sesílání a chce munici. Ve verzi 1.12 to vypínala úprava
+  jádra; tady to čeká na úpravu jádra ve forku.
+- Šance na kritický zásah, koeficienty síly kouzel a „kouzlo nemine“ jsou podle jádra (nenapojené háčky).
+- Skripty jádra `spell_warr_rend`, `spell_pri_power_word_shield` a `spell_sha_lightning_shield` jsou
+  od kouzel odpojené (`data/sql/db-world/hd_10_kouzla_hrdinu.sql`), přepočítávaly by naše hodnoty
+  nebo by při každém seslání psaly chybu.
+- Při startu serveru přibylo v `Errors.log` několik varování tabulek `spell_proc` a `spell_group`
+  (pravidla jádra pro původní podobu kouzel 324, 5570, 51726, 60431); na hru nemají vliv.
+- Tabulka `spell_bonus_data` jádra dál přidává našim kouzlům bonus ze síly kouzel a útoku.
+
+## Úpravy jádra ve forku
+
+Modul si jinak vystačí se skriptovými událostmi. Co je změněno přímo v AzerothCore:
+
+- `src/server/game/Movement/MovementGenerators/PointMovementGenerator.cpp`: pohyb do bodu s
+  `generatePath = false` jde rovně do zadaného bodu. Původně se cesta hledala po navigační síti
+  vždy a výška se brala z mapy serveru; jednotky a nepřátelé pak chodili 5 yardů pod plošinou
+  arény. Týká se to i skriptů jádra, které o pohyb bez cesty žádají (na serveru Hero Defense nevadí).
+
 ## Háčky do jádra
 
 Ve vmangos volalo háčky `HeroDefense_*` přímo upravené jádro (22 zásahů ve 20 souborech). Tady je
@@ -73,26 +189,47 @@ Napojené: `AddonCommand`, `Chat`, `CharEnum`, `Repop`, `BlockRepop`, `ItemUse`,
 `SpellCastAt`, `DamageTaken`, `PeriodicTick`, `PlayerFaction`, `TeleportAllowed`, `VendorAllowed`,
 `VendorList`, `VendorBuy`, `NoAutoAttack`.
 
+Zčásti napojený: `SureHit` – rána zbraní do nepřítele hry nemine a nepřítel ji neodrazí ani nevykryje
+(`UnitScript::OnBeforeRollMeleeOutcomeAgainst`); kouzla minout mohou dál.
+
 **Nenapojené** (AzerothCore pro ně událost nemá, bude potřeba malá úprava jádra ve forku):
-`HeroSpellCrit`, `HeroCritBonusPct`, `SpellCoeff`, `SureHit`, `SpellDamage`, `SpellHitDamage`, `MeleeHit`.
+`HeroSpellCrit`, `HeroCritBonusPct`, `SpellCoeff`, `SureHit` pro kouzla, `SpellDamage`, `SpellHitDamage`, `MeleeHit`.
 Dokud nejsou, kouzla hrdinů mají šanci na kritický zásah a koeficienty podle jádra, mohou minout a
-účinky itemů a talentů navázané na zásah kouzlem se nespouštějí.
+účinky itemů a talentů navázané na zásah kouzlem se nespouštějí. Ranged hrdina bez munice také
+potřebuje úpravu jádra (ve vmangos `Spell::CheckCast` a `TakeAmmo`).
+
+## Menu a addon
+
+- **Menu** (`glue/HeroDefenseGlue/`): klient ho načte po původním GlueXML ze složky
+  `<HD_ASSETS>/../glue` (nebo `HD_GLUE`). Obrázky pozadí jsou v addonu (`addon/HeroDefense/Login/`),
+  proto musí být addon zkopírovaný ve složce addonů klienta.
+- Rozdíly proti 1.12: skripty dostávají `self` a argumenty události (ne `this`, `arg1`); menu má
+  `GetCVar`/`SetCVar`; adresa serveru je CVar `realmList`; původní seznam class má 10 položek, karty
+  se na něj mapují podle souboru class a rasa se losuje jen z těch, které class umí.
+- **Addon** (`addon/HeroDefense/`): převod jazyka dělá `tools/prevod/lua51.js` (jde pouštět opakovaně).
+- **Příkazy addonu jdou i bez skupiny.** Addon posílá všechno přes `SendAddonMessage("HD", text,
+  "PARTY")`. Klient 3.3.5a zprávu na kanál skupiny mimo skupinu neodešle; `benilla-wotlk` proto zprávy
+  `HD<TAB>…` pouští vždy (`ui_chat/input/mod.rs`). Zkoušky, které posílají příkazy šeptem sobě,
+  tuhle cestu neověří: tlačítka zkoušet kliknutím (`lua:HeroDefenseLobbyMain:Click()`).
+- **Addon smí sesílat kouzla.** Klient 3.3.5a hlídá, aby chráněné funkce (seslání kouzla, výběr cíle,
+  akční tlačítka) nevolal kód addonu, a hlásí „Interface action failed because of an AddOn“. Naše
+  rozhraní ale kouzla sesílá samo (stavba z panelu jednotek, míření, automatický boj). Klient
+  `benilla-wotlk` proto addon se jménem `HeroDefense` načítá jako součást rozhraní (`ui_script/addons.rs`)
+  a jeho `.toc` má `## Secure: 1` (kvůli uloženým proměnným). Jiných addonů se to netýká.
 
 ## Co se chová jinak než ve vmangos (hlídat při zkoušení)
 
 - **Pohyb jednotek:** terén oblasti hry zná jen klient, navigační sítě serveru jsou z původního terénu.
-  Všechny přesuny jdou přes `HdMovePoint` (přímo do bodu, výšku počítá hra).
+  Všechny přesuny jdou přes `HdMovePoint` (přímo do bodu, výšku počítá hra); spoléhá na úpravu jádra
+  výše. Mrtvolu vrací do výšky, kde jednotka padla, `HdKeepDeathHeight` (jádro ji jinak nechá spadnout
+  na svou mapu). Co se dál řídí mapou serveru: skoky (`MoveJump`) a všechno, co by jednotky poslalo
+  přes hledání cesty jádra (pronásledování cíle, návrat domů) – skripty hry to nepoužívají.
 - **Aury:** `SpellAuraHolder` → `Aura`, `Aura` jednoho efektu → `AuraEffect`. Místa aur 3.3.5a nedělí
-  na buffy a debuffy; doby debuffů nepřátel se posílají jen pro škodlivé aury.
-- **Modifikátory kouzel** (`HdNewSpellMod`): maska je 96bitová, hra používá dolních 64 bitů. Vlastní
-  bity rodin kouzel hrdinů dával ve verzi 1.12 server z tabulky `spell_template`; tady ještě nejsou.
-- **Kouzla hrdinů:** čísla kouzel jsou z 1.12; v 3.3.5a existují, ale část má jiné hodnoty a efekty.
-  Úpravy kouzel z 1.12 (`spell_template`, 522 řádků `spell_mod`, 365 řádků `spell_effect_mod`)
-  převedené nejsou.
-- **Vlastní pakety:** `SMSG_DBLOOKUP` (řádky dat pro klienta) server posílá stejně, klient
-  `benilla-wotlk` je ale zatím neumí. Seznam zboží Černého trhu má formát 3.3.5a.
+  na buffy a debuffy. Dobu aury posílá 3.3.5a klientovi samo; řádky `AD` ze serveru jsou jen záloha.
+- **Modifikátory kouzel** (`HdNewSpellMod`): maska je 96bitová, hra používá dolních 64 bitů. Kouzla
+  hrdinů mají z 1.12 dolní slovo bitů rodiny a vlastní bit v druhém slově, třetí slovo je nulové.
 - **Oblast hry:** pravidlo „přesun jen do oblasti hry“ platí i tady. Okolí hradu se nahrává hned po
-  startu serveru, hrad nečeká na prvního hráče.
+  startu serveru, hrad nečeká na prvního hráče. Klient i server mají celý svět (verze 1.12 jen výřez).
 - **Skupina hry:** zakládá se přes `sGroupMgr`.
 - **Kořist z nepřátel a bosse:** vlajka „už vygenerováno“ z vmangos tu není, je potřeba ověřit, že
   server kořist při otevření nepřepíše.
@@ -103,14 +240,15 @@ Dokud nejsou, kouzla hrdinů mají šanci na kritický zásah a koeficienty podl
   zkontrolované; nový dotaz je potřeba vždy vyzkoušet.
 - **Startovní předměty:** seznam věcí, které se hrdinovi na začátku hry uklízejí z batohu, se bere
   z `CharStartOutfit.dbc` a tabulky `playercreateinfo_item` (dřív ze zálohy tabulky z 1.12).
+- **Tvorba postavy:** 3.3.5a nabízí 10 class včetně Death Knighta; menu ukazuje jen našich 5 karet,
+  server ale jinou class neodmítne.
 
 ## Další kroky
 
-1. První zkouška s klientem: připojení do hry u Game mastera, start, první vlna (příkazy
-   vývojářského okna jdou poslat i bez addonu: `SendAddonMessage("HD", "DEV;wave", "WHISPER", jméno)`).
-2. Databáze – zbytek: úpravy kouzel hrdinů, tvorba postav (rasy, classy, startovní výbava a kouzla),
-   vypnuté spawny cizích NPC v oblasti hry.
-3. Nenapojené háčky (úpravy jádra).
-4. Klient: datový kanál `SMSG_DBLOOKUP`, terén, mřížka, ukazatele životů, karty, varování na zemi.
-5. Addon na API 3.3.5a.
+1. Vyzkoušet ve hře rukou: stavbu kliknutím, kouzla hrdinů všech class a jejich vylepšení z knížek,
+   bosse a konec hry, varování na zemi, kameru diváka, okna addonu.
+2. Nenapojené háčky, střely bez 0,5 s sesílání a bez munice (úpravy jádra ve forku).
+3. Startovní kouzla a výbava nových postav (tvorba postavy podle 1.12).
+4. Klient: tooltip předmětů s modifikátory, model v okně podle `SetDisplayInfo`, opravy střel.
+5. Databáze: obchodníci, vypnuté spawny cizích NPC v oblasti hry.
 6. Generátory dat a nástroje na schéma AzerothCore.

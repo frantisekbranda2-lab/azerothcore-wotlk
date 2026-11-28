@@ -14,6 +14,7 @@
  *   ItemUse                  PlayerScript::OnPlayerCanCastItemUseSpell
  *   DamageTaken              UnitScript::ModifySpellDamageTaken, ModifyMeleeDamage, ModifyPeriodicDamageAurasTick
  *   PeriodicTick             UnitScript::ModifyPeriodicDamageAurasTick
+ *   SureHit (jen rany zbrani) UnitScript::OnBeforeRollMeleeOutcomeAgainst
  *   BlockRepop               ServerScript::CanPacketReceive (CMSG_REPOP_REQUEST)
  *   NoAutoAttack             ServerScript::CanPacketReceive (CMSG_ATTACKSWING)
  *   VendorAllowed, VendorList  ServerScript::CanPacketReceive (CMSG_LIST_INVENTORY)
@@ -29,6 +30,10 @@
 #include "hd_compat.h"
 #include "hd_defs.h"
 #include "WorldSessionMgr.h"
+
+// hd_spells.cpp
+uint32 HdSpellOverridesChanged();
+uint32 HdSpellOverridesExpected();
 
 namespace
 {
@@ -134,6 +139,22 @@ namespace
                     pSpell ? uint32(pSpell->GetSchoolMask()) : uint32(SPELL_SCHOOL_MASK_NORMAL)));
             if (HeroDefense_PeriodicTick && pTarget && pSpell && damage)
                 HeroDefense_PeriodicTick(pAttacker, pTarget, pSpell, damage);
+        }
+
+        // Rana zbrani do nepritele hry nemine a nepritel ji neodrazi ani nevykryje (SureHit). Kouzla
+        // tuhle udalost nemaji, ta mohou minout dal (chce upravu jadra, docs/PREVOD.md).
+        void OnBeforeRollMeleeOutcomeAgainst(Unit const* pAttacker, Unit const* pVictim, WeaponAttackType /*attType*/,
+            int32& /*attackerMaxSkillValueForLevel*/, int32& /*victimMaxSkillValueForLevel*/, int32& /*attackerWeaponSkill*/,
+            int32& /*victimDefenseSkill*/, int32& /*critChance*/, int32& missChance, int32& dodgeChance, int32& parryChance,
+            int32& blockChance) override
+        {
+            if (HeroDefense_SureHit && pAttacker && pVictim && HeroDefense_SureHit(pAttacker, pVictim))
+            {
+                missChance = 0;
+                dodgeChance = 0;
+                parryChance = 0;
+                blockChance = 0;
+            }
         }
     };
 
@@ -251,6 +272,15 @@ namespace
         // nahranou a lobby existuje driv, nez prijde prvni hrac.
         void OnStartup() override
         {
+            // Kontrola uprav kouzel (hd_spells.cpp): mene nez cekany pocet = nektery nosic v Spell.dbc
+            // serveru chybi (jina verze dat) a jeho kouzlo stavby nebo aura nebude fungovat.
+            uint32 const changed = HdSpellOverridesChanged();
+            uint32 const expected = HdSpellOverridesExpected();
+            if (changed == expected)
+                HdLogInfo("HeroDefense: upraveno %u kouzel (stavba jednotek, vizualni aury, kouzla hrdinu).", changed);
+            else
+                HdLogErr("HeroDefense: upraveno jen %u z %u kouzel, nektery nosic v Spell.dbc chybi.", changed, expected);
+
             if (Map* pMap = sMapMgr->CreateBaseMap(HeroDefense::HD_CASTLE_MAP))
                 pMap->LoadGrid(HeroDefense::HD_CASTLE_X, HeroDefense::HD_CASTLE_Y);
         }

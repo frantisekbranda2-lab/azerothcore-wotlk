@@ -171,6 +171,20 @@ static void HdDevCommand(Player* pPlayer, Creature* pCastle, HdGame* pGame, std:
         CheatLevelUp(pPlayer, arg(4));
     else if (cmd == "gold")
         pPlayer->ModifyMoney(1000000);
+    else if (cmd.compare(0, 6, "build;") == 0)
+    {
+        // Zkouska stavby bez klikani (tools/vyvoj/zkouska.sh): kouzlo stavby linie na misto 5 yd
+        // pred vyvojarem, stejnou cestou jako z klienta (Spell.dbc nosic -> hd_spells.cpp -> hd_tower).
+        uint32 const line = arg(6);
+        if (line < HD_LINE_COUNT)
+        {
+            float const o = pPlayer->GetOrientation();
+            SpellCastResult const result = pPlayer->CastSpell(pPlayer->GetPositionX() + 5.0f * cos(o),
+                pPlayer->GetPositionY() + 5.0f * sin(o), pPlayer->GetPositionZ(), HD_LINES[line].spell, false);
+            HdLogInfo("HeroDefense: DEV build linie %u (kouzlo %u, %s): vysledek seslani %u.", line,
+                HD_LINES[line].spell, HD_LINES[line].name, uint32(result));
+        }
+    }
     else if (cmd == "luck")
         HdSpellbook::CheatLuck(pPlayer, 25);
     else if (cmd == "tp;castle")

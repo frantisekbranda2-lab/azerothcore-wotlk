@@ -608,6 +608,7 @@ void hd_enemyAI::DamageTaken(Unit* pDoneBy, uint32& damage, DamageEffectType, Sp
 
 void hd_enemyAI::JustDied(Unit* pKiller)
 {
+    HdKeepDeathHeight(me);
     // Vybuch u hradu (zabije sam sebe) se nepocita.
     if (pKiller && pKiller != me)
     {

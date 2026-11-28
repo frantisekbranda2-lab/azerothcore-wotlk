@@ -117,9 +117,11 @@ void hd_towerAI::Place()
             me->SetCreatorGUID(pBuilder->GetGUID());
         HdSetTowerHealth(me);
         HdApplyUnitEquipment(me, me->GetEntry());
+        HdLogInfo("HeroDefense: jednotka %u postavena v arene %u.", me->GetEntry(), uint32(m_arena));
         return;
     }
 
+    HdLogInfo("HeroDefense: stavba jednotky %u odmitnuta: %s", me->GetEntry(), reason);
     if (Player* pBuilder = GetBuilder())
         HdNotice(pBuilder, reason, 'X');
     me->DespawnOrUnsummon();
@@ -127,6 +129,7 @@ void hd_towerAI::Place()
 
 void hd_towerAI::JustDied(Unit*)
 {
+    HdKeepDeathHeight(me);
     if (HdGame* pGame = GetGame())
         pGame->OnTowerGone(me);
     CleanupBarrels();

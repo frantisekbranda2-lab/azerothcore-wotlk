@@ -60,6 +60,7 @@ struct hd_minionAI : public ScriptedAI
     void MoveInLineOfSight(Unit*) override {}
     void JustEngagedWith(Unit*) override {}
     void EnterEvadeMode(EvadeReason = EVADE_REASON_OTHER) override {}
+    void JustDied(Unit*) override { HdKeepDeathHeight(me); }
 
     void Setup(ObjectGuid castle, uint8 arena, Creature* pTower, HdTowerStats const& stats);
 

@@ -1,0 +1,11 @@
+# Binarni soubory modulu. Koren repozitare ma "* text eol=lf", ktere z kazdeho souboru dela text:
+# git by v modelech, obrazcich, pismech a zvucich prepsal bajty CR LF na LF a soubor poskodil.
+*.glb binary
+*.tga binary
+*.png binary
+*.jpg binary
+*.blp binary
+*.ttf binary
+*.wav binary
+*.ogg binary
+*.mp3 binary

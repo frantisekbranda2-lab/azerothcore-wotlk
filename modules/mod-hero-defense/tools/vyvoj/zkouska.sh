@@ -1,6 +1,7 @@
 #!/bin/bash
 # Zkouska hry bez addonu: prihlasi zkusebni postavu u hradu, posle prikazy addonu Hero Defense
-# (napr. "join", "start", vyvojarske "DEV;wave"; radek zacinajici teckou je GM prikaz do chatu)
+# (napr. "join", "start", vyvojarske "DEV;wave"; radek zacinajici teckou je GM prikaz do chatu,
+# radek "lua:<kod>" spusti kod v klientovi, v kodu jen jednoduche uvozovky)
 # a vypise, co se stalo v logach serveru.
 #   zkouska.sh <jmeno> <vterin> "<cas>:<prikaz>" ["<cas>:<prikaz>" ...]
 # Napr.: zkouska.sh vlna 75 "2:DEV;arenas;1" "4:DEV;wave"
@@ -14,7 +15,7 @@ cd $W/benilla-wotlk || exit 1
 for i in $(seq 1 40); do (exec 3<>/dev/tcp/127.0.0.1/8085) 2>/dev/null && break; sleep 2; done
 cmds=""
 for c in "$@"; do cmds="$cmds{${c%%:*}, \"${c#*:}\"}, "; done
-LUA="local me = UnitName(\"player\"); local f = CreateFrame(\"Frame\"); local t, step = 0, 0; local cmds = { $cmds }; f:SetScript(\"OnUpdate\", function(self, e) t = t + e; local c = cmds[step + 1]; if c and t > c[1] then step = step + 1; if string.sub(c[2], 1, 1) == \".\" then SendChatMessage(c[2], \"SAY\") else SendAddonMessage(\"HD\", c[2], \"WHISPER\", me) end end end)"
+LUA="local me = UnitName(\"player\"); local f = CreateFrame(\"Frame\"); local t, step = 0, 0; local cmds = { $cmds }; f:SetScript(\"OnUpdate\", function(self, e) t = t + e; local c = cmds[step + 1]; if c and t > c[1] then step = step + 1; if string.sub(c[2], 1, 1) == \".\" then SendChatMessage(c[2], \"SAY\") elseif string.sub(c[2], 1, 4) == \"lua:\" then local run = loadstring(string.sub(c[2], 5)); if run then run() end else SendAddonMessage(\"HD\", c[2], \"WHISPER\", me) end end end)"
 shot=(WOW_PROBE_PARK=off)
 if [ -n "$HD_SHOT_AT" ]; then
   rm -f $W/snimky/zkouska_$name*.png

@@ -386,7 +386,9 @@ static void HdResetActionBar(Player* pPlayer, std::unordered_set<uint32> const& 
                 continue;
             // Pryc i kouzla na listach postoju (tlacitka 72 a vys, Warrior): HD lista je ukazuje na
             // stejnem miste jako hlavni (Layout.lua), kouzlo by tam bylo dvakrat.
-            if (!pPlayer->HasSpell(b.second.GetAction()) || b.first >= 72)
+            // Kouzla stavby jednotek na liste hrdiny nemaji co delat (klient 3.3.5a je tam sam daval
+            // postavam do levelu 10; uz to nedela, ale stare postavy je maji ulozene).
+            if (!pPlayer->HasSpell(b.second.GetAction()) || b.first >= 72 || HdIsBuildSpell(b.second.GetAction()))
                 drop.push_back(b.first);
             // Viditelnych 5 tlacitek (1 az 5) jen pro kouzla hrdiny: na zacatku hry se vyprazdni a
             // zakladni kouzla class se poskladaji od tlacitka 1 (kouzlo z levelu 1 prvni). Drive tam

@@ -1,0 +1,13 @@
+<Bindings>
+	<Binding name="HERODEFENSE_TOWER1" header="HERODEFENSE">HeroDefense_CastTower(1)</Binding>
+	<Binding name="HERODEFENSE_TOWER2">HeroDefense_CastTower(2)</Binding>
+	<Binding name="HERODEFENSE_TOWER3">HeroDefense_CastTower(3)</Binding>
+	<Binding name="HERODEFENSE_TOWER4">HeroDefense_CastTower(4)</Binding>
+	<Binding name="HERODEFENSE_TOWER5">HeroDefense_CastTower(5)</Binding>
+	<Binding name="HERODEFENSE_TOWER6">HeroDefense_CastTower(6)</Binding>
+	<Binding name="HERODEFENSE_TOWER7">HeroDefense_CastTower(7)</Binding>
+	<Binding name="HERODEFENSE_STATS">HeroDefense_ToggleStats()</Binding>
+	<Binding name="HERODEFENSE_CAMERA">HeroDefense_ToggleCamera()</Binding>
+	<Binding name="HERODEFENSE_SPECTATE">HeroDefense_ToggleSpectate()</Binding>
+	<Binding name="HERODEFENSE_TALENTS">HeroDefense_ToggleTalents()</Binding>
+</Bindings>

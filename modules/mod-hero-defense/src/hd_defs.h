@@ -756,17 +756,17 @@ namespace HeroDefense
         {   897, "Wind Rider" },      //        Summon Angry Programmer
         // Undead: nosice skoro bez vizualu, NPC kouzla bez skriptu a bez SPELL_ATTR_HIDDEN_CLIENTSIDE (0x80).
         {   261, "Skeletal Warrior" },  //        Summon Skeleton (20671 mel SPELL_ATTR_HIDDEN_CLIENTSIDE: skryte)
-        { 20734, "Necromancer" },       //        Black Arrow
-        { 26620, "Banshee" },           //        zzOLDSpawn Vekniss Hatchlings
-        { 16771, "Abomination" },       //        Warosh Tickle
+        { 42585, "Necromancer" },       //        Dark Iron Start Attack (1.12: 20734, v 3.3.5a neni)
+        { 42605, "Banshee" },           //        Dark Iron Stop Attack (1.12: 26620, v 3.3.5a neni)
+        { 48764, "Abomination" },       //        Burning Oil (1.12: 16771, v 3.3.5a neni)
         { 17678, "Flesh Hurler" },        //        Despawn Spectral Combatants
         { 13487, "Dark Priest" },       //        Create Relic Coffer Chest
         { 30758, "Young Frost Wyrm" },  //        aedm
         // Murlok (changelog 87): NPC kouzla s mirenim na zem, okamzita, bez ceny; prvni ctyri bez vizualu.
         {   747, "Sitar" },             //        Summon Images
         { 28018, "Vestec" },            //        [PH] Crystal Corpse Timer
-        { 28218, "Jedovatec" },         //        Summon Fallout Slime
-        { 28535, "Harpunar" },          //        Summon Ice Block
+        { 45277, "Jedovatec" },         //        Torch Lands (1.12: 28218, v 3.3.5a neni)
+        { 42321, "Harpunar" },          //        Toss Bucket (1.12: 28535, v 3.3.5a neni)
         { 27651, "Privolavac prilivu" },//        Picnic Blanket Ritual Effect
         { 29173, "Naga Myrmidon" },     //        Ribbon Pole Ritual Effect
         { 26522, "Naga Sirena" },       //        Lunar Fortune
@@ -775,6 +775,14 @@ namespace HeroDefense
     };
 
     inline uint32 HdLineBase(uint8 line) { return HD_TOWER_FIRST + uint32(line) * HD_TOWER_VARIANTS; }
+    // Kouzlo stavby jednotky (nektere z linii)? Patri do panelu jednotek, ne na akcni listu hrdiny.
+    inline bool HdIsBuildSpell(uint32 spell)
+    {
+        for (HdTowerLine const& line : HD_LINES)
+            if (line.spell == spell)
+                return true;
+        return false;
+    }
     inline bool HdIsTower(uint32 entry) { return entry >= HD_TOWER_FIRST && entry <= HD_TOWER_LAST; }
     // Mena ve hre jsou jen cele goldy: castka v copper zaokrouhlena na gold nahoru (odmeny, ceny, prodej).
     inline uint32 HdGoldUp(uint32 copper) { return (copper + 9999) / 10000 * 10000; }
@@ -816,18 +824,18 @@ namespace HeroDefense
         HD_VISUAL_FIRE      = 28330, // Flameshocker - Immolate Visual: horeni
         HD_VISUAL_SHADOW    = 23072, // Seething Plague: stinove poskozeni, Dark Spirit Tower
         HD_VISUAL_FROST     = 7742,  // Frost Visual State: zpomaleni mrazem
-        HD_VISUAL_SLOW      = 6388,  // zzOLDEarthbind: zpomaleni
-        HD_VISUAL_DISEASE   = 28356, // Copy of Disease Cloud: nemoc (zranitelnost)
+        HD_VISUAL_SLOW      = 3600,  // Earthbind: zpomaleni (1.12: 6388, v 3.3.5a neni)
+        HD_VISUAL_DISEASE   = 12627, // Disease Cloud: nemoc, zranitelnost (1.12: 28356, v 3.3.5a neni)
         HD_ICON_VULN        = 23605, // Spell Vulnerability (dummy, gen_spells.js): ikona zranitelnosti na nepriteli
-        HD_VISUAL_ROOT      = 24152, // Whipweed Roots: korinky
+        HD_VISUAL_ROOT      = 11922, // Entangling Roots (NPC): korinky (1.12: 24152, v 3.3.5a neni)
         HD_VISUAL_NET       = 6533,  // Net: sit (Sitar, HD_AB_NET), strela site i stav "v siti"
         HD_VISUAL_BLEED     = 3147,  // Rend Flesh: krvaceni od pily Skretiho trhace (DoT s timto kouzlem)
         HD_VISUAL_FREEZE    = 10017, // Frost Hold: zamrznuti
         HD_VISUAL_STUN      = 18970, // Self Stun - (Visual only): omraceni
         HD_VISUAL_HASTE     = 22751, // Fury of the Frostwolf: Bloodlust na vezi
         HD_VISUAL_OVERCHARGE = 22108, // Conjure Frostwolf Rank 1 Insignia DND: sila Arcane Overcharger (stacky)
-        HD_VISUAL_HERO_DAMAGE = 2189,  // zzOLDNature Damage Bonus: buff od hrdiny, jednotka dava vic (Trueshot, Battle Shout)
-        HD_VISUAL_HERO_ARMOR  = 2194,  // zzOLDShadow Damage Bonus: buff od hrdiny, jednotka dostava mene
+        HD_VISUAL_HERO_DAMAGE = 22805, // r-h (aura bez ucinku): buff od hrdiny, jednotka dava vic (1.12: 2189, v 3.3.5a neni)
+        HD_VISUAL_HERO_ARMOR  = 26563, // Jade Owl Summoned (aura bez ucinku): jednotka dostava mene (1.12: 2194, v 3.3.5a neni)
         HD_VISUAL_FEAR      = 5782,  // Fear (kouzlo Warlocka WoW, hrdina ho nema): strach, nepritel utika (talent Terror)
         HD_VISUAL_GLAIVE_SPIN = 8989,  // Whirlwind: plocha rotujici glevy (klient ji kresli jako velkou glevu, HFX;G)
     };
