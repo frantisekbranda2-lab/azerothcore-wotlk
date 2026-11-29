@@ -145,6 +145,9 @@ function HeroDefense_SkinTitle(f, title, rel)
     local ring = Slice(f, "ARTWORK", "Ring.tga", 32, 12, 9, 0, holder)
     Color(ring, RING)
     title:SetFontObject(GameFontNormal)
+    -- Nadpis nad zahlavi: ve 3.3.5a je nadpis obchodu (MerchantNameText) ve vrstve BORDER, zahlavi
+    -- (ARTWORK) ho prekrylo a okno obchodu melo prazdny nadpis (zkouska 29. 11. 2026).
+    title:SetDrawLayer("OVERLAY")
     title:ClearAllPoints()
     title:SetPoint("CENTER", holder, "CENTER", 0, 0)
     table.insert(tabs, { holder = holder, title = title })

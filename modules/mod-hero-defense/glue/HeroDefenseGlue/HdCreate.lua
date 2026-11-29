@@ -113,10 +113,14 @@ end
 
 -- ---- jmeno ----------------------------------------------------------------------------
 
-HDG.Divider(left, 500, "TOPLEFT", left, "TOPLEFT", 30, -460);
+-- Linka uprostred mezi kartami (konci na -430) a popiskem Jmeno (od -498).
+HDG.Divider(left, 500, "TOPLEFT", left, "TOPLEFT", 30, -448);
 
-local randomName = HDG.Button("HdCreateRandomName", left, "Nahodne jmeno", 150, 38);
-randomName:SetPoint("TOPRIGHT", left, "TOPRIGHT", -26, -520);
+-- Tlacitko vedle pole jmena se stejnym stredem (pole stoji v HdCreate_Restyle). Drive melo vlastni
+-- polohu o 6 px niz nez pole (backlog 13).
+local NAME_H = 38;
+local randomName = HDG.Button("HdCreateRandomName", left, "Nahodne jmeno", 150, NAME_H);
+randomName:SetPoint("LEFT", CharacterCreateNameEdit, "RIGHT", 28, 0);
 randomName:SetScript("OnClick", function()
     CharacterCreateNameEdit:SetText(GetRandomName());
 end);
@@ -163,6 +167,7 @@ local function HdCreate_Restyle()
     CharacterCreateNameEdit:ClearAllPoints();
     CharacterCreateNameEdit:SetPoint("TOPLEFT", left, "TOPLEFT", 26, -514);
     CharacterCreateNameEdit:SetWidth(330);
+    CharacterCreateNameEdit:SetHeight(NAME_H);
     -- Popisek "Name" puvodniho pole -> "Jmeno".
     local regions = { CharacterCreateNameEdit:GetRegions() };
     for i = 1, table.getn(regions) do

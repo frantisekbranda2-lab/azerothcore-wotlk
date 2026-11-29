@@ -101,6 +101,19 @@ inline LootStoreItem HdLootItem(uint32 item)
 {
     return LootStoreItem(item, 0, 100.0f, false, LOOT_MODE_DEFAULT, 0, 1, 1);
 }
+// Vlozi kus do koristi mrtvoly nebo truhly. Pozor, AzerothCore: Loot::AddItem zapocita kus mezi
+// nevybrane (unlootedCount) jen kdyz zna vlastnika koristi (lootOwnerGUID, jinak ho nastavuje jen
+// FillLoot). Bez nej kus v koristi je, ale loot.isLooted() rika, ze je vybrano: mrtvola neni
+// lootovatelna (zkouska 29. 11. 2026: korist padala, ale nesla vzit). Vlastnik = hrac, pro ktereho kus
+// je, ve skupine kdokoli z ni (kus uvidi cela skupina).
+inline void HdLootAdd(Loot& loot, Player* pOwner, WorldObject* pSource, uint32 item)
+{
+    if (pOwner)
+        loot.lootOwnerGUID = pOwner->GetGUID();
+    if (pSource)
+        loot.sourceWorldObjectGUID = pSource->GetGUID();
+    loot.AddItem(HdLootItem(item));
+}
 // Za jak dlouho zmizi mrtvola vyvolaneho NPC.
 void HdSetCorpseTimer(Creature* pCorpse, uint32 ms);
 

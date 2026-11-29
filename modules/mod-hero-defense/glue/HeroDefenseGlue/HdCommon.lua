@@ -29,7 +29,8 @@ HDG.CLASS = {
                 text = "Kouzla s okamzitym poskozenim a plosne utoky. Kontroluje davy nepratel." },
     WARLOCK = { name = "DoT",    r = 0.53, g = 0.53, b = 0.93, role = "Role: poskozeni v case",
                 text = "Kletby a poskozeni v case. Oznaci cele vlny a necha je dohorivat." },
-    SHAMAN  = { name = "Shaman", r = 0.0,  g = 0.44, b = 0.87, role = "Role: poskozeni zblizka nebo podpora",
+    -- Role kratka, at se vejde na kartu (delsi "poskozeni zblizka nebo podpora" pretekala, backlog 12).
+    SHAMAN  = { name = "Shaman", r = 0.0,  g = 0.44, b = 0.87, role = "Role: boj zblizka, podpora",
                 text = "Dve sekery, nebo hul a totemy. Bojuje zblizka (Enhancement), nebo leci a posiluje jednotky (Restoration)." },
 };
 -- Poradi jako seznam class v klientu (benilla chr_classes.rs HD_CLASS_NAMES): index = SetSelectedClass.
@@ -121,14 +122,23 @@ function HDG.Title(parent, size, point, rel, relPoint, x, y)
     return t;
 end
 
--- Oddelovac sekci: tenka matne zlata linka (1 px).
+-- Oddelovac sekci: tenka matne zlata linka (1 px). Posuny volani pochazeji ze stare textury
+-- oddelovace (32 px vysoka, cara uprostred): linka proto lezi 16 px pod hornim kotvenim a 16 px nad
+-- spodnim. Drive se pricitalo +14 vsem, takze cary kotvene vrskem byly o 30 px vys (pod "Jiny vzhled"
+-- v tlacitku, u vybraneho hrdiny pres nazev class; backlog 11).
 function HDG.Divider(parent, width, point, rel, relPoint, x, y)
     local t = parent:CreateTexture(nil, "ARTWORK");
     t:SetTexture(HDG.WHITE);
     t:SetVertexColor(HDG.RING[1], HDG.RING[2], HDG.RING[3], 0.6);
     t:SetWidth(width);
     t:SetHeight(HDG.DIVIDER_HEIGHT);
-    t:SetPoint(point, rel, relPoint, x or 0, (y or 0) + 14);
+    local dy = 0;
+    if ( string.find(point, "TOP") ) then
+        dy = -16;
+    elseif ( string.find(point, "BOTTOM") ) then
+        dy = 16;
+    end
+    t:SetPoint(point, rel, relPoint, x or 0, (y or 0) + dy);
     return t;
 end
 

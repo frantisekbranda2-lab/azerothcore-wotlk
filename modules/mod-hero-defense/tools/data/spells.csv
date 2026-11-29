@@ -1,0 +1,101 @@
+spell;class;cat;start;name;cast_ms;cd_ms;mana;range;dur_ms;radius;e1;e2;e3;custom;auto;ops;legend;description
+# Hero Defense: kouzla hrdinu z knizek (HERO_DEFENSE_SPELLBOOKS.md). Jedina tabulka kouzel: z ni gen_spells.js
+# vyrobi SQL serveru (sql/hero_defense/hero_defense_hero_spells.sql), C++ hlavicku (src/scripts/custom/hd_hero_spells.h)
+# a prepis kouzel v klientu (benilla-formats spells/hero_defense_heroes.rs). Po zmene: node tools/heroes/gen_spells.js
+#
+# spell   = existujici kouzlo 1.12 (nosic): od nej je vizual, animace, zvuk a strela; cisla se prepisou
+# class   = 1 Melee, 3 Ranged, 7 Shaman, 8 Spell, 9 DoT
+# cat     = single (jeden cil), aoe (plosne), support (pomoc jednotkam a spojencum), defense (obrana hrdiny)
+# start   = 1: hrdina ho ma od zacatku hry (jedno na class), ostatni jen z knizek
+# cast_ms, cd_ms, dur_ms = cas sesilani, cooldown, trvani (musi existovat v SpellCastTimes / SpellDuration.dbc)
+# range   = dosah v yd (SpellRange.dbc);  radius = polomer plosnych efektu v yd (SpellRadius.dbc)
+# e1..e3  = hodnota efektu 1 az 3: "min-max" nebo "n" (poskozeni, tik DoT, stit), prazdne = beze zmeny
+# custom  = vlastni mechanika na serveru (hd_enemy_effects.cpp, hd_spellbook.cpp, hd_game*.cpp), carkou vic:
+#           slow:pct:ms, vuln:pct:ms, weaken:pct:ms (nepritel dava o pct % mene), atkslow:pct:ms (nepritel utoci pomaleji), root:ms, stun:ms,
+#           trap_slow:pct, castle:pct, knock:yd, spread:yd:pocet, taunt:ms (nepratele do polomeru utoci na hrdinu),
+#           units_dmg:pct:ms, units_armor:pct:ms, units_heal:pct (jednotky hrace do polomeru), heal:pct (hrdina, % max HP)
+#           envenom (spotrebuje Serpent Sting hrdiny na cili: zbyle tiky + e1), reset_cd (obnovi cooldowny ostatnich kouzel),
+#           keep_sting (Jedova strela necha Serpent Sting na cili; jen legend)
+# auto    = kdy ho sesila Auto boj (poradi radku = priorita v ramci kategorie):
+#           any, no_aura (cil ho od hrdiny nema), no_aura_any, near:yd (nepritel do yd od hrdiny), multi (2+ nepratele
+#           u cile), ground (na zem pod cil, 2+ nepratele), execute (cil pod 20 %), swing (pristi uder, jen nablizko),
+#           low:pct (hrdina pod pct % zivota), mana:pct (hrdina pod pct % many), units (vlastni jednotka do polomeru), self (kdykoli je pripravene),
+#           epidemic (cil ma DoT hrdiny a kolem jsou dalsi), has_aura:kouzlo (cil ma auru kouzla od hrdiny), none (Auto boj ho nesesila),
+#           shaman (podpora Shamana: kdy a na koho rozhoduje HdShaman::AutoReady)
+# ops     = jaka vylepseni muze dostat (karta z knizky): dmg, power, cd, cost, cast, dur, radius, crit, targets, critdmg (jen Aspect of the Eagle)
+#           (hodnoty podle rarity jsou v HERO_DEFENSE_SPELLBOOKS.md a v gen_spells.js)
+# legend  = Legendary vylepseni: vlastni ucinek pri zasahu (stejna slova jako custom), prazdne = silne bezne vylepseni
+# Prazdne pole = beze zmeny oproti nosici. Texty bez diakritiky (jako ostatni texty kouzel).
+#
+# ---- Melee (Warrior) --------------------------------------------------------------------------------------------
+78;1;single;0;Heroic Strike;;1000;3;;;;8;;;;any;dmg,cd,cost,crit;stun:1000;Uder zbrani: {dmgw:8} poskozeni.
+772;1;single;0;Rend;;3000;6;;15000;;4;;;;no_aura;dmg,cd,dur,cost,targets;spread:8:3;Krvaceni: {dmg:4} poskozeni kazde 3 s po 15 s.
+12294;1;single;0;Mortal Strike;;6000;12;;;;;20;;;any;dmg,cd,cost,crit,targets;stun:1500;Silny uder zbrani: {dmgw:20} poskozeni.
+845;1;aoe;1;Cleave;;3000;8;;;;15;;;;multi;dmg,cd,cost,crit;slow:40:3000;Uder zasahne az 3 nepratele pred tebou, kazdemu {dmgw:15} poskozeni.
+1680;1;aoe;0;Whirlwind;;8000;15;;;8;20;;;;near:8;dmg,cd,radius,cost;slow:50:3000;Vir: zasahne vsechny nepratele do 8 yd, kazdemu {dmgw:20} poskozeni.
+6343;1;aoe;0;Thunder Clap;;6000;10;;4000;8;10;;;slow:30:4000;near:8;dmg,cd,radius,dur;stun:1500;Uder do zeme: {dmg:10} poskozeni vsem do 8 yd a zpomali je o 30 % na 4 s.
+6673;1;support;0;Battle Shout;;20000;10;;20000;20;;;;units_dmg:15:20000;units;power,radius,cd,cost;units_armor:20:20000;Tve jednotky do 20 yd davaji o 15 % vic poskozeni po 20 s.
+1160;1;support;0;Demoralizing Shout;;15000;10;;15000;10;;;;weaken:20:15000;near:10;power,radius,cd,cost;stun:1000;Nepratele do 10 yd davaji o 20 % mene poskozeni po 15 s.
+1161;1;support;0;Challenging Shout;;20000;0;;6000;10;;;;taunt:6000;near:10;dur,radius,cd;units_armor:30:6000;Nepratele do 10 yd utoci 6 s jen na tebe (chrani jednotky).
+871;1;defense;0;Shield Wall;;30000;0;;10000;;-50;;;;low:50;power,dur,cd;;Dostavas o 50 % mene poskozeni po 10 s.
+12975;1;defense;0;Last Stand;;45000;0;;;;;;;heal:30;low:35;power,cd;;Okamzite ti vrati 30 % maximalniho zivota.
+20230;1;defense;0;Retaliation;;30000;0;;10000;;;;;;low:60;dur,cd;;Po 10 s vracis uder kazdemu, kdo te zasahne nablizko.
+#
+# ---- Ranged (Hunter) --------------------------------------------------------------------------------------------
+3044;3;single;1;Arcane Shot;;1000;3;35;;;7;;;;any;dmg,cd,cost,crit,targets;vuln:15:5000;Rychla arkanni strela: poskozeni zbrane ({zbran}) + 7 arkanniho poskozeni navic.
+1978;3;single;0;Serpent Sting;;3000;6;35;15000;;4;;;;no_aura;dmg,cd,dur,cost,targets;spread:10:3;Jed: 4 poskozeni kazde 3 s po 15 s. Sili s DPS zbrane ({dps}).
+19434;3;single;0;Aimed Shot;;8000;15;35;;;155;;;;any;dmg,cd,crit,targets;stun:2000;Mirena strela: poskozeni zbrane ({zbran}) + 155 poskozeni navic.
+2643;3;aoe;0;Multi-Shot;;4000;10;35;;;25;;;;multi;dmg,cd,cost,crit;slow:40:3000;Strela zasahne 3 nepratele, kazdemu poskozeni zbrane ({zbran}) + 25 poskozeni navic.
+1510;3;aoe;0;Volley;;10000;20;35;4000;8;10;;;;ground;dmg,radius,dur,cd;slow:30:2000;Dest sipu na zem: 10 poskozeni kazdou sekundu vsem do 8 yd po 4 s. Sili s DPS zbrane ({dps}). Hrdina muze dal bojovat.
+13813;3;aoe;0;Explosive Trap;;15000;12;30;6000;6;24-32;6;;;near:30;dmg,cd,radius,dur,cost,crit;;Vybusna past pod nejblizsiho nepritele do 30 yd: vybuch za 24 az 32 ohniveho poskozeni vsem do 6 yd a horici zem na 6 s, ktera kazdou sekundu pali za 6 (20 % vybuchu). Sili se silou utoku z predmetu, DPS zbrane ji nesili.
+13809;3;aoe;0;Frost Trap;;15000;10;30;30000;10;;;;trap_slow:60;near:30;cd,cost,radius,dur;;Mraziva past pod nejblizsiho nepritele do 30 yd: zamrzla zem 10 yd na 30 s, kdo v ni je, zpomali se o 60 %.
+1130;3;support;0;Hunter's Mark;;5000;6;35;20000;;;;;vuln:20:20000;no_aura_any;power,cd,dur,cost,targets;;Oznaceny nepritel dostava o 20 % vic poskozeni od vseho (hrdinove i jednotky) po 20 s.
+19506;3;support;0;Trueshot Aura;;30000;10;;30000;25;;;;units_dmg:10:30000;units;power,radius,cd,cost;units_armor:15:30000;Tve jednotky do 25 yd davaji o 10 % vic poskozeni po 30 s.
+3045;3;support;0;Rychle utoky;;20000;10;;5000;;;-40;;;self;power,dur,cd,cost;reset_cd;Na 5 s maji schopnosti, ktere v te dobe pouzijes, o 40 % kratsi cooldown (vylepseni Sila zkracuje vic, cooldown celkem nejvys o 80 %).
+13165;3;support;0;Aspect of the Eagle;;10000;6;;;;10;;;;self;power,critdmg;;Aspekt orla: kriticky zasah vsech tvych schopnosti +10 %. Trva, dokud nepadnes.
+3043;3;single;0;Jedova strela;;6000;8;35;;;10;;;envenom;has_aura:1978;dmg,cd,cost,crit;keep_sting;Strela spotrebuje tvuj Serpent Sting na cili a hned da poskozeni vsech jeho zbylych tiku + 10 jedoveho poskozeni navic. Kdyz cil Serpent Sting nema, strela nic neudela.
+#
+# ---- Spell (Mage) -----------------------------------------------------------------------------------------------
+133;8;single;1;Fireball;;1000;3;35;;;10-14;;;;any;dmg,cd,cost,crit,targets;burn:50:6000;Ohniva koule za {dmg:10-14} poskozeni.
+116;8;single;0;Frostbolt;;1000;3;35;;;;8-11;;slow:40:4000;any;dmg,cd,cost,dur,targets;root:2000;Ledova strela za {dmg:8-11} poskozeni, zpomali nepritele o 40 % na 4 s.
+11366;8;single;0;Pyroblast;;8000;15;35;;;70-85;;;;any;dmg,cd,crit,targets;stun:2000;Obri ohniva koule za {dmg:70-85} poskozeni.
+1449;8;aoe;0;Arcane Explosion;;3000;10;;;10;14-16;;;;near:10;dmg,radius,cost,cd;vuln:20:4000;Vybuch arkanni sily: {dmg:14-16} poskozeni vsem do 10 yd.
+10;8;aoe;0;Blizzard;;6000;25;30;6000;8;13-14;;;;ground;dmg,radius,dur,cd;slow:50:2000;Ledova boure na zem: {dmg:13-14} poskozeni kazdou sekundu vsem do 8 yd po 6 s. Hrdina muze dal bojovat.
+2120;8;aoe;0;Flamestrike;;8000;15;30;8000;8;15-20;3;;;ground;dmg,radius,cd,dur;burn:50:6000;Ohen na zem: {dmg:15-20} poskozeni vsem do 8 yd a pak {dmg:3} za kazde 2 s po 8 s.
+23028;8;support;0;Arcane Brilliance;;20000;10;;20000;20;;;;units_dmg:15:20000;units;power,radius,cd,cost;units_armor:15:20000;Tve jednotky do 20 yd davaji o 15 % vic poskozeni po 20 s.
+604;8;support;0;Dampen Magic;;20000;10;;20000;20;;;;units_armor:20:20000;units;power,radius,cd,cost;units_heal:20;Tve jednotky do 20 yd dostavaji o 20 % mene poskozeni po 20 s.
+12051;8;support;0;Evocation;;60000;0;;8000;;;;;;mana:30;power,dur,cd;;Obnovi 15 % many kazde 2 s po 8 s. Okamzite, hrdina muze dal bojovat.
+11426;8;defense;0;Ice Barrier;;20000;10;;30000;;200;;;;low:70;power,cd,cost;;Ledovy stit pohlti 200 poskozeni. Vydrzi 30 s.
+1463;8;defense;0;Mana Shield;;10000;8;;30000;;150;;;;low:60;power,cd,cost;;Stit z many pohlti 150 poskozeni. Vydrzi 30 s.
+122;8;defense;0;Frost Nova;;15000;10;;4000;10;8-10;;;;near:10;dmg,dur,radius,cd;stun:2000;Zmrazi nepratele do 10 yd na miste na 4 s a da jim {dmg:8-10} poskozeni.
+#
+# ---- DoT (Warlock) ----------------------------------------------------------------------------------------------
+172;9;single;0;Corruption;;3000;5;30;24000;;12;;;;no_aura;dmg,cd,dur,cost,targets;spread:10:3;Okamzite: {dmg:12} poskozeni kazde 3 s po 24 s (celkem {dmg:96}), bez uvodniho zasahu.
+686;9;single;1;Shadow Bolt;;1000;3;30;;;15-19;;;;any;dmg,cd,cost,crit,targets;vuln:20:5000;Stinova strela za {dmg:15-19} poskozeni.
+348;9;single;0;Immolate;;3000;6;30;15000;;3;8-10;;;no_aura;dmg,cd,dur,cost,targets;spread:10:3;Ohen: {dmg:8-10} poskozeni a pak {dmg:3} kazde 3 s po 15 s.
+5740;9;aoe;0;Rain of Fire;;6000;20;30;6000;8;13;;;;ground;dmg,radius,dur,cd;burn:30:6000;Ohnivy dest na zem: {dmg:13} poskozeni kazde 2 s vsem do 8 yd po 6 s. Hrdina muze dal bojovat.
+6789;9;aoe;0;Epidemic;;10000;15;30;;;15-20;;;spread:10:6;epidemic;dmg,cd,radius,cost;vuln:15:5000;{dmg:15-20} poskozeni a tve DoTy a kletby z cile preskoci na az 6 nepratel do 10 yd.
+702;9;support;0;Curse of Weakness;;5000;6;30;20000;;;;;weaken:25:20000,castle:50;no_aura_any;power,cd,dur,cost,targets;;Kletba: nepritel dava o 25 % mene poskozeni a u hradu ubere o 50 % mene. Trva 20 s.
+1490;9;support;0;Curse of the Elements;;5000;6;30;20000;;;;;vuln:15:20000;no_aura_any;power,cd,dur,cost,targets;;Kletba: nepritel dostava o 15 % vic poskozeni od vseho po 20 s.
+6307;9;support;0;Blood Pact;;20000;10;;20000;20;;;;units_armor:20:20000;units;power,radius,cd,cost;units_heal:20;Tve jednotky do 20 yd dostavaji o 20 % mene poskozeni po 20 s.
+687;9;defense;0;Demon Skin;;30000;8;;30000;;40;3;;;low:80;power,dur,cost;;Brneni +40 a obnova 3 zivota kazde 5 s po 30 s.
+6229;9;defense;0;Shadow Ward;;20000;10;;30000;;200;;;;low:60;power,cd,cost;;Stit pohlti 200 poskozeni. Vydrzi 30 s.
+689;9;defense;0;Drain Life;;5000;6;30;5000;;5;;;;no_aura;dmg,cd,dur,cost;;Vysava {dmg:5} zivota kazdou sekundu po 5 s a leci te o ne. Hrdina muze dal bojovat.
+#
+# ---- Shaman (changelog 123) ----------------------------------------------------------------------------------------
+# Quick Strike a obe ocarovani jen se sekerou do jedne ruky. Podporu (Healing Wave, totemy, stity, Bloodlust) sesila
+# hrdina na sebe a cile vybira server (hd_shaman.cpp): jednotky hrace a hrdinove v dosahu. legend shaman:N = Legendary
+# karta, ucinek N v hd_shaman.h. Cisla totemu, stitu a Bloodlustu (e1) cte server z efektu kouzla.
+# Quick Strike nema vylepseni cd (HdShaman::FixedCooldownMask, changelog 125). Od changelogu 126 dva udery
+# (hlavni ruka do cile, vedlejsi do dalsiho nepritele) a cooldown zkracuje rychlost utoku (hd_shaman.cpp).
+17364;7;single;0;Quick Strike;;1000;3;5;;;8;;;;any;dmg,cost,crit;shaman:1;Dva udery sekerami: hlavni rukou do cile za {dmgw:8} poskozeni a vedlejsi rukou do nejblizsiho dalsiho nepritele na dosah (50 % poskozeni te sekery + 8). Kdyz tam dalsi nepritel neni, jdou oba udery do cile. Kazdy uder spousti ocarovani seker. Cooldown zkracuje jen rychlost utoku (Flurry, Windfury Totem, Bloodlust). Jen se sekerou do jedne ruky v hlavni ruce.
+8024;7;support;0;Fiery Weapon;;10000;5;;300000;;5;;;;shaman;dmg,power,cost;shaman:2;Ocaruje obe tve sekery ohnem. Ocarovat jde jen sekery do jedne ruky, hul ne. Kazdy uder Quick Strike da 5 ohniveho poskozeni navic a zapali nepritele: 15 % zasahu behem 5 s. S Windfury Weapon se scita: sekery maji obe ocarovani naraz.
+8232;7;aoe;0;Windfury Weapon;;10000;5;;300000;5;10;;;;shaman;dmg,radius,power;shaman:3;Ocaruje obe tve sekery vetrem. Ocarovat jde jen sekery do jedne ruky, hul ne. Kazdy uder Quick Strike ma 16 % sanci na vir: az 5 nepratel do 5 yd dostane poskozeni uderu + 10. S Fiery Weapon se scita: sekery maji obe ocarovani naraz.
+8056;7;single;0;Ice Shock;;4000;8;20;3000;;;28-34;;slow:30:3000;any;dmg,cd,cost,dur,targets;root:2000;Ledovy sok za {dmg:28-34} poskozeni, zpomali pohyb nepritele o 30 % na 3 s.
+8042;7;single;0;Earth Shock;;4000;8;20;3000;;32-38;;;atkslow:30:3000;any;dmg,cd,cost,dur,targets;stun:1500;Zemni sok za {dmg:32-38} poskozeni, nepritel utoci o 30 % pomaleji 3 s.
+331;7;support;1;Healing Wave;;5000;8;;;30;50;;;;shaman;dmg,cd,cost,targets;shaman:4;Vlna leceni vyleci 3 nejvic zranene jednotky nebo hrdiny do 30 yd, kazdemu 50 zivotu. Sili se silou kouzel a s levelem.
+8075;7;support;0;Totem of Power;;30000;10;;30000;20;15;;;;shaman;power,radius,cost;shaman:5;Totem vedle tebe stoji 30 s: tve jednotky a hrdinove do 20 yd davaji o 15 % vic poskozeni.
+8512;7;support;0;Windfury Totem;;30000;10;;30000;20;15;;;;shaman;power,radius,cost;shaman:6;Totem vedle tebe stoji 30 s: tve jednotky a hrdinove do 20 yd utoci o 15 % rychleji a maji o 15 % kratsi cooldown schopnosti.
+324;7;defense;0;Lightning Shield;;10000;8;;15000;30;25;;;;shaman;dmg,cd,cost,targets;shaman:7;Stit z blesku na 15 s pro jednotku nebo hrdinu, na ktereho utoci nejvic nepratel (do 30 yd). Kdyz na nikoho nikdo neutoci, dostane ho tva jednotka s nejvic zivoty. V boss kole ho dostane spoluhrac s nejvic zivoty. Kazdy utok na nej vrati utocnikovi 25 poskozeni, nejvys jednou za sekundu. Sili se silou kouzel.
+8017;7;defense;0;Earth Shield;;10000;8;;15000;30;100;;;;shaman;power,cd,cost,targets;shaman:8;Stit ze zeme na 15 s pro jednotku nebo hrdinu, na ktereho utoci nejvic nepratel (do 30 yd). Kdyz na nikoho nikdo neutoci, dostane ho tva jednotka s nejvic zivoty. V boss kole ho dostane spoluhrac s nejvic zivoty. Pohlti 100 poskozeni. Sili se silou kouzel a s levelem.
+21049;7;support;0;Bloodlust;;20000;10;;10000;30;30;;;;shaman;power,dur,cd,cost;shaman:9;Na 10 s zrychli tvou nejsilnejsi jednotku do 30 yd (bez jednotek nejblizsiho spoluhrace, jinak tebe): utoci o 30 % rychleji a ma o 30 % kratsi cooldown schopnosti.

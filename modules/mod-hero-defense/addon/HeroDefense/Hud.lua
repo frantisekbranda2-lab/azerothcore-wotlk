@@ -437,6 +437,11 @@ events:SetScript("OnEvent", function()
         else
             state.shownResult = false
             state.collectFinal = false
+            -- Nova hra: vysledky minule hry pryc. V lobby zustanou, ve hre by az do kliknuti
+            -- zakryvaly obrazovku (backlog 10).
+            if state.phase == "R" and results:IsShown() then
+                results:Hide()
+            end
         end
         if state.phase ~= "R" then wave:Hide() end
     elseif kind == "P" then
@@ -474,6 +479,10 @@ events:SetScript("OnEvent", function()
         UpdateOthers()
     end
 end)
+
+-- Hra nemoc z oziveni nedava (server, hd_core_bridge.cpp): potvrzeni oziveni u Spirit Healera ji nema
+-- hlasit. UIParent pak ukaze okno bez nemoci (XP_LOSS_NO_SICKNESS...), kdyz tahle funkce vrati nil.
+GetResSicknessDuration = function() return nil end
 
 local elapsed = 0
 events:SetScript("OnUpdate", function()

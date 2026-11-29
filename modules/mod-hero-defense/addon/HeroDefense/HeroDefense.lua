@@ -491,9 +491,12 @@ local NOTICE_FONT = (GameFontNormal and GameFontNormal:GetFont()) or "Fonts\\FRI
 local NOTICE_SIZE = 18      -- hlavni text
 local ROLE_SIZE = 13        -- popisky roli
 local LINE_SIZE = 15        -- chyba a prunik pod bannerem
-local NOTICE_MAX = 820      -- nejsirsi radek hlavniho textu (delsi se zalomi)
+-- Banner je nejvys tak siroky jako lista hradu s okrajem, pod kterou stoji; delsi text se zalomi.
+-- Drive mel radek az 820 px a banner zakryval tlacitko Investovat pod panelem Goldy (backlog 5).
+local NOTICE_WIDTH = BAR_WIDTH + 20 -- nejsirsi banner
 local NOTICE_MIN = 380      -- nejuzsi banner
-local NOTICE_PAD = 64       -- okraj vlevo a vpravo (tam pruh prechazi do pruhledna)
+local NOTICE_PAD = 48       -- okraj vlevo a vpravo (tam pruh prechazi do pruhledna)
+local NOTICE_MAX = NOTICE_WIDTH - NOTICE_PAD * 2    -- nejsirsi radek textu bez modelu
 local NOTICE_VPAD = 12      -- okraj nahore a dole
 local MODEL_SIZE = 92       -- model nepritele vlevo od textu
 local MODEL_GAP = 14
@@ -604,15 +607,17 @@ end
 -- Mensi radky pod bannerem: chyba (X) a pruniky k hradu. Vlastni ramec, aby byly videt i bez
 -- banneru (pak stoji na jeho miste).
 local lines = CreateFrame("Frame", "HeroDefenseNoticeLines", UIParent)
-lines:SetWidth(NOTICE_MAX)
+lines:SetWidth(NOTICE_WIDTH)
 lines:SetHeight(LINE_SIZE * 2 + 10)
 lines:SetFrameStrata("HIGH")
 lines.err = lines:CreateFontString(nil, "OVERLAY")
 NoticeFont(lines.err, LINE_SIZE, true)
 lines.err:SetPoint("TOP", lines, "TOP", 0, 0)
+lines.err:SetWidth(NOTICE_WIDTH)     -- delsi radek se zalomi, at nezasahuje pod panel Goldy
 lines.err:SetTextColor(1, 0.32, 0.25)
 lines.leak = lines:CreateFontString(nil, "OVERLAY")
 NoticeFont(lines.leak, LINE_SIZE, true)
+lines.leak:SetWidth(NOTICE_WIDTH)
 lines.leak:SetTextColor(1, 0.3, 0.3)
 
 -- Banner stoji pod nejnizsim videtelnym z: lista hradu, panel bosse, hlasovani o pauze. Mimo hru
@@ -658,20 +663,24 @@ local function PlaceNotice()
 end
 HD.PlaceNotice = PlaceNotice
 
--- Rozlozeni banneru: [model] [hlavni text / ikony roli], sirka podle textu.
+-- Rozlozeni banneru: [model] [hlavni text / ikony roli], sirka podle textu, nejvys NOTICE_WIDTH.
 local function LayoutNotice(display, roles)
+    local hasModel = display and display > 0 and notice.model.SetDisplayInfo ~= nil
+    local left = hasModel and (MODEL_SIZE + MODEL_GAP) or 0
+    local textMax = NOTICE_MAX - left
     local main = notice.main
-    main:SetWidth(NOTICE_MAX)
-    local textW = main:GetStringWidth() or NOTICE_MAX
-    local rows = math.ceil(textW / NOTICE_MAX)
+    main:SetWidth(textMax)
+    local textW = main:GetStringWidth() or textMax
+    local rows = math.ceil(textW / textMax)
     if rows < 1 then
         rows = 1
     end
-    if textW < NOTICE_MAX then
+    if textW < textMax then
         main:SetWidth(textW + 4)
     end
-    local mainW = math.min(textW + 4, NOTICE_MAX)
-    local mainH = rows * (NOTICE_SIZE + 4)
+    local mainW = math.min(textW + 4, textMax)
+    -- Zalomeni po slovech muze dat o radek vic, nez vychazi z delky textu.
+    local mainH = math.max(rows * (NOTICE_SIZE + 4), (main.GetStringHeight and main:GetStringHeight() or 0) + 2)
 
     -- Role: ikona a popisek, za sebou.
     local roleW = 0
@@ -698,10 +707,8 @@ local function LayoutNotice(display, roles)
     end
     local roleH = count > 0 and (ROLE_ICON + 8) or 0
 
-    local hasModel = display and display > 0 and notice.model.SetDisplayInfo ~= nil
     local blockW = math.max(mainW, roleW)
     local blockH = mainH + roleH
-    local left = hasModel and (MODEL_SIZE + MODEL_GAP) or 0
     local h = math.max(blockH, hasModel and MODEL_SIZE or 0) + NOTICE_VPAD * 2
     local w = math.max(NOTICE_MIN, NOTICE_PAD * 2 + left + blockW)
     notice:SetWidth(w)

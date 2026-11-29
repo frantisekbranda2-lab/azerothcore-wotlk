@@ -37,7 +37,7 @@ void HdGame::RollLoot(Player* pPlayer, Creature* pVictim, uint32 xp)
     // Loot mrtvoly misto sablony (nepratele loot_id nemaji). lootForBody = uz vygenerovano: pri
     // otevreni se nic neprepise a ve skupine se nehazi kostkou (kus je pro tohoto hrace a classu).
     pVictim->loot.clear();
-    pVictim->loot.AddItem(HdLootItem(item));
+    HdLootAdd(pVictim->loot, pPlayer, pVictim, item);
     pVictim->SetLootRecipient(pPlayer, false);  // jen pro nej, ne pro skupinu (spoluhrac ho nevezme)
     pVictim->SetFlag(UNIT_DYNAMIC_FLAGS, UNIT_DYNFLAG_LOOTABLE);
     // Mrtvola nezmizi po HD_CORPSE_DESPAWN_MS: hlida ji UpdateLootCorpses a dalsi vlna.
@@ -106,7 +106,7 @@ void HdGame::BossLoot(Creature* pBoss)
             Player* pFor = players[urand(0, uint32(players.size()) - 1)];
             if (uint32 const item = HdItems::Pick(pFor, WaveNo(), true))
             {
-                pBoss->loot.AddItem(HdLootItem(item));
+                HdLootAdd(pBoss->loot, pFor, pBoss, item);
                 rolled.emplace_back(item, HdItems::PreRoll(pFor, item, WaveNo(), nullptr));
             }
         }
@@ -375,7 +375,7 @@ void HdGame::SpawnChests(HdWaveInfo const& wave, std::string const& tail)
         // Kus gearu pro tohoto hrdinu (sablona truhly ma jen svitek).
         if (uint32 const item = HdItems::Pick(pPlayer, wave.wave, false))
         {
-            pChest->loot.AddItem(HdLootItem(item));
+            HdLootAdd(pChest->loot, pPlayer, pChest, item);
             // Modifikatory hned, at je popisek v okne lootu ukaze (HdItems::PreRoll).
             HdItems::SendLootAffixes(pPlayer, item, HdItems::PreRoll(pPlayer, item, wave.wave, pPlayer));
         }

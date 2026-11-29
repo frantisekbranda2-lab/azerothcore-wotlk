@@ -1,14 +1,22 @@
 // Hero Defense: kouzla hrdinu (knizky kouzel) z verze 1.12 jako upravy kouzel serveru 3.3.5a.
+// Druhy krok po `node tools/data/gen_spells.js`.
 //
-//   node tools/prevod/gen_hero_spells.js [zprava]
+//   node tools/prevod/gen_hero_spells.js [zprava | zaloha]
 //
 // Cte (nic z toho nemeni):
-//   - SQL verze 1.12 `sql/hero_defense/hero_defense_hero_spells.sql` (vygenerovane z tools/heroes/spells.csv):
-//     z nej se bere, KTERA kouzla a KTERE sloupce Hero Defense nastavuje,
-//   - databazi verze 1.12 (MariaDB, mangos/mangos), tabulku spell_template: vysledne hodnoty,
+//   - mezikrok `tools/data/kouzla_hrdinu_112.sql` (pise ho tools/data/gen_spells.js z tabulky spells.csv):
+//     KTERA kouzla a KTERE sloupce Hero Defense nastavuje a na jake hodnoty (prirazeni ve tvaru SQL 1.12),
+//   - zakladni (puvodni) radky techto kouzel z verze 1.12: tabulka hd_spell_backup v databazi 1.12
+//     (MariaDB, mangos/mangos), nebo jejich ulozena kopie `tools/data/mistni/kouzla_zaklad_112.json`,
+//     kdyz databaze 1.12 neni po ruce. Kopii zapise prikaz `zaloha`; slozka mistni/ se necommituje
+//     (jsou to hodnoty z dat hry),
 //   - Spell.dbc serveru 3.3.5a (server/data/dbc): k porovnani.
+// Vysledne hodnoty 1.12 = zakladni radek + prirazeni z mezikroku. Na tom, co je zrovna nasazene
+// v databazi 1.12, uz vysledek nezavisi (driv se cetl vysledny radek z databaze, a kdyz v ni chybely
+// posledni zmeny, chybely i tady: Quick Strike zustal na hodnotach z changelogu 124).
 // Pise `src/hd_hero_spell_patches.cpp`: funkci, kterou `hd_spells.cpp` vola pri startu serveru na kazde
-// kouzlo (GlobalScript::OnLoadSpellCustomAttr).
+// kouzlo (GlobalScript::OnLoadSpellCustomAttr), a v souboru klienta
+// `benilla-wotlk/crates/benilla-formats/src/spells/hero_defense_heroes.rs` dosadi presnou masku rodiny.
 //
 // Pravidla prevodu:
 //   - sloupce, ktere SQL verze 1.12 nastavuje (cena, cas, cooldown, dosah, trvani, rodina a jeji bit,
@@ -25,14 +33,34 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const MODULE = path.resolve(__dirname, '..', '..');
-const SQL_112 = 'E:/Git_projects/HeroDefense/core/sql/hero_defense/hero_defense_hero_spells.sql';
-const MYSQL_112 = 'C:/Program Files/MariaDB 12.3/bin/mysql.exe';
+const SQL_112 = path.join(MODULE, 'tools', 'data', 'kouzla_hrdinu_112.sql');
+const SNAPSHOT = path.join(MODULE, 'tools', 'data', 'mistni', 'kouzla_zaklad_112.json');
+const CLIENT_RS = path.resolve(MODULE, '..', '..', '..', 'benilla-wotlk', 'crates', 'benilla-formats', 'src', 'spells', 'hero_defense_heroes.rs');
+const MYSQL_112 = process.env.HD_MYSQL_112 || 'C:/Program Files/MariaDB 12.3/bin/mysql.exe';
 const DBC = 'E:/Git_projects/HeroDefenseWotlk/server/data/dbc/Spell.dbc';
 const OUT = path.join(MODULE, 'src', 'hd_hero_spell_patches.cpp');
 const REPORT = process.argv[2] === 'zprava';
+const SAVE_BASE = process.argv[2] === 'zaloha';
 
 // ---- co SQL verze 1.12 nastavuje ---------------------------------------------------------------
-const assigned = new Map();   // kouzlo -> { name, cols:Set, bit }
+const assigned = new Map();   // kouzlo -> { name, cols:Set, sets:[[sloupec, vyraz]] }
+// Rozdeli seznam "`a` = 1, `b` = IF(`b` > 0, 13, 0)" na prirazeni (carka v zavorce nedeli).
+function splitSets(text) {
+    const parts = [];
+    let depth = 0, start = 0;
+    for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (ch === '(') depth++;
+        else if (ch === ')') depth--;
+        else if (ch === ',' && depth === 0) { parts.push(text.slice(start, i)); start = i + 1; }
+    }
+    parts.push(text.slice(start));
+    return parts.map(p => {
+        const m = /^\s*`(\w+)` = (.*)$/s.exec(p);
+        if (!m) throw new Error('prirazeni nerozumim: ' + p);
+        return [m[1], m[2].trim()];
+    });
+}
 {
     let comment = '';
     for (const line of fs.readFileSync(SQL_112, 'utf8').split(/\r?\n/)) {
@@ -41,9 +69,9 @@ const assigned = new Map();   // kouzlo -> { name, cols:Set, bit }
         if (!m) continue;
         const id = Number(m[2]);
         // Komentar patri prvnimu kouzlu pod nim; dalsi bez vlastniho (pomocna kouzla) se pojmenuji podle 3.3.5a.
-        const e = assigned.get(id) || { name: comment, cols: new Set() };
+        const e = assigned.get(id) || { name: comment, cols: new Set(), sets: [] };
         comment = '';
-        for (const a of m[1].matchAll(/`(\w+)` = /g)) e.cols.add(a[1]);
+        for (const [col, expr] of splitSets(m[1])) { e.cols.add(col); e.sets.push([col, expr]); }
         assigned.set(id, e);
     }
 }
@@ -63,18 +91,58 @@ const COLS = ['entry', 'build', 'school', 'category', 'dispel', 'mechanic', 'att
     ...three('effectMiscValue'), ...three('effectTriggerSpell'), ...three('effectPointsPerComboPoint'), 'manaCostPercentage',
     'startRecoveryCategory', 'startRecoveryTime', 'spellFamilyName', 'spellFamilyFlags', 'maxAffectedTargets', 'dmgClass', 'preventionType',
     'customFlags'];
-const final = new Map();
-{
-    const sql = `SELECT ${COLS.join(',')} FROM spell_template WHERE entry IN (${ids.join(',')}) ORDER BY entry, build DESC`;
-    const out = execFileSync(MYSQL_112, ['-umangos', '-pmangos', '-N', '-B', 'mangos', '-e', sql], { encoding: 'utf8', maxBuffer: 64 << 20 });
+// Zakladni radky: puvodni kouzla 1.12 pred upravami Hero Defense (hd_spell_backup), nejnovejsi build.
+const base = new Map();
+let baseFrom = '';
+try {
+    const sql = `SELECT ${COLS.join(',')} FROM hd_spell_backup WHERE entry IN (${ids.join(',')}) ORDER BY entry, build DESC`;
+    const out = execFileSync(MYSQL_112, ['-umangos', '-pmangos', '-N', '-B', 'mangos', '-e', sql],
+        { encoding: 'utf8', maxBuffer: 64 << 20, stdio: ['ignore', 'pipe', 'ignore'] });
     for (const line of out.split(/\r?\n/)) {
         if (!line) continue;
         const f = line.split('\t');
         const row = {};
         COLS.forEach((c, i) => { row[c] = f[i]; });
         const id = Number(row.entry);
-        if (!final.has(id)) final.set(id, row);   // nejnovejsi build
+        if (!base.has(id)) base.set(id, row);   // nejnovejsi build
     }
+    baseFrom = 'databaze 1.12 (hd_spell_backup)';
+} catch (e) {
+    if (!fs.existsSync(SNAPSHOT)) {
+        console.error('Zakladni radky kouzel 1.12 nejsou k dispozici: databaze 1.12 neodpovida a chybi ' + SNAPSHOT
+            + '\n(kopii zapise "node tools/prevod/gen_hero_spells.js zaloha" na pocitaci, kde databaze 1.12 bezi).');
+        process.exit(2);
+    }
+    for (const row of JSON.parse(fs.readFileSync(SNAPSHOT, 'utf8'))) base.set(Number(row.entry), row);
+    baseFrom = 'ulozena kopie ' + path.relative(MODULE, SNAPSHOT);
+}
+if (SAVE_BASE) {
+    fs.mkdirSync(path.dirname(SNAPSHOT), { recursive: true });
+    fs.writeFileSync(SNAPSHOT, JSON.stringify([...base.values()], null, 1));
+    console.log(`${path.relative(MODULE, SNAPSHOT)}: ${base.size} kouzel (zdroj: ${baseFrom})`);
+    process.exit(0);
+}
+
+// Vysledne radky = zaklad + prirazeni z mezikroku. Tri tvary vyrazu: cislo, `sloupec` | (1 << n)
+// a IF(`sloupec` > 0, a, b).
+function evalSet(row, col, expr) {
+    if (/^-?\d+(\.\d+)?$/.test(expr)) return expr;
+    let m = /^`(\w+)` \| \(1 << (\d+)\)$/.exec(expr);
+    if (m) return String(BigInt(row[m[1]]) | (1n << BigInt(m[2])));
+    m = /^IF\(`(\w+)` > 0, (-?\d+), (-?\d+)\)$/.exec(expr);
+    if (m) return Number(row[m[1]]) > 0 ? m[2] : m[3];
+    throw new Error(`vyrazu nerozumim (${col}): ${expr}`);
+}
+const final = new Map();
+for (const id of ids) {
+    const b = base.get(id);
+    if (!b) continue;
+    const row = Object.assign({}, b);
+    for (const [col, expr] of assigned.get(id).sets) {
+        if (!(col in row)) continue;   // sloupec, ktery prevod necte (napr. script_name)
+        row[col] = evalSet(row, col, expr);
+    }
+    final.set(id, row);
 }
 
 // ---- Spell.dbc 3.3.5a --------------------------------------------------------------------------
@@ -107,8 +175,11 @@ const SIMPLE = {
     maxLevel: v => `s->MaxLevel = ${num(v)};`,
     baseLevel: v => `s->BaseLevel = ${num(v)};`,
     spellLevel: v => `s->SpellLevel = ${num(v)};`,
-    totem1: v => `s->Totem[0] = ${num(v)};`,
-    totem2: v => `s->Totem[1] = ${num(v)};`,
+    // Pozadavek totemu: 1.12 ma jen predmet (Totem), 3.3.5a navic kategorii totemu (Earth Totem,
+    // Air Totem...). Hero Defense pozadavek rusi, proto obe (bez kategorie server i klient odmitaly
+    // Totem of Power a Windfury Totem: "Requires Earth Totem").
+    totem1: v => `s->Totem[0] = ${num(v)}; s->TotemCategory[0] = 0;`,
+    totem2: v => `s->Totem[1] = ${num(v)}; s->TotemCategory[1] = 0;`,
     equippedItemClass: v => `s->EquippedItemClass = ${num(v)};`,
     equippedItemSubClassMask: v => `s->EquippedItemSubClassMask = ${num(v)};`,
     equippedItemInventoryTypeMask: v => `s->EquippedItemInventoryTypeMask = ${num(v)};`,
@@ -198,7 +269,9 @@ for (const id of ids) {
     else lines.push('Recheck(s);');
     // Strela bez 0,5 s sesilani (vmangos customFlags 0x4000): AzerothCore pricita 0,5 s kouzlum ze strelne zbrane
     // v SpellInfo::CalcCastTime, vypnout to jde jen upravou jadra (docs/PREVOD.md).
-    if (custom & CUSTOM_INSTANT_SHOT) lines.push('// PREVOD: strela ma v 3.3.5a 0,5 s sesilani navic (chce upravu jadra)');
+    // Strela ze slotu zbrane na dalku, ale hned (ve vmangos vlastni priznak kouzla): jadro 3.3.5a
+    // temto kouzlum pridava 0,5 s natazeni (SpellInfo::CalcCastTime), bez zaznamu doby sesilani vraci 0.
+    if (custom & CUSTOM_INSTANT_SHOT) lines.push('s->CastTimeEntry = nullptr;   // strela hned: bez zaznamu doby sesilani jadro nepridava 0,5 s natazeni');
     const dbcName = dbcStr(u(136));
     cases.push({ id, name: a.name || ('pomocne kouzlo: ' + dbcName), dbcName, lines, layout });
 }
@@ -321,5 +394,28 @@ uint32 HdHeroSpellPatchCount()
 }
 `);
 fs.writeFileSync(OUT, out.join('\n'));
-console.log(`${path.relative(MODULE, OUT)}: ${cases.length} kouzel`);
+console.log(`${path.relative(MODULE, OUT)}: ${cases.length} kouzel (zaklad: ${baseFrom})`);
+
+// Klient: generator kouzel pise masku rodiny jako "|= 1u64 << bit" (ve verzi 1.12 se bit pridaval
+// k puvodni masce kouzla z dat klienta). Maska je v klientovi 3.3.5a jina (96 bitu, jine bity), proto
+// se dosadi presna hodnota z 1.12: puvodni dolni slovo a vlastni bit kouzla.
+if (fs.existsSync(CLIENT_RS)) {
+    const raw = fs.readFileSync(CLIENT_RS, 'utf8');
+    const crlf = raw.includes('\r\n');
+    let id = 0, changed = 0;
+    const lines = raw.replace(/\r\n/g, '\n').split('\n').map(line => {
+        const h = /spells\.get_mut\(&(\d+)\)/.exec(line);
+        if (h) id = Number(h[1]);
+        if (/^\s*s\.spell_family_flags (\|= 1u64 << \d+|= 0x[0-9a-fA-F]+);$/.test(line) && final.has(id)) {
+            const next = line.replace(/s\.spell_family_flags .*$/, 's.spell_family_flags = 0x' + BigInt(final.get(id).spellFamilyFlags).toString(16) + ';');
+            if (next !== line) changed++;
+            return next;
+        }
+        return line;
+    });
+    fs.writeFileSync(CLIENT_RS, lines.join(crlf ? '\r\n' : '\n'));
+    console.log(`klient: ${CLIENT_RS} (maska rodiny dosazena, zmeneno radku: ${changed})`);
+} else {
+    console.log('klient: soubor nenalezen, maska rodiny nedosazena: ' + CLIENT_RS);
+}
 for (const n of notes) console.log('POZN: ' + n);

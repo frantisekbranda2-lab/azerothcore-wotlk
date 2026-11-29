@@ -1,0 +1,189 @@
+# Hero Defense na WotLK – návod pro Adama
+
+Hero Defense má vedle verze 1.12 i verzi pro WoW 3.3.5a (WotLK). Server je AzerothCore s modulem
+`mod-hero-defense`, klient je `benilla-wotlk`. Obojí jsou forky na GitHubu, pracuje se ve větvi
+`hero-defense`:
+
+- server: <https://github.com/frantisekbranda2-lab/azerothcore-wotlk> (modul je ve složce
+  `modules/mod-hero-defense`),
+- klient: <https://github.com/frantisekbranda2-lab/benilla-wotlk>.
+
+Verze 1.12 zůstává beze změny a spouští se jako dřív. Obě verze ale nemůžou mít server spuštěný
+najednou, používají stejné porty (3724 a 8085).
+
+Co se v té verzi změnilo, je v [CHANGELOG.md](CHANGELOG.md) (nejnovější záznam nahoře, u každého
+„Co udělat po stažení“). Stav převodu je v [PREVOD.md](PREVOD.md), otevřené chyby
+v [BACKLOG.md](BACKLOG.md).
+
+Jsou dvě cesty:
+
+- **Jen hrát s Františkem** po síti: stačí klient, server běží u něj (část A).
+- **Vlastní server** na vývoj a zkoušení: klient i server (část A a B).
+
+---
+
+## A. Klient
+
+### Co je potřeba
+
+- **WoW 3.3.5a, build 12340, anglický (enUS).** Klient z instalace jen čte, nic do ní nezapisuje.
+  Data hry nejsou v gitu a nesmí se do něj dávat.
+- **Rust** přes [rustup](https://rustup.rs). Verzi (1.98.1) si vezme sám podle `rust-toolchain.toml`
+  klienta. Na Windows potřebuje linker z Visual Studia (C++), stačí Build Tools.
+- **Git.**
+
+### Založení
+
+1. Pracovní složka, třeba `C:\HeroDefenseWotlk`. V ní oba forky:
+
+   ```
+   git clone -b hero-defense https://github.com/frantisekbranda2-lab/azerothcore-wotlk.git azerothcore
+   git clone -b hero-defense https://github.com/frantisekbranda2-lab/benilla-wotlk.git benilla-wotlk
+   ```
+
+   Fork serveru je potřeba i pro samotného klienta: klient z modulu bere menu, modely (hrad)
+   a addon.
+
+2. Spouštěcí soubory: zkopíruj obsah `azerothcore\modules\mod-hero-defense\tools\prostredi\` do
+   kořene pracovní složky (vedle `azerothcore` a `benilla-wotlk`). `nastaveni.vzor.bat` přejmenuj na
+   `nastaveni.bat` a doplň do něj:
+   - `WOW_INSTALL` = složka instalace 3.3.5a (ta, ve které je `Wow.exe` a `Data`),
+   - `WOW_HOST` = adresa serveru: `localhost:3724` pro vlastní server, nebo adresa Františkova
+     počítače v síti, třeba `192.168.1.20:3724`.
+
+3. Zvuky addonu nejsou ve veřejném forku. Zkopíruj `addon\HeroDefense\Sounds\*.wav` z repozitáře
+   verze 1.12 (`core\addon\HeroDefense\Sounds`) do
+   `azerothcore\modules\mod-hero-defense\addon\HeroDefense\Sounds\`. Bez nich hra běží, jen bez
+   těch zvuků. Git je ignoruje.
+
+4. Sestavení klienta (ve složce `benilla-wotlk`, první sestavení trvá desítky minut):
+
+   ```
+   cargo build --profile play -p benilla --no-default-features --target x86_64-pc-windows-msvc
+   ```
+
+   Výsledek je `benilla-wotlk\target\x86_64-pc-windows-msvc\play\benilla.exe`. Kdyby si sestavení
+   stěžovalo na příznaky překladače z jiného projektu, pomůže prázdná proměnná
+   `CARGO_ENCODED_RUSTFLAGS`.
+
+### Spuštění
+
+`Spustit klienta.bat`. Nastaví klientovi cestu k modulu (`HD_ASSETS`) a pokaždé zkopíruje aktuální
+addon do složky addonů klienta. Menu (přihlášení, výběr a tvorba hrdiny) čte klient přímo z modulu.
+
+Účet ti založí ten, u koho server běží: v okně herního serveru `account create JMENO HESLO`, pro
+vývojářské okno addonu ještě `account set gmlevel JMENO 3 -1` (zvlášť, až po založení účtu).
+
+---
+
+## B. Vlastní server
+
+### Co je potřeba navíc
+
+- **Visual Studio 2026** s vývojem desktopových aplikací v C++ a **CMake** 4.x.
+- **Boost 1.87.0** (rozbalený třeba v `C:\local\boost_1_87_0`) a **OpenSSL 3.5** pro Windows
+  (`C:\Program Files\OpenSSL-Win64`).
+- **MySQL 8.4** jako zip (bez instalace), rozbalený do `nastroje\mysql-8.4.9-winx64` v pracovní
+  složce. AzerothCore potřebuje MySQL 8, s MariaDB (na které běží verze 1.12) nepočítá. Při jiné
+  verzi uprav cestu ve spouštěcích souborech.
+
+### Databáze
+
+1. Zkopíruj `tools\prostredi\my.ini.vzor` jako `databaze\my.ini` a nahraď v něm
+   `C:/cesta/HeroDefenseWotlk` svou pracovní složkou (lomítka dopředu). Databáze poběží na portu
+   3307 jen pro tento počítač, s MariaDB verze 1.12 na portu 3306 se nepotká.
+2. Založení dat (správce `root` bez hesla, databáze je dostupná jen z tohoto počítače):
+
+   ```
+   nastroje\mysql-8.4.9-winx64\bin\mysqld --defaults-file=databaze\my.ini --initialize-insecure
+   ```
+
+3. `Spustit databazi.bat` a pak uživatel `acore` (heslo `acore`) a tři databáze:
+
+   ```
+   nastroje\mysql-8.4.9-winx64\bin\mysql --defaults-file=databaze\my.ini -uroot < azerothcore\data\sql\create\create_mysql.sql
+   ```
+
+### Sestavení a instalace serveru
+
+```
+cmake -S azerothcore -B build -G "Visual Studio 18 2026" -A x64 ^
+  -DCMAKE_INSTALL_PREFIX=C:/cesta/HeroDefenseWotlk/server ^
+  -DBOOST_ROOT=C:/local/boost_1_87_0 ^
+  -DMYSQL_ROOT_DIR=C:/cesta/HeroDefenseWotlk/nastroje/mysql-8.4.9-winx64 ^
+  -DOPENSSL_ROOT_DIR="C:/Program Files/OpenSSL-Win64" ^
+  -DTOOLS_BUILD=all -DSCRIPTS=static -DMODULES=static
+cmake --build build --config RelWithDebInfo --parallel
+cmake --install build --config RelWithDebInfo
+```
+
+Instalace dá do `server\` `authserver.exe`, `worldserver.exe`, nástroje na mapy a `configs\*.conf.dist`.
+
+### Nastavení serveru
+
+V `server\configs` vytvoř z `authserver.conf.dist` a `worldserver.conf.dist` soubory `.conf`
+a změň v nich:
+
+- databáze na portu 3307: `LoginDatabaseInfo = "127.0.0.1;3307;acore;acore;acore_auth"`, ve
+  `worldserver.conf` ještě `WorldDatabaseInfo` (`acore_world`) a `CharacterDatabaseInfo`
+  (`acore_characters`),
+- `DataDir` (jen `worldserver.conf`) a `LogsDir` na složky `server\data` a `server\logs`,
+- `MySQLExecutable` na `nastroje\mysql-8.4.9-winx64\bin\mysql.exe`,
+- `Updates.EnableDatabases = 7` ve `worldserver.conf` (v `authserver.conf` 1),
+  `Updates.AutoSetup = 1`.
+
+Cesty piš celé a s lomítky dopředu. `Updates.Redundancy = 1` (výchozí) zařídí, že server při
+startu znovu nahraje i změněné SQL soubory modulu.
+
+### Data map
+
+Nástroje jsou po instalaci v `server\`. Zkopíruj `map_extractor.exe`, `vmap4_extractor.exe`,
+`vmap4_assembler.exe` a `mmaps_generator.exe` do složky instalace 3.3.5a, tam postupně spusť
+`map_extractor`, `vmap4_extractor`, `vmap4_assembler Buildings vmaps` a `mmaps_generator` (to
+poslední trvá hodiny) a vzniklé složky `dbc`, `maps`, `Cameras`, `vmaps` a `mmaps` přesuň do
+`server\data`. Nástroje z instalace hry jen čtou; v ní pak zbylé `Buildings` a nástroje smaž.
+
+### První spuštění
+
+`Spustit server.bat`: pustí databázi, přihlašovací a herní server. Při prvním startu si server
+naplní databáze (tabulky AzerothCore i Hero Defense), trvá to několik minut. Pak v okně herního
+serveru založ účet (viz část A) a pusť klienta s `WOW_HOST=localhost:3724`.
+
+Vypnutí: v okně herního serveru `server shutdown 1`, nebo `Zastavit server.bat` (vypne všechno
+natvrdo, včetně databáze). `Restart serveru.bat` herní server ukončí natvrdo a pustí znovu.
+
+### Hra po síti
+
+Server poslouchá jen na tomto počítači. Pro hru s dalším hráčem v síti:
+
+- v `authserver.conf` i `worldserver.conf` `BindIP = "0.0.0.0"`,
+- adresa počítače v síti v tabulce realmů:
+  `UPDATE acore_auth.realmlist SET address = '192.168.1.20' WHERE id = 1;`,
+- ve firewallu povolit TCP 3724 a 8085,
+- druhý hráč má v `nastaveni.bat` `WOW_HOST` na tuto adresu (nebo ji zadá v menu, LAN hra).
+
+---
+
+## Po každém stažení novinek
+
+1. V obou forcích `git pull` (větev `hero-defense`).
+2. Přečti v [CHANGELOG.md](CHANGELOG.md) „Co udělat po stažení“ u nových záznamů.
+3. Server (jen u vlastního serveru): vypnout herní server, pak
+
+   ```
+   cmake --build build --config RelWithDebInfo --target worldserver --parallel
+   cmake --install build --config RelWithDebInfo
+   ```
+
+   Když přibyl nový soubor `.cpp`, nejdřív znovu `cmake -S azerothcore -B build`. Změněné SQL si
+   server nahraje sám při startu.
+4. Klient: stejný příkaz jako při založení (`cargo build --profile play …`).
+5. Spustit server a klienta přes `Spustit klienta.bat` (nakopíruje aktuální addon).
+
+## Nástroje na zkoušení
+
+Zkoušky bez ručního hraní (klient se skrytým oknem, snímky, nástroj na addon bez okna) jsou popsané
+v `tools/vyvoj/CTI_ME.md`. Potřebují Node.js a Git Bash a vývojové sestavení klienta
+(`cargo build -p benilla`). Počítají s účtem `hdtest` (heslo `hdtest`, práva 3) se zkušebními
+postavami `Hdvalecnik`, `Hdlovec`, `Hdmag`, `Hdcarodej` a `Hdsaman`; na vlastním serveru si účet
+i postavy založ (postavy v menu, Nový hrdina).

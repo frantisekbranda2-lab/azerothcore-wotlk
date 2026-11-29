@@ -167,7 +167,7 @@ addr:SetAutoFocus(false);
 local connect = HDG.Button("HdLanConnect", lan, "Pripojit", 110, 36);
 connect:SetPoint("LEFT", addr, "RIGHT", 10, 0);
 
-HDG.Divider(lan, 360, "TOP", addr, "BOTTOM", 60, -14);
+HDG.Divider(lan, 360, "TOP", addr, "BOTTOM", 60, -4);     -- linka 20 px pod polem, text dalsi casti 40 px
 
 local hostText = HDG.Text(lan, "GlueFontHighlightSmall", "TOPLEFT", addr, "BOTTOMLEFT", 0, -40);
 hostText:SetWidth(364);

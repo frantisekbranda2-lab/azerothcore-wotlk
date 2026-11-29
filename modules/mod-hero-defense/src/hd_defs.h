@@ -115,11 +115,19 @@ namespace HeroDefense
     // zavodni draze (Shimmering Flats: zapadni rovinka drahy 240 yardu vychodne od hradu).
     static float const HD_BOSS_START_DIST  = 240.0f;
     static float const HD_BOSS_POINT_STEP  = 40.0f;  // rozestup bodu trasy (kratke useky, at se boss nezasekne)
+    // Hra jednoho hrace: zasahy mechanik bosse do hrdiny (Charge, Slam, kameny, louze...) jen na tolik
+    // procent. Mechaniky berou procenta maximalnich zivotu (Velky kodo: Charge 45 %, Slam 50 %) a sam
+    // hrac dostane kazdy zasah; dva nevyhnute zasahy a jeden uder zblizka ho zabily (backlog 17).
+    static uint32 const HD_BOSS_SOLO_PCT   = 60;
     // Strazce stoji pred hradem kousek stranou od cesty bosse (mezi ni a arenou 1).
     static float const HD_KEEPER_DIST      = 12.0f;
     static float const HD_KEEPER_ANGLE     = 0.349f; // 20 stupnu
-    // Game master stoji zrcadlove na druhe strane cesty bosse (mezi ni a arenou 8).
+    // Game master stoji zrcadlove na druhe strane cesty bosse (mezi ni a arenou 8), dal nez drive
+    // strazce: klient kresli hrad modelem sirokym asi 25 yd (benilla-wotlk hero_defense.rs, castle.glb),
+    // ve 12 yd stal Game master v nem (backlog 14). Za nim (mezi nim a hradem) je tabor vykopavek
+    // otoceny k hracum (klient, benilla-assets hd_scenery.rs, DIG_SITE); misto tam musi souhlasit.
     static float const HD_GAME_MASTER_ANGLE = -0.349f;
+    static float const HD_GAME_MASTER_DIST  = 24.0f;
     // Spell master stoji dal od cesty bosse na strane Game mastera (60 stupnu).
     static float const HD_SPELL_MASTER_ANGLE = -1.047f;
     // Tester u hradu stoji za hradem (naproti ceste bosse, mezi finalnimi cestami aren 4 a 5),
@@ -135,9 +143,11 @@ namespace HeroDefense
     static float const HD_SPIRIT_RESPAWN_DIST   = 15.0f;    // misto oziveni (mezi hradem a Spirit Healerem)
     static float const HD_TESTER_ARENA_FORWARD  = 72.0f;    // od hradu, pod rampou (nadvori ma polomer aspon 76 yd)
     static float const HD_TESTER_ARENA_LEFT     = 10.0f;    // stranou od finalni cesty
-    // Cerny trh: na okraji plosiny areny u vychodu (mimo mrizku), vedle horni hrany rampy.
+    // Cerny trh: na okraji plosiny areny u vychodu (mimo mrizku), stranou od horni hrany rampy. Klient
+    // mu kolem dela rovny vyklenek ve skale pred plosinou (benilla-assets hd_terrain.rs, MARKET); misto
+    // tam musi souhlasit. Drive stal 14 yd od osy a v nekterych arenach ve svahu skaly (backlog 15).
     static float const HD_MARKET_FORWARD        = 98.5f;    // od hradu (mrizka zacina na HD_FINAL_PATH 100)
-    static float const HD_MARKET_LEFT           = 14.0f;    // stranou od rampy (polovina sirky 6 yd)
+    static float const HD_MARKET_LEFT           = 20.0f;    // stranou od rampy (polovina sirky 6 yd)
 
     // Teren: arena lezi na plosine nad okolim hradu, z jejiho vychodu vede k hradu rampa.
     // Mezi arenami jsou skaly. Teren kresli nas klient (benilla-assets hd_terrain.rs) a cisla
@@ -933,6 +943,9 @@ namespace HeroDefense
     // Ranged: Jedova strela spotrebuje Serpent Sting hrdiny na cili (HD_HE_ENVENOM, hd_enemy_effects.cpp).
     static uint32 const HD_SPELL_SERPENT_STING = 1978;
     static uint32 const HD_SPELL_ENVENOMING_SHOT = 3043;
+    // DoT: kletby hrdiny; bez typu kletba WoW, aby se na cili neprepisovaly (hd_spells.cpp, backlog 9).
+    static uint32 const HD_SPELL_CURSE_OF_WEAKNESS = 702;
+    static uint32 const HD_SPELL_CURSE_OF_ELEMENTS = 1490;
     static uint32 const HD_SPELL_EXPLOSIVE_TRAP = 13813;
     static uint32 const HD_SPELL_EXPLOSIVE_TRAP_EFFECT = 13812;
     static float const  HD_EXPLOSIVE_TRAP_RANGE = 30.0f;

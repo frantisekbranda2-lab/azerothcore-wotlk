@@ -531,9 +531,11 @@ namespace
         hero.appliedTo = pPlayer;
     }
 
-    // Nove kouzlo na prvni volne tlacitko hlavni listy. Klient 1.12 bere tlacitka ze serveru
-    // (SMSG_ACTION_BUTTONS) jen pri vstupu do sveta, proto ho tam da addon (KB;jmeno, Spellbook.lua:
-    // PickupSpell a PlaceAction, server tlacitko ulozi z CMSG_SET_ACTION_BUTTON).
+    // Nove kouzlo na prvni volne tlacitko hlavni listy. Klient bere tlacitka ze serveru
+    // (SMSG_ACTION_BUTTONS) jen pri vstupu do sveta, proto ho tam da addon (KB;cislo, Spellbook.lua:
+    // PickupSpell a PlaceAction, server tlacitko ulozi z CMSG_SET_ACTION_BUTTON). Cislo, ne jmeno:
+    // jmeno ze Spell.dbc 3.3.5a je jmeno nosice (Epidemic je Death Coil), kniha v klientu ukazuje
+    // jmeno hry a addon kouzlo podle jmena nenasel (backlog 16).
     void PutOnActionBar(Player* pPlayer, uint32 spellId)
     {
         Player* pMaster = pPlayer->GetSession()->GetPlayer();
@@ -541,8 +543,8 @@ namespace
             for (auto const& b : HdActionButtons(pMaster))
                 if (b.second.uState != ACTIONBUTTON_DELETED && b.second.GetType() == ACTION_BUTTON_SPELL && b.second.GetAction() == spellId)
                     return;
-        if (SpellInfo const* entry = sSpellMgr->GetSpellInfo(spellId))
-            Send(pPlayer, std::string("KB;") + entry->SpellName[0]);
+        if (sSpellMgr->GetSpellInfo(spellId))
+            Send(pPlayer, "KB;" + std::to_string(spellId));
     }
 
     void ApplyCard(Player* pPlayer, Hero& hero, Card const& card)

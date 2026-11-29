@@ -107,7 +107,7 @@ struct hd_castleAI : public ScriptedAI
 
     // Postavi NPC, ktere patri k hradu, pokud chybi (po startu serveru nebo kdyz zmizel):
     // strazce a Game mastera pred hradem pod uhlem `angle`, nebo kamkoli (EnsureHelperAt).
-    void EnsureHelper(ObjectGuid& guid, uint32 entry, float angle);
+    void EnsureHelper(ObjectGuid& guid, uint32 entry, float angle, float dist);
     void EnsureHelperAt(ObjectGuid& guid, uint32 entry, HdPoint const& p, float orientation, bool atArena);
     void EnsureTesters();
     void EnsureTestVendors();
@@ -161,7 +161,7 @@ struct hd_castleAI : public ScriptedAI
             // (vmangos tu zvedal limit vyvolanych NPC; AzerothCore zadny limit nema)
             // Strazce (test vln), Testeri a obchodnici pro test itemu uz u hradu nestoji (17. 11. 2026):
             // vse je ve vyvojarskem okne addonu (/hdcheat, Dev.lua), jen pro GM ucet (HdDevCommand).
-            EnsureHelper(m_gameMaster, NPC_HD_GAME_MASTER, HD_GAME_MASTER_ANGLE);
+            EnsureHelper(m_gameMaster, NPC_HD_GAME_MASTER, HD_GAME_MASTER_ANGLE, HD_GAME_MASTER_DIST);
             // Knihovnik (NPC_HD_SPELL_MASTER) uz nic neprodava (kouzla za level), hrad ho nevyvolava.
             // Spirit Healer za hradem, celem k hradu (hrbitov: tady padly hrdina ozije).
             EnsureHelperAt(m_spirit, NPC_HD_SPIRIT_HEALER, m_game.SpiritPoint(HD_SPIRIT_DIST),
@@ -243,6 +243,7 @@ uint8 GetBuildRace(Player* pPlayer);
 void SetBuildRace(Player* pPlayer, uint8 race);
 void CheatLevelUp(Player* pPlayer, uint32 levels);
 bool GossipHello_hd_castle_keeper(Player* pPlayer, Creature* pCreature);
+bool GossipHello_hd_spirit_healer(Player* pPlayer, Creature* pCreature);
 bool GossipSelect_hd_castle_keeper(Player* pPlayer, Creature* pCreature, uint32 uiSender, uint32 uiAction);
 bool GossipHello_hd_game_master(Player* pPlayer, Creature* pCreature);
 bool GossipSelect_hd_game_master(Player* pPlayer, Creature* pCreature, uint32 uiSender, uint32 uiAction);

@@ -85,11 +85,6 @@ namespace
         float speed;
     };
 
-    // Strely hrdiny (Ranged), ktere strili ze zbrane, ale hned: jadro kouzlum ze slotu zbrane na
-    // dalku pridava 0,5 s natazeni (SpellInfo::CalcCastTime). Bez zaznamu doby sesilani vraci 0 a nic
-    // nepridava. Ve vmangos vlastni priznak SPELL_CUSTOM_HD_INSTANT_SHOT (gen_spells.js).
-    uint32 const HD_INSTANT_SHOTS[] = { 3043, 1510, 3044, 1978, 2643, 19434 };
-
     HdSpellSpeed const HD_SPELL_SPEEDS[] =
     {
         { 24020, 20.0f },   // Axe Flurry: sekery a glevy (puvodne 40)
@@ -277,11 +272,19 @@ namespace
             }
             if (HdApplyHeroSpellPatch(pSpell))
             {
-                // Hrdina nemusi byt otoceny k cili, kouzla sesila i za behu kamkoli.
+                // Hrdina nemusi byt otoceny k cili, kouzla sesila i za behu kamkoli. (Strely bez
+                // 0,5 s natazeni resi uz vygenerovana uprava kouzla: CastTimeEntry = nullptr.)
                 pSpell->FacingCasterFlags = 0;
-                for (uint32 shot : HD_INSTANT_SHOTS)
-                    if (shot == pSpell->Id)
-                        pSpell->CastTimeEntry = nullptr;
+                // Kletby hrdiny DoT nejsou kletby WoW: 3.3.5a dovoli na cili jen jednu kletbu od jednoho
+                // sesilatele (SPELL_SPECIFIC_CURSE). Automaticky boj sesila obe a Curse of the Elements
+                // prepsala Curse of Weakness hned po seslani: aura na nepriteli nezustala a klient ji
+                // nevidel ani v bojovem logu (backlog 9). Bez typu kletba stoji obe aury vedle sebe.
+                // Typ kouzla (SpellSpecific) si jadro spocita pred timto hakem, proto znovu.
+                if (pSpell->Id == HD_SPELL_CURSE_OF_WEAKNESS || pSpell->Id == HD_SPELL_CURSE_OF_ELEMENTS)
+                {
+                    pSpell->Dispel = DISPEL_NONE;
+                    pSpell->_spellSpecific = pSpell->LoadSpellSpecific();
+                }
                 ++m_changed;
             }
         }

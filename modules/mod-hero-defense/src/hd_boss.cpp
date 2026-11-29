@@ -337,6 +337,9 @@ void HdBossMechanics::HitHeroPct(Player* pHero, uint32 flat, uint32 pct, uint32 
     if (!pHero || !pHero->IsAlive())
         return;
     uint32 damage = flat + pHero->GetMaxHealth() * pct / 100;
+    // Sam hrac: mechaniky slabsi (HD_BOSS_SOLO_PCT).
+    if (m_game->OnlinePlayerCount() <= 1)
+        damage = damage * HD_BOSS_SOLO_PCT / 100;
     if (!damage)
         return;
     // Utheruv stit (trinket): pri poklesu na 10 % zivotu imunita.

@@ -2,6 +2,7 @@
 --   - spodni lista: kompaktni panel (ram dialogu jako ostatni okna) s 5 sloty na kouzla,
 --     tlacitky Postava, Kniha kouzel a Menu, jednim batohem a pruhem XP,
 --   - pryc: talenty WoW (misto nich nase okno talentu), quest log, socialni, mapa, napoveda,
+--     uspechy, PvP a hledani skupiny,
 --     4 dalsi sloty na tasky a klicenka, sloty kouzel 6 az 12, strankovani, postoje,
 --   - okno postavy: nase (Character.lua), jen 6 slotu vybavy.
 -- Batoh dostane pozdeji vlastni mechaniku.
@@ -113,6 +114,10 @@ local function Layout()
                      "CharacterBag0Slot", "CharacterBag1Slot", "CharacterBag2Slot", "CharacterBag3Slot",
                      "TalentMicroButton", "QuestLogMicroButton", "SocialsMicroButton", "WorldMapMicroButton",
                      "HelpMicroButton", "MinimapCluster",
+                     -- Mikro tlacitka, ktera ma jen 3.3.5a (uspechy, PvP, hledani skupiny). Jsou ukotvena
+                     -- retezem od Knihy kouzel, takze po jejim presunu stala na nasi liste vpravo za batohem
+                     -- (backlog 18).
+                     "AchievementMicroButton", "PVPMicroButton", "LFDMicroButton",
                      "MultiBarBottomLeft", "MultiBarBottomRight", "MultiBarLeft", "MultiBarRight" }) do
         Kill(name)
     end

@@ -7,3 +7,6 @@
 DELETE FROM `spell_script_names` WHERE `spell_id` = -772 AND `ScriptName` = 'spell_warr_rend';
 DELETE FROM `spell_script_names` WHERE `spell_id` = -17 AND `ScriptName` = 'spell_pri_power_word_shield';
 DELETE FROM `spell_script_names` WHERE `spell_id` = -324 AND `ScriptName` = 'spell_sha_lightning_shield';
+-- Lightning Shield uz nema auru, ktera neco spousti: radek v spell_proc k ni nepatri a server na nej
+-- pri kazdem startu upozornoval v Errors.log.
+DELETE FROM `spell_proc` WHERE `SpellId` = -324;

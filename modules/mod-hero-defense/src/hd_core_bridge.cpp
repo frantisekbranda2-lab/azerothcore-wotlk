@@ -110,6 +110,12 @@ namespace
             return !(HeroDefense_Repop && pPlayer && !pPlayer->IsAlive() && HeroDefense_Repop(pPlayer));
         }
 
+        // Hra nemoc z oziveni (Resurrection Sickness, 15007) nedava, ani po oziveni u Spirit Healera.
+        void OnPlayerResurrect(Player* /*pPlayer*/, float /*restorePercent*/, bool& applySickness) override
+        {
+            applySickness = false;
+        }
+
         bool OnPlayerCanCastItemUseSpell(Player* pPlayer, Item* pItem, SpellCastTargets const& /*targets*/,
                                          uint8 /*castCount*/, uint32 /*glyphIndex*/) override
         {
@@ -179,6 +185,12 @@ namespace
                     // Hrdina v bezici hre zustane lezet, ozije na konci kola.
                     if (HeroDefense_BlockRepop && !pPlayer->IsAlive() && !pPlayer->HasPlayerFlag(PLAYER_FLAGS_GHOST)
                         && HeroDefense_BlockRepop(pPlayer))
+                        return false;
+                    break;
+                case CMSG_SPIRIT_HEALER_ACTIVATE:
+                    // Oziveni u Spirit Healera (potvrzeni jeho rozhovoru): ne pro hrdinu v bezici hre,
+                    // ten ozije na konci kola (rozhovor mu ho ani nenabidne, GossipHello_hd_spirit_healer).
+                    if (HeroDefense_BlockRepop && !pPlayer->IsAlive() && HeroDefense_BlockRepop(pPlayer))
                         return false;
                     break;
                 case CMSG_ATTACKSWING:

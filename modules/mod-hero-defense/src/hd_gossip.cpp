@@ -189,6 +189,25 @@ bool GossipHello_hd_castle_keeper(Player* pPlayer, Creature* pCreature)
     return true;
 }
 
+// Spirit Healer u hrbitova: standardni rozhovor Spirit Healera WoW (menu 83 "Return me to life.",
+// potvrzeni a oziveni dela jadro: SMSG_SPIRIT_HEALER_CONFIRM, WorldSession::SendSpiritResurrect), bez
+// nemoci z oziveni (hd_core_bridge.cpp). Mrtvy hrdina v bezici hre jim neozije, ozije na konci kola
+// ve sve arene (stejne jako kdyz se chce uvolnit, HdBlockRepop).
+bool GossipHello_hd_spirit_healer(Player* pPlayer, Creature* pCreature)
+{
+    if (!pPlayer->IsAlive())
+    {
+        HdGame* pGame = GetKeeperGame(pCreature);
+        if (pGame && pGame->IsRunning() && pGame->IsJoined(pPlayer->GetGUID()))
+        {
+            HdNotice(pPlayer, "Ozijes na konci kola ve sve arene.", 'X');
+            CloseGossipMenuFor(pPlayer);
+            return true;
+        }
+    }
+    return false;   // rozhovor podle menu NPC (jadro)
+}
+
 bool GossipSelect_hd_castle_keeper(Player* pPlayer, Creature* pCreature, uint32 /*uiSender*/, uint32 uiAction)
 {
     // Prechody mezi nabidkami: rozhovor zustava otevreny.

@@ -54,12 +54,12 @@ HdGame* HeroDefense::HdGameNear(WorldObject* pObject)
     return pCastle ? GetCastleGame(pCastle) : nullptr;
 }
 
-void hd_castleAI::EnsureHelper(ObjectGuid& guid, uint32 entry, float angle)
+void hd_castleAI::EnsureHelper(ObjectGuid& guid, uint32 entry, float angle, float dist)
 {
     float const o = HdNormalizeAngle(me->GetOrientation() + angle);
     // Herni plocha je rovna ve vysce hradu (HdArena::LocalToWorld). Diva se stejnym smerem
     // jako hrad, k ceste bosse.
-    HdPoint const p(me->GetPositionX() + HD_KEEPER_DIST * cos(o), me->GetPositionY() + HD_KEEPER_DIST * sin(o),
+    HdPoint const p(me->GetPositionX() + dist * cos(o), me->GetPositionY() + dist * sin(o),
                     me->GetPositionZ());
     EnsureHelperAt(guid, entry, p, me->GetOrientation(), false);
 }
@@ -265,6 +265,14 @@ void AddSC_hero_defense()
     newscript->GetAI = &GetAI_hd_castle_keeper;
     newscript->pGossipHello = &GossipHello_hd_castle_keeper;
     newscript->pGossipSelect = &GossipSelect_hd_castle_keeper;
+    newscript->RegisterSelf();
+
+    // Spirit Healer: stejne AI jako strazce (patri k hradu), rozhovor standardni z menu NPC, bez
+    // vlastniho vyberu (volbu "Return me to life." vyridi jadro).
+    newscript = new Script;
+    newscript->Name = "hd_spirit_healer";
+    newscript->GetAI = &GetAI_hd_castle_keeper;
+    newscript->pGossipHello = &GossipHello_hd_spirit_healer;
     newscript->RegisterSelf();
 
     newscript = new Script;

@@ -41,9 +41,12 @@ namespace
 
         bool OnGossipSelect(Player* pPlayer, Creature* pCreature, uint32 sender, uint32 action) override
         {
+            // Skript bez vlastniho vyberu (Spirit Healer): volbu vyridi jadro, menu musi zustat.
+            if (!m_script.pGossipSelect)
+                return false;
             // vmangos menu pred zavolanim skriptu smaze, AzerothCore ne.
             ClearGossipMenuFor(pPlayer);
-            return m_script.pGossipSelect ? m_script.pGossipSelect(pPlayer, pCreature, sender, action) : false;
+            return m_script.pGossipSelect(pPlayer, pCreature, sender, action);
         }
 
     private:

@@ -1,6 +1,6 @@
 /*
  * Hero Defense - kouzla hrdinu z knizek (HERO_DEFENSE_SPELLBOOKS.md).
- * VYGENEROVANO z tools/heroes/spells.csv (node tools/heroes/gen_spells.js), rucne neupravovat.
+ * VYGENEROVANO z tools/data/spells.csv (node tools/data/gen_spells.js), rucne neupravovat.
  * Pouziva hd_spellbook.cpp (karty, vylepseni), hd_enemy_effects.cpp (SpellHit) a hd_game_autofight.cpp (Auto boj).
  */
 

@@ -3,6 +3,274 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 29. 11. 2026 (9) – František: oživení u Spirit Healera, tábor vykopávek za Game masterem, písmo rozhovoru
+
+### Co se změnilo
+
+- **Duch, kterému skončila hra, nemohl ožít.** Při odhlášení mrtvé postavy AzerothCore ducha uvolní
+  sám a hra ho v běžící hře nechá u hřbitova za hradem; ožije na konci kola. Konec hry ale oživuje jen
+  hráče, kteří jsou online: kdo byl při konci hry (nebo restartu serveru) offline, přihlásil se jako
+  duch. Okno Release Spirit duch nemá a Spirit Healer neměl rozhovor, takže ožít nešlo.
+- **Spirit Healer má standardní rozhovor Spirit Healera WoW** (menu „Return me to life.“, potvrzovací
+  okno, oživení dělá jádro) a mluví i s duchem (`hd_02_npc.sql`, skript `hd_spirit_healer`). Hrdinovi
+  v běžící hře neoživí: ten ožije na konci kola ve své aréně, rozhovor mu to jen řekne (server
+  odmítne i samotné potvrzení oživení).
+- **Bez nemoci z oživení.** Hra Resurrection Sickness nedává nikdy (háček `OnPlayerResurrect`,
+  `hd_core_bridge.cpp`) a potvrzovací okno Spirit Healera ji nehlásí (addon, `GetResSicknessDuration`).
+- **Tábor vykopávek je za Game masterem a otočený k hráčům.** Game master stojí 24 yd od hradu
+  a dívá se od hradu ven, odkud hráči přicházejí; tábor je za ním, mezi ním a hradem
+  (`hd_scenery.rs`, `HD_GAME_MASTER_DIST`). Stan má vchod s přístřeškem ke Game masterovi (model
+  stanu má vchod proti své ose, napoprvé byl otočený k hradu), před vchodem je ohniště místo
+  svítící lucerny, kolečko stojí u boku stanu a praporec má znak k hráčům.
+- Skript NPC bez vlastního výběru v rozhovoru (Spirit Healer) už před volbou nemaže menu, takže volbu
+  z menu NPC vyřídí jádro (`hd_compat.cpp`).
+- **Návod pro Adama** (`docs/NAVOD_PRO_ADAMA.md`): klient a hra po síti, vlastní server od nuly
+  (databáze, sestavení, nastavení, data map), postup po stažení novinek. Spouštěcí soubory pracovní
+  složky jsou nově v gitu (`tools/prostredi/`, i vzor `my.ini`); zvuky addonu zůstávají mimo
+  veřejný fork (`.gitignore` modulu), kopírují se z verze 1.12.
+- **Volby v okně rozhovoru jsou čitelné** (zlaté, pod myší bílé). Ve 3.3.5a jsou volby tlačítka
+  s černým písmem pro pergamen (`QuestFontLeft`) a tlačítko nemá `SetTextColor`, kterým je addon
+  na 1.12 zesvětloval; na tmavém panelu byly černé. Addon jim dává vlastní písmo stejné velikosti
+  (`Blizzard.lua`).
+
+**Vyzkoušeno (skryté okno klienta):**
+
+- Tvůj případ: Hdmag padl v běžící hře a odhlásil se, hru pak ukončil jiný hrdina. Hdmag se
+  přihlásil jako duch u hřbitova, klik na Spirit Healera otevřel rozhovor, „Return me to life.“
+  ukázalo potvrzovací okno bez nemoci (u levelu do 10 i bez ztráty trvanlivosti) a po potvrzení
+  je živý s polovinou životů a bez debuffu.
+- Mrtvá postava, která se odhlásí mimo běžící hru, je při dalším přihlášení živá (uvolnění při
+  odhlášení ji u hřbitova oživí hned).
+- Rozhovor s Game masterem (snímek): volby zlatě; nástroj bez okna: písmo voleb zlaté, pod myší
+  bílé, velikost jako dřív (13), celý scénář addonu bez chyby.
+- Tábor (snímky zepředu a z boku): Game master stojí před vchodem stanu, za ním hoří ohniště,
+  kolečko je u boku stanu, praporec a sud po straně, v pozadí hrad; testy klienta hlídají, že tábor
+  je za ním, mimo hrad a mimo cesty.
+
+**Poznámka:** oživení u Spirit Healera dává jako ve WoW polovinu životů a bere 25 % trvanlivosti
+výbavy (`DurabilityLoss.OnSpiritResurrect` ve `worldserver.conf`; potvrzovací okno to u levelu do 10
+nehlásí). Hra jinak oživuje s plnými životy; když to má být i tady, stačí říct.
+
+### Co udělat po stažení
+
+1. Sestavit server a klienta (tábor je v klientu) a restartovat herní server: změněný
+   `hd_02_npc.sql` si server při startu nahraje znovu sám.
+2. Klienta spouštět přes `Spustit klienta.bat` (addon).
+
+## 29. 11. 2026 (8) – František: chyby z hraní (backlog 5 a 9 až 18)
+
+### Co se změnilo
+
+- **Menu: oddělovací čáry na svém místě** (backlog 11). Funkce čáry (`HDG.Divider`, `HdCommon.lua`)
+  přičítala ke svislému posunu 14 px, zbytek po staré textuře oddělovače. Čáry kotvené vrškem tak
+  byly asi o 30 px výš: pod „Jiný vzhled“ ležela v tlačítku, u vybraného hrdiny šla přes ikonu
+  a název class, v Žebříčku nad nadpisy sloupců. Teď leží jako se starou texturou (16 px pod horním
+  a 16 px nad spodním kotvením), čára pod kartami class a v panelu LAN hry je mezi prvky.
+- **Tvorba hrdiny: role na kartě Shaman se vejde** (backlog 12): „Role: boj zblizka, podpora“ místo
+  delšího textu, který přetékal přes okraj karty.
+- **Tvorba hrdiny: tlačítko Náhodné jméno je vedle pole Jméno** se stejným středem a výškou
+  (backlog 13), dřív bylo o 6 px níž.
+- **Epidemic a dalších osm kouzel se po výběru karty nedostalo na lištu** (backlog 16). Server
+  posílal addonu jméno kouzla ze `Spell.dbc` 3.3.5a, tedy jméno nosiče (Epidemic je tam Death Coil),
+  a addon ho v knize kouzel, kde je jméno hry, nenašel. Server teď posílá číslo kouzla (`KB;číslo`)
+  a addon hledá podle něj; týkalo se to i Jedové střely, Rychlých útoků, Earth Shield, Fiery
+  Weapon, Ice Shock, Totem of Power, Aspect of the Eagle a Quick Strike.
+- **Boss sólo: schopnosti bosse berou hrdinovi méně životů** (backlog 17). Schopnosti bosse berou
+  procenta maximálních životů (Velký kodo: Charge 45 %, Slam 50 %) a sám hráč dostane každý zásah;
+  dva nevyhnuté zásahy a jeden úder zblízka ho zabily na jakémkoli levelu. Když je ve hře jen jeden
+  hráč, zásahy schopností bosse (i ohnivé louže a kameny) mají jen 60 % (`HD_BOSS_SOLO_PCT`,
+  `hd_defs.h`). Úder zblízka a hra více hráčů se nemění.
+- **Game master už nestojí v modelu hradu** (backlog 14). Server ho stavěl 12 yd od středu hradu,
+  klient ale kreslí hrad modelem širokým asi 25 yd. Stojí teď 20 yd od hradu (stejný směr, mezi cestou
+  bosse a cestou z arény 8) a kolem něj je tábor vykopávek z modelů hry: stan, praporec Explorers'
+  League, bedny, sud, krumpáč, lopata, lucerna, kolečko a pytle (`hd_scenery.rs`, `DIG_SITE`).
+- **Černý trh už nestojí ve skále** (backlog 15). Obchodník stál 1,5 yd od přední hrany plošiny,
+  za kterou stoupá skála; trojúhelníky terénu ho v některých arénách (aréna 4) zvedaly do svahu.
+  Klient mu teď kolem dělá rovný výklenek ve skále ve výšce plošiny (`hd_terrain.rs`, `MARKET`),
+  obchodník stojí o 6 yd dál od rampy (`HD_MARKET_LEFT` 20) a za ním jsou bedny, sudy, pytle
+  a pochodeň.
+- **Banner hlášek už nezakrývá tlačítko Investovat** (backlog 5). Je nejvýš tak široký jako lišta
+  hradu, delší text se zalomí; dřív měl řádek až 820 px a zasahoval pod panel Goldy.
+- **Okno výsledků minulé hry se zavře, když začne nová hra** (backlog 10). V lobby zůstane.
+- **Na spodní liště už neprosvítá původní lišta** (backlog 18). Byla to mikro tlačítka Achievement,
+  PVP a LFD, která má jen 3.3.5a: jsou ukotvená řetězem za Knihou kouzel, takže po jejím přesunu stála
+  na liště hry vpravo za batohem. Addon je schovává (`Layout.lua`).
+- **Curse of Weakness zůstane na nepříteli** (backlog 9). 3.3.5a dovolí na cíli jen jednu kletbu od
+  jednoho sesilatele. Automatický boj sesílá obě kletby hrdiny DoT a Curse of the Elements přepsala
+  Curse of Weakness hned po seslání: aura na nepříteli nezůstala a bojový log ji neukázal. Oslabení
+  o 25 % fungovalo dál, dává ho modul sám při zásahu. Obě kletby teď nemají typ kletba WoW a stojí
+  vedle sebe (`hd_spells.cpp`); automatický boj je tak nesesílá pořád dokola. Klient zapisoval
+  správně: ručně seslaná Curse of Weakness je v logu i na cíli.
+- Klient: testovací kód terénu (`hd_zone.rs`) znal starší podobu `ChunkMesh`, testy terénu se
+  nepřeložily. Nové testy hlídají rovný výklenek trhu na síti terénu a rekvizity u postav serveru;
+  porovnání s prototypem terénu vynechává okolí výklenků, které prototyp nezná.
+
+**Vyzkoušeno:**
+
+- Menu (snímky skrytého klienta): tvorba a výběr hrdiny, Žebříček a panel LAN hry. Čáry leží mezi
+  prvky, role Shamana se vejde do karty, pole Jméno a tlačítko Náhodné jméno jsou zarovnané.
+- Addon bez okna: okno výsledků po konci hry zůstane v lobby a zavře se, když začne nová hra;
+  tlačítka Achievement, PVP a LFD nejsou vidět, batoh ano.
+- Hra (skryté okno): banner konce vlny se zalomil do dvou řádků v šířce lišty hradu a nezasahuje pod
+  panel Goldy; za batohem na liště nic není.
+- Game master stojí uprostřed tábora vykopávek mimo model hradu; obchodník Černého trhu v aréně 4
+  stojí na rovné zemi ve výklenku, za ním zboží (snímky).
+- Kouzla na lištu: šaman dostal z pěti karet Quick Strike, Lightning Shield, Ice Shock, Windfury
+  Weapon a Fiery Weapon, všech pět je na liště (tři z nich mají nosič s jiným jménem a dřív by na
+  lištu nepřišly).
+- Boss sólo (vlna 10, hrdina s 30000 životy stojí na dráze bosse): Slam ubral 9000 (30 % místo 50 %),
+  každý kámen z Boulder Shower 5400 (18 % místo 30 %), úder zblízka 60 jako dřív. Hrdina stál a nechal
+  se zasáhnout čtyřmi kameny, takže padl; před kameny se dá uhnout (varování 1,5 s).
+- Kletby: po Curse of the Elements a Curse of Weakness má nepřítel obě aury a obě jsou v bojovém
+  logu. Na starém serveru Curse of Weakness přepsala Curse of the Elements.
+- Klient: 18 testů terénu a prostředí; snímky světa bez serveru: tábor vykopávek a zboží ve
+  výklenku trhu na rovné zemi.
+
+**Uzavřené body backlogu:** 5, 9 až 18 (všechny).
+
+### Co udělat po stažení
+
+1. Stáhnout obě větve `hero-defense`.
+2. Sestavit server (`worldserver`) a restartovat herní server: Game master, Černý trh, boss sólo,
+   kouzla na lištu a kletby jsou v modulu.
+3. Sestavit klienta (výklenek trhu v terénu, rekvizity u Game mastera a trhu).
+4. Klienta spouštět přes `Spustit klienta.bat` (nakopíruje addon); menu klient čte přímo z modulu.
+
+## 29. 11. 2026 (7) – František: celá hra vyzkoušená (kouzla, kořist, trh, výhra, prohra), pád serveru, totemy, ikony v batohu
+
+### Co se změnilo
+
+Zkoušky se skrytým oknem klienta prošly všech 58 kouzel z knížek u všech pěti class, kořist, Černý
+trh i s nákupem, bosse, výhru a prohranou hru. Našly šest chyb převodu a jeden zastaralý text,
+všechno je opravené.
+
+- **Pád serveru při střelbě lovce.** Vylepšení kouzel z knížek, karty a předměty hry dělají
+  modifikátory kouzel bez aury. AzerothCore u modifikátoru, který se uplatní na právě letící kouzlo,
+  četl jeho auru bez kontroly a server spadl. Oprava je v jádře (dávka `tools/vyvoj/j4.js`,
+  `Player::ApplyModToSpell` a `HasSpellModApplied`): modifikátor bez aury platí vždy a kouzlo si ho
+  nezaznamenává, stejně jako ve vmangos.
+- **Totemy šamana nešly seslat** („Requires Earth Totem“, „Requires Air Totem“): 3.3.5a má kromě
+  předmětu totemu i kategorii totemu, převod rušil jen předmět. Generátory kouzel teď ruší obojí,
+  na serveru (`hd_hero_spell_patches.cpp`) i v klientovi (`hero_defense_heroes.rs`).
+- **Z mrtvol nešlo nic sebrat.** Kořist hry se do mrtvoly vkládá ručně a AzerothCore takovou kořist
+  počítá jako nesebranou, jen když má vlastníka. Bez něj mrtvola kořist měla, ale klient ji neukázal
+  jako prohledatelnou a okno kořisti se neotevřelo. Opraveno u nepřátel, bosse i truhly (`HdLootAdd`
+  v `hd_compat.h`).
+- **Demoralizing a Challenging Shout padaly do prázdna.** Automatický boj sesílal výkřik, když byl
+  nepřítel v dosahu i s velikostí hrdiny, ale kouzlo velikost hrdiny nepočítá. Výkřik tak šel
+  o 1,5 yd dřív, než na někoho dosáhl. Podmínka teď měří stejně jako kouzlo.
+- **Předměty hry měly v batohu červený otazník místo ikony.** Klient 3.3.5a bere ikonu v batohu
+  z `Item.dbc` podle čísla předmětu a předměty hry (90200 až 91335) tam nejsou. Klient teď v tom
+  případě vezme ikonu ze šablony předmětu, kterou mu posílá server (dávka `k32.js`). Na postavě,
+  v popisku a v okně obchodu byla ikona v pořádku už dřív.
+- **Okno obchodu (Černý trh) mělo prázdný nadpis.** Ve 3.3.5a je nadpis obchodníka ve spodnější
+  vrstvě (BORDER), než do které addon kreslí štítek nadpisu, a štítek ho zakryl. Nadpisy všech oken
+  WoW, které addon upravuje (obchod, rozhovor s NPC, kniha kouzel, batohy), jsou teď vždy nad
+  štítkem (`Skin.lua`).
+- **Panel Před hrou v lobby psal „10 vln, boss ve vlně 10“**, hra má 30 vln a bosse ve vlnách 10,
+  20 a 30 (`Lobby.lua`). Text zůstal z doby, kdy hra měla 10 vln; ve verzi 1.12 je zastaralý stejně.
+- **Zkouška všech kouzel jedné class:** `node tools/vyvoj/zkouska_kouzel.js <postava>` naučí postavu
+  všechna kouzla její class, zapne automatický boj, pustí vlnu, ubere hrdinovi život (kouzla obrany)
+  a vypíše z bojového logu klienta, kolikrát které kouzlo prošlo, zasáhlo, kriticky zasáhlo, léčilo
+  nebo dalo auru, plus chybové hlášky. Postavy na účtu `hdtest`: `Hdvalecnik`, `Hdlovec`, `Hdmag`,
+  `Hdcarodej`, `Hdsaman`.
+
+**Vyzkoušeno (skryté okno klienta, snímky):**
+
+- Kouzla: válečník 12/12, lovec 12/12, mág 12/12, čaroděj 11/11, šaman 11/11. Plošná kouzla na zem
+  (Volley, Blizzard, Flamestrike, Rain of Fire) klade automatický boj správně. Kouzla na nízké
+  životy jdou po ztrátě života. Kouzla na podporu jednotek (Battle Shout, Trueshot Aura, Arcane
+  Brilliance, Blood Pact) potřebují živou jednotku u hrdiny; ručně seslaná fungují.
+- Jmenovky WoW zůstanou vypnuté, i když je nastavení zapíná.
+- Kořist: sloup světla nad mrtvolou, okno kořisti, sebrání předmětu; modifikátory předmětu server
+  posílá už při vzniku kořisti (zpráva `LR`).
+- Černý trh: okno s nadpisem, ceny, popisek předmětu s úrovní (modře) a modifikátory (zeleně).
+  Nákup strhne goldy (200g → 189g) a předmět je v batohu s ikonou; Nová nabídka strhne 30g
+  a pošle jiné kusy.
+- Boss (`DEV;boss`): ukazatel bosse, hláška „Všichni k hradu“, po zabití „Boss poražen“, hod
+  o kořist a předmět v batohu.
+- Výhra (`DEV;jump;30`, `DEV;kill`): poslední boss Černý drak padne, hod o dva předměty, hláška
+  „Boss poražen! VÝHRA!“, okno Vítězství, návrat do lobby, výsledek `vyhra` v žebříčku.
+- Prohraná hra: hrad padne, okno Porážka, hrdina ožije u hradu, výsledek se zapíše do žebříčku.
+
+**Nevyzkoušeno:** více hráčů, stavba kliknutím do světa (zkouška ji bez skutečného kurzoru
+neudělá), vylepšení kouzel z knížek.
+
+**Drobnosti, které zůstaly:** bojový log klienta nehlásí auru Curse of Weakness (účinek na
+nepříteli je, ověřeno příkazem `.list auras`), viz backlog 9. Šest střel hrdiny v něm nemá záznam
+o seslání, jen zásahy; tak se chová i původní klient 3.3.5a u kouzel ze slotu zbraně na dálku.
+
+**Uzavřené body backlogu:**
+
+- 3 (okna addonu psaná pro 1.12): okna kořisti a Černého trhu fungují ve hře, zbytek prošla zkouška
+  bez okna (changelog 6).
+- 7 (hrdina na první vlně rychle padne): rozdíl proti 1.12 to není. Základní životy a staty class
+  (`player_class_stats`) i poškození nepřátel (`hd_wave`) jsou stejné jako ve verzi 1.12; hrdina ve
+  zkoušce jen stál a nestavěl jednotky.
+- 8 (mrtvola hrdiny, který se odhlásil mrtvý): každé oživení ve hře (konec kola, konec a start hry)
+  mrtvolu změní v kosti. Zůstane jen u hry, která zanikla restartem serveru; nechává se tak.
+
+### Co udělat po stažení
+
+1. Stáhnout obě větve `hero-defense`.
+2. Sestavit server: dávka `j4.js` je už ve zdrojácích jádra, sestavení `worldserver` stačí.
+3. Sestavit klienta (nový katalog kouzel kvůli totemům, ikony v batohu) a restartovat herní server.
+4. Klienta spouštět přes `Spustit klienta.bat`: nakopíruje addon s opravenými nadpisy a textem lobby.
+
+## 29. 11. 2026 (6) – František: oprava Quick Strike, generátory dat, zkouška addonu bez okna, jmenovky vypnuté
+
+### Co se změnilo
+
+Práce bez spuštěného klienta (na počítači se hrálo): kontroly úplnosti převodu, nástroje a jedna oprava.
+
+- **Quick Strike šamana měl staré hodnoty:** cooldown 1,5 s a +2 poškození místo 1 s a +8, jak
+  říká jeho popisek (změna z changelogu 126 verze 1.12). Úpravy kouzel se při převodu četly z místní
+  databáze 1.12, kam změny 125 až 127 nebyly nasazené. Generátor teď bere hodnoty z tabulky kouzel,
+  ne z databáze.
+- **Generátor kouzel hrdinů** je převedený (`tools/data/gen_spells.js` a po něm
+  `tools/prevod/gen_hero_spells.js`): změna kouzla už nepotřebuje nasazenou verzi 1.12.
+- **Jmenovky WoW nad jednotkami jsou vypnuté.** Hra kreslí vlastní ukazatele životů; klávesa V
+  nebo uložené nastavení by k nim zapnuly i původní jmenovky a nad každou jednotkou by byly dva
+  ukazatele. Ve verzi 1.12 to klient řešil stejně, při převodu tahle úprava vypadla.
+- **Generátor jednotek** je převedený na schéma AzerothCore: `tools/data/gen_units.js` píše
+  `data/sql/db-world/hd_20_jednotky.sql`. Data linií a výpočty jsou beze změny, jiné jsou jen
+  šablony NPC (model, zbraně). Nová jednotka nebo změna balancu se teď dá udělat stejně jako
+  ve verzi 1.12: upravit tabulku v generátoru, spustit ho a restartovat server.
+- **Generátor předmětů** stejně: `tools/data/gen_items.js` píše `hd_21_predmety.sql`, texty
+  modifikátorů pro addon a (s cestou ke klientovi) pro klienta.
+- **Zkouška addonu bez okna:** `tools/vyvoj/addon_bez_okna.js` načte addon do rozhraní klienta bez
+  okna a bez vykreslování, podle scénáře mu posílá zprávy serveru, otevírá okna a kliká na tlačítka
+  a vypíše chyby Lua. Scénář `addon_scenar.txt` projde lobby, karty, stavbu, vlnu, bosse, panel
+  jednotky, talenty, pauzu, okno postavy, vývojářské okno a konec hry. Klient kvůli tomu umí
+  v nástroji `addon_harness` poslat událost (`--event`).
+- **Ověření vygenerovaných dat bez hry:** `tools/data/porovnej.js` pustí SQL nad zkušební kopií
+  tabulek a porovná je řádek po řádku s databází serveru.
+- Pravidlo „střely hrdiny bez půlvteřinového natažení“ je teď přímo ve vygenerovaných úpravách
+  kouzel (generátor zná příznak z 1.12), seznam šesti čísel v `hd_spells.cpp` zmizel. Chování stejné.
+- Při startu serveru zmizelo upozornění na `spell_proc` kouzla Lightning Shield.
+
+**Kontrola úplnosti převodu:** prošel jsem všech 173 míst, kde bylo jádro 1.12 upravené, a seznam
+kousků klienta, které při slučování s `benilla-wotlk` vypadly. Na serveru nechybí nic (talentová
+kouzla z knížek se do utracených talentů nepočítají, enchanty s modifikátory jádro při sundání
+zbraně nemaže, dosah kořisti je v AzerothCore delší než v klientovi). V klientovi chyběly jen jmenovky.
+
+**Vyzkoušeno (bez klienta):** generátory jednotek a předmětů dávají stejná data, jaká má server:
+jednotky shodně ve všech 7 tabulkách, předměty shodně v `hd_item` a `hd_affix` a v šablonách až na
+sloupce, které se bez kouzla předmětu nepoužívají. Generátor kouzel dává stejné soubory jako dřív až
+na dva řádky Quick Strike. Server se sestaví, při startu nahraje nové soubory SQL, upraví 126 kouzel
+a postaví hrad, v logu chyb nic nového. Scénář addonu (168 kroků) proběhne bez chyby Lua.
+
+**Nevyzkoušeno:** nic z toho na obrazovce. Vypnuté jmenovky a nové hodnoty Quick Strike nikdo ve hře
+neviděl. Zkouška addonu bez okna nevidí vykreslení ani okna, která plní server (kořist, obchod).
+
+### Co udělat po stažení
+
+1. Stáhnout obě větve `hero-defense`, sestavit server i klienta.
+2. Restartovat herní server; soubory `hd_20_jednotky.sql` a `hd_21_predmety.sql` si nahraje sám
+   (obsah dat se jimi nemění).
+3. Kdo chce generovat kouzla bez databáze 1.12, jednou pustí
+   `node tools/prevod/gen_hero_spells.js zaloha` na počítači, kde databáze 1.12 běží.
+
 ## 29. 11. 2026 (5) – František: pravidla hry z jádra 1.12 (háčky, výbava, tvorba hrdinů), přechody v rozhraní
 
 ### Co se změnilo

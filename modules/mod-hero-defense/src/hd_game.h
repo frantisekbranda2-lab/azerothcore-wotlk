@@ -539,6 +539,8 @@ namespace HeroDefense
         // Verejne pro hd_shaman (totemy, stity).
         Player* FindPlayer(ObjectGuid guid) const { return HdMapPlayer(m_castle->GetMap(), guid); }
         Creature* FindCreature(ObjectGuid guid) const { return m_castle->GetMap()->GetCreature(guid); }
+        // Hraci hry, kteri jsou online (hlasovani o pauze; boss: hra jednoho hrace, HD_BOSS_SOLO_PCT).
+        uint32 OnlinePlayerCount() const;
     private:
         HdPhase m_phase;
         std::vector<HdPlayerSlot> m_players;    // poradi pripojeni
@@ -622,7 +624,6 @@ namespace HeroDefense
         void SetPaused(bool on);
         void SendPause();
         void TellPlayers(std::string const& text);
-        uint32 OnlinePlayerCount() const;
     };
 
     // Bezi pauza (pro AI nepratel, vezi a jednotek a hooky jadra; hra je jedna).

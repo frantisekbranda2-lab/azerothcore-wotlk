@@ -1,0 +1,3 @@
+# Mistni kopie zakladnich hodnot kouzel verze 1.12 (hodnoty z dat hry, necommituji se).
+# Zapise ji: node tools/prevod/gen_hero_spells.js zaloha
+mistni/

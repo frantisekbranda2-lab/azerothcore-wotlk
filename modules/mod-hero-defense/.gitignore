@@ -1,0 +1,3 @@
+# Zvuky addonu do verejneho forku nepatri (Illidan.wav vypada jako nahravka ze hry). Jsou v repozitari
+# verze 1.12 (core/addon/HeroDefense/Sounds), odtud se kopiruji (docs/NAVOD_PRO_ADAMA.md).
+addon/HeroDefense/Sounds/*.wav

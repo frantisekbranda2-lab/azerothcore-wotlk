@@ -10123,6 +10123,11 @@ void Player::ApplyModToSpell(SpellModifier* mod, Spell* spell)
     if (!spell)
         return;
 
+    // Hero Defense: modifikator bez aury (vylepseni, karty a predmety hry) nema naboje ani auru,
+    // kterou by si kouzlo zaznamenalo. Bez teto podminky cteni nullptr a pad serveru.
+    if (!mod->ownerAura)
+        return;
+
     // don't do anything with no charges
     if (mod->ownerAura->IsUsingCharges() && !mod->ownerAura->GetCharges())
         return;
@@ -10135,6 +10140,10 @@ bool Player::HasSpellModApplied(SpellModifier* mod, Spell* spell)
 {
     if (!spell)
         return false;
+
+    // Hero Defense: modifikator bez aury se nezaznamenava (ApplyModToSpell) a plati vzdy.
+    if (!mod->ownerAura)
+        return true;
 
     return spell->m_appliedMods.count(mod->ownerAura) != 0;
 }

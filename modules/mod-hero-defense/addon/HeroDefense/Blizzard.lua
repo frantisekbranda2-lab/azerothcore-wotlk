@@ -251,13 +251,30 @@ local function SkinAll()
     })
 end
 
--- Text rozhovoru je psany na pergamen (tmave pismo); na tmavem panelu ho zesvetlime.
+-- Text rozhovoru je psany na pergamen (tmave pismo); na tmavem panelu ho zesvetlime. Volby jsou
+-- tlacitka s pismem QuestFontLeft (cerne). Tlacitko 3.3.5a nema SetTextColor (1.12 ho melo), volby
+-- proto zustavaly cerne na tmavem panelu: dostanou vlastni pismo stejne velikosti, zlate a pod mysi
+-- bile.
+local gossipFont, gossipFontHi
 local function GossipColors()
     if GossipGreetingText then GossipGreetingText:SetTextColor(0.9, 0.86, 0.76) end
+    if not gossipFont and CreateFont and QuestFontLeft then
+        gossipFont = CreateFont("HeroDefenseGossipFont")
+        gossipFont:SetFontObject(QuestFontLeft)
+        gossipFont:SetTextColor(1, 0.82, 0)
+        gossipFontHi = CreateFont("HeroDefenseGossipFontHighlight")
+        gossipFontHi:SetFontObject(QuestFontLeft)
+        gossipFontHi:SetTextColor(1, 1, 1)
+    end
     for i = 1, 32 do
         local b = getglobal("GossipTitleButton" .. i)
         if not b then break end
-        if b.SetTextColor then b:SetTextColor(1, 0.82, 0) end
+        if gossipFont and b.SetNormalFontObject then
+            b:SetNormalFontObject(gossipFont)
+            b:SetHighlightFontObject(gossipFontHi)
+        elseif b.SetTextColor then
+            b:SetTextColor(1, 0.82, 0)
+        end
     end
 end
 if GossipFrameUpdate then

@@ -226,7 +226,11 @@ void HdGame::AutoFight(Player* pPlayer, HdPlayerSlot& slot)
                 case HD_AC_NO_AURA:
                 case HD_AC_NO_AURA_ANY:
                 case HD_AC_HAS_AURA:    ok = true; break;   // cil (bez aury, s aurou) vybran vyse
-                case HD_AC_NEAR:        ok = pPlayer->IsWithinDist(pNearest, float(s.autoArg)); break;
+                // Stejna mira jako plosne kouzlo kolem hrdiny (Spell.cpp, WorldObjectSpellAreaTargetCheck):
+                // dosah + velikost nepritele, bez velikosti hrdiny. S ni (IsWithinDist bez parametru) se
+                // kouzlo sesilalo o 1,5 yd driv, nez na nepritele dosahlo, a padlo do prazdna (zkouska
+                // vsech kouzel 29. 11. 2026: Demoralizing a Challenging Shout bez jedineho zasahu).
+                case HD_AC_NEAR:        ok = pPlayer->IsWithinDist(pNearest, float(s.autoArg), true, false, true); break;
                 case HD_AC_EXECUTE:     ok = pCastTarget->GetHealthPct() < 20.0f; break;
                 case HD_AC_NEXT_SWING:  ok = pPlayer->IsWithinMeleeRange(pCastTarget); break;   // zadne kouzlo ho ted nema
                 // Plosna kouzla: aspon 2 nepratele u cile, nebo je cil v dosahu Auto boje jediny (boss,

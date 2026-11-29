@@ -1,0 +1,17 @@
+# Vzor nastaveni prenosne MySQL 8.4 pro WotLK verzi Hero Defense. Zkopiruj jako databaze\my.ini
+# v pracovni slozce a nahrad C:/cesta/HeroDefenseWotlk svou pracovni slozkou (lomitka dopredu).
+# Bezi na portu 3307 a posloucha jen na tomto pocitaci, takze se nepotka s MariaDB (port 3306),
+# na ktere bezi verze 1.12.
+[mysqld]
+basedir=C:/cesta/HeroDefenseWotlk/nastroje/mysql-8.4.9-winx64
+datadir=C:/cesta/HeroDefenseWotlk/databaze/data
+port=3307
+bind-address=127.0.0.1
+mysqlx=OFF
+character-set-server=utf8mb4
+collation-server=utf8mb4_unicode_ci
+log-error=C:/cesta/HeroDefenseWotlk/databaze/mysql.err
+
+[client]
+host=127.0.0.1
+port=3307

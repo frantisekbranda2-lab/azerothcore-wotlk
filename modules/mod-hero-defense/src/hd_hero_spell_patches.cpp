@@ -98,8 +98,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -138,8 +138,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -169,8 +169,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -200,8 +200,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -232,8 +232,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -263,8 +263,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -295,8 +295,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -336,8 +336,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -366,8 +366,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -398,8 +398,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -429,8 +429,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -460,8 +460,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -491,8 +491,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -525,8 +525,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -557,8 +557,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -588,8 +588,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -619,8 +619,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -650,8 +650,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -682,8 +682,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -713,8 +713,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -744,8 +744,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -774,8 +774,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -805,8 +805,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -837,8 +837,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -859,7 +859,7 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             ClearEffect(s, 1);
             ClearEffect(s, 2);
             Recheck(s);
-            // PREVOD: strela ma v 3.3.5a 0,5 s sesilani navic (chce upravu jadra)
+            s->CastTimeEntry = nullptr;   // strela hned: bez zaznamu doby sesilani jadro nepridava 0,5 s natazeni
             break;
         case 1680:   // Whirlwind (aoe)
             s->PowerType = 1;
@@ -872,8 +872,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -902,8 +902,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -922,7 +922,7 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             ClearEffect(s, 1);
             ClearEffect(s, 2);
             Recheck(s);
-            // PREVOD: strela ma v 3.3.5a 0,5 s sesilani navic (chce upravu jadra)
+            s->CastTimeEntry = nullptr;   // strela hned: bez zaznamu doby sesilani jadro nepridava 0,5 s natazeni
             break;
         case 2120:   // Flamestrike (aoe)
             s->PowerType = 0;
@@ -935,8 +935,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -967,8 +967,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -986,7 +986,7 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             ClearEffect(s, 1);
             ClearEffect(s, 2);
             Recheck(s);
-            // PREVOD: strela ma v 3.3.5a 0,5 s sesilani navic (chce upravu jadra)
+            s->CastTimeEntry = nullptr;   // strela hned: bez zaznamu doby sesilani jadro nepridava 0,5 s natazeni
             break;
         case 3043:   // Jedova strela (single) (v 3.3.5a "Scorpid Sting")
             s->PowerType = 0;
@@ -999,8 +999,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -1019,7 +1019,7 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             SetEffect(s, 1, 6, 29, -21, 1, 6, 0, 0, 0, 1, 0, 0, 0, 0.0f, 0x0, 0x0);
             ClearEffect(s, 2);
             Recheck(s);
-            // PREVOD: strela ma v 3.3.5a 0,5 s sesilani navic (chce upravu jadra)
+            s->CastTimeEntry = nullptr;   // strela hned: bez zaznamu doby sesilani jadro nepridava 0,5 s natazeni
             break;
         case 3044:   // Arcane Shot (single)
             s->PowerType = 0;
@@ -1032,8 +1032,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -1051,7 +1051,7 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             ClearEffect(s, 1);
             ClearEffect(s, 2);
             Recheck(s);
-            // PREVOD: strela ma v 3.3.5a 0,5 s sesilani navic (chce upravu jadra)
+            s->CastTimeEntry = nullptr;   // strela hned: bez zaznamu doby sesilani jadro nepridava 0,5 s natazeni
             break;
         case 3045:   // Rychle utoky (support) (v 3.3.5a "Rapid Fire")
             s->PowerType = 0;
@@ -1064,8 +1064,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -1095,8 +1095,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -1129,8 +1129,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -1160,8 +1160,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -1191,8 +1191,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -1222,8 +1222,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -1253,8 +1253,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -1285,8 +1285,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -1317,8 +1317,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemInventoryTypeMask = 0;
             s->SpellFamilyName = 11;
             s->SpellFamilyFlags = flag96(0x0, 0x2, 0);
@@ -1349,8 +1349,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -1381,8 +1381,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -1413,8 +1413,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -1444,8 +1444,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemInventoryTypeMask = 0;
             s->SpellFamilyName = 11;
             s->SpellFamilyFlags = flag96(0x0, 0x4, 0);
@@ -1476,8 +1476,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -1507,8 +1507,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -1538,8 +1538,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -1569,8 +1569,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -1602,8 +1602,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -1632,8 +1632,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -1662,8 +1662,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -1692,8 +1692,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -1742,8 +1742,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -1774,8 +1774,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemInventoryTypeMask = 0;
             s->SpellFamilyName = 11;
             s->SpellFamilyFlags = flag96(0x0, 0x1, 0);
@@ -1783,13 +1783,13 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->CastTimeEntry = sSpellCastTimesStore.LookupEntry(1);
             s->StartRecoveryCategory = 0;
             s->StartRecoveryTime = 0;
-            s->RecoveryTime = 1500;
+            s->RecoveryTime = 1000;
             s->CategoryRecoveryTime = 0;
             s->CategoryEntry = nullptr;
             s->RangeEntry = sSpellRangeStore.LookupEntry(2);
             s->EquippedItemClass = 2;
             s->EquippedItemSubClassMask = 1;
-            SetEffect(s, 0, 58, 0, 1, 1, 6, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0x0, 0x0);
+            SetEffect(s, 0, 58, 0, 7, 1, 6, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0x0, 0x0);
             ClearEffect(s, 1);
             ClearEffect(s, 2);
             Recheck(s);
@@ -1805,8 +1805,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -1824,7 +1824,7 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             ClearEffect(s, 1);
             ClearEffect(s, 2);
             Recheck(s);
-            // PREVOD: strela ma v 3.3.5a 0,5 s sesilani navic (chce upravu jadra)
+            s->CastTimeEntry = nullptr;   // strela hned: bez zaznamu doby sesilani jadro nepridava 0,5 s natazeni
             break;
         case 19506:   // Trueshot Aura (support)
             s->PowerType = 0;
@@ -1837,8 +1837,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -1868,8 +1868,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -1899,8 +1899,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;
@@ -1930,8 +1930,8 @@ bool HdApplyHeroSpellPatch(SpellInfo* s)
             s->SpellLevel = 20;
             s->Reagent[0] = 0;
             s->ReagentCount[0] = 0;
-            s->Totem[0] = 0;
-            s->Totem[1] = 0;
+            s->Totem[0] = 0; s->TotemCategory[0] = 0;
+            s->Totem[1] = 0; s->TotemCategory[1] = 0;
             s->EquippedItemClass = -1;
             s->EquippedItemSubClassMask = 0;
             s->EquippedItemInventoryTypeMask = 0;

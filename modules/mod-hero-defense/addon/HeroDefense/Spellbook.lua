@@ -10,7 +10,8 @@
 --   KR;pocet;jde                                                        prehozeni karet: kolik nabiti hrdina
 --                                                                       ma a zda jde nabidku prehodit (1 karty
 --                                                                       kouzel, 0 vyber rasy a startovniho kouzla)
---   KB;jmeno                                                            nove kouzlo na volne tlacitko listy
+--   KB;cislo                                                            nove kouzlo na volne tlacitko listy
+--                                                                       (cislo kouzla; jmeno jde taky)
 -- Behem vlny server nabidku sam neukaze: sviti tlacitko "Nove kouzlo", klik posle "K" (ukazat).
 -- Karty kresli klient (benilla, hero_defense/cards.rs, jako v Azeroth Survivors, bez efektu
 -- pozadi), addon mu je preda (HeroDefense_CardsBegin/Add/Show/Hide) a vyber si vezme zpet
@@ -227,7 +228,7 @@ events:SetScript("OnEvent", function()
             Show()
         end
     elseif f[1] == "KB" and f[2] then
-        HeroDefense_PlaceSpell(f[2])
+        HeroDefense_PlaceSpell(tonumber(f[2]) or f[2])
     end
 end)
 
@@ -237,11 +238,12 @@ end)
 -- Fronta: behem vlny se vybery hromadi a hrac jich vybere vic za sebou. Drive se pamatovalo jen
 -- posledni kouzlo a predchozi se na listu nedostalo (test 17. 11.); kurzor obsazeny kouzlem,
 -- predmetem nebo zamerovanim plosneho kouzla se jen pocka, nevzdava se.
--- Kouzlo se hleda podle jmena. Kdyz ho kniha pod tim jmenem nema (stary build klienta bez prepisu jmen
--- kouzel, test 23. 11.: Quick Strike byl v klientu Stormstrike), nesmi zdrzet ostatni: zkousi se cela
--- fronta, ne jen prvni polozka, a kazda polozka ma svuj cas.
+-- Kouzlo se hleda podle cisla (server posila KB;cislo). Podle jmena to neslo: server zna jmeno nosice
+-- ze Spell.dbc 3.3.5a (Epidemic je tam Death Coil), kniha ukazuje jmeno hry a kouzlo se na listu
+-- nedostalo (backlog 16). Jmeno funguje dal. Kdyz kniha kouzlo jeste nema, nesmi zdrzet ostatni:
+-- zkousi se cela fronta, ne jen prvni polozka, a kazda polozka ma svuj cas.
 local HD_PLACE_SECONDS = 30
-local placeQueue = {}       -- { name, left }
+local placeQueue = {}       -- { name (cislo nebo jmeno), left }
 function HeroDefense_PlaceSpell(name)
     table.insert(placeQueue, { name = name, left = HD_PLACE_SECONDS })
 end
@@ -270,7 +272,7 @@ placer:SetScript("OnUpdate", function()
     if CursorHasItem() or CursorHasSpell() or (SpellIsTargeting and SpellIsTargeting()) then
         return
     end
-    -- Kniha kouzel: jmeno -> posledni slot toho jmena (nejvyssi rank).
+    -- Kniha kouzel: cislo kouzla -> slot, jmeno -> posledni slot toho jmena (nejvyssi rank).
     local books = {}
     for i = 1, 300 do
         local name = GetSpellName(i, BOOKTYPE_SPELL)
@@ -278,6 +280,11 @@ placer:SetScript("OnUpdate", function()
             break
         end
         books[name] = i
+        local link = GetSpellLink(i, BOOKTYPE_SPELL)
+        local id = link and string.match(link, "spell:(%d+)")
+        if id then
+            books[tonumber(id)] = i
+        end
     end
     -- Prvni polozka fronty, kterou kniha uz ma (jedno kouzlo za krok).
     for i = 1, table.getn(placeQueue) do
