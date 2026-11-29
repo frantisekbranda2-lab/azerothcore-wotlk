@@ -133,6 +133,14 @@ void HdSendSpellGoArea(Unit* pCaster, uint32 spellId, std::vector<Creature*> con
 // Zacatek sesilani (SMSG_SPELL_START), jen vizual.
 void HdSendSpellStart(Unit* pCaster, Unit* pTarget, uint32 spellId);
 
+// Kouzlo hrdiny: ma vlastni bit rodiny 32 az 63, tedy neco ve druhem slove masky (ve vmangos
+// `SpellFamilyFlags >> 32`). POZOR: maska je tady flag96 s prevodem na bool, takze vyraz z vmangos
+// se prelozi taky, jen posouva hodnotu true/false a kouzlo hrdiny nepozna. Vzdy pouzit tuhle funkci.
+inline bool HdHasHeroSpellBit(SpellInfo const* pSpell)
+{
+    return pSpell && pSpell->SpellFamilyFlags[1] != 0;
+}
+
 // Modifikator kouzel hrace jako `new SpellModifier(op, type, value, spellId, mask)` ve vmangos
 // (mask = bity SpellFamilyFlags, dolnich 64). Prida se pres Player::AddSpellMod(mod, true),
 // odebrani AddSpellMod(mod, false) ho i uvolni.

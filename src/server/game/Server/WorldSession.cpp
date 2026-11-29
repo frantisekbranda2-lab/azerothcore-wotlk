@@ -1071,9 +1071,11 @@ void WorldSession::LoadTutorialsData(PreparedQueryResult result)
 
 void WorldSession::SendTutorialsData()
 {
+    // Hero Defense: navody WoW (vykricniky nad listou: questgiveri, jidlo, batoh...) do hry nepatri.
+    // Klient dostane vsechny jako prectene, at je ucet ma ulozene jakkoli.
     WorldPacket data(SMSG_TUTORIAL_FLAGS, 4 * MAX_ACCOUNT_TUTORIAL_VALUES);
     for (uint8 i = 0; i < MAX_ACCOUNT_TUTORIAL_VALUES; ++i)
-        data << m_Tutorials[i];
+        data << uint32(0xFFFFFFFF);
     SendPacket(&data);
 }
 

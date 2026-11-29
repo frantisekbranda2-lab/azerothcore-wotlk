@@ -144,6 +144,10 @@ static void HdDevCommand(Player* pPlayer, Creature* pCastle, HdGame* pGame, std:
         pGame->StopWave();
         pGame->InitCastle();    // plne HP hradu
     }
+    else if (cmd == "end")
+        // Zkousky: ukonci rozehranou hru, at se muze pripojit jina postava. Vysledek se nezapisuje
+        // do zebricku ani do exportu balancu.
+        pGame->EndGame("ukonceno vyvojarem", false);
     else if (cmd == "bounds")
         pGame->ToggleBounds();
     else if (cmd == "demolish")

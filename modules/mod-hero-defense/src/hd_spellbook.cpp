@@ -915,7 +915,7 @@ bool HdSpellbook::HeroSpellCrit(Unit const* pCaster, SpellInfo const* pSpell, fl
         case CLASS_SHAMAN:  family = SPELLFAMILY_SHAMAN;  break;
         default: return false;
     }
-    if (pSpell->SpellFamilyName != family || !(pSpell->SpellFamilyFlags >> 32))
+    if (pSpell->SpellFamilyName != family || !HdHasHeroSpellBit(pSpell))
         return false;
     chance = HD_HERO_BASE_CRIT_PCT;
     // Aspect of the Eagle: hodnota aury (s vylepsenim Sila z karet).
@@ -928,7 +928,7 @@ bool HdSpellbook::HeroSpellCrit(Unit const* pCaster, SpellInfo const* pSpell, fl
 
 bool HdSpellbook::SpellCoeff(SpellInfo const* pSpell, uint8 effIndex, uint8 damageType, float& coeff)
 {
-    if (!pSpell || effIndex >= MAX_SPELL_EFFECTS || !(pSpell->SpellFamilyFlags >> 32))
+    if (!pSpell || effIndex >= MAX_SPELL_EFFECTS || !HdHasHeroSpellBit(pSpell))
         return false;
     // Shaman (changelog 123): soky jako kouzla casteru.
     if (pSpell->SpellFamilyName != SPELLFAMILY_MAGE && pSpell->SpellFamilyName != SPELLFAMILY_WARLOCK

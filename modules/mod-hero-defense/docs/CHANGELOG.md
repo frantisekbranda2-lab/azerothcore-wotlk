@@ -3,6 +3,108 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 29. 11. 2026 (5) – František: pravidla hry z jádra 1.12 (háčky, výbava, tvorba hrdinů), přechody v rozhraní
+
+### Co se změnilo
+
+Verze 1.12 měla velkou část pravidel přímo v upraveném jádře serveru. Při převodu se přenesly jen
+ty, pro které má AzerothCore skriptovou událost. Tenhle záznam doplňuje zbytek.
+
+**Hrdina a jeho kouzla**
+
+- **Kritické zásahy hrdiny** podle hry: jedna základní šance pro všechny schopnosti (i poškození
+  v čase a kouzla, která ve WoW kriticky nezasahují), kritický zásah 1,5× (i střely a údery
+  zbraní), bonusy z karet a Aspect of the Eagle. Dřív platila pravidla WoW (šance z obratnosti
+  a intelektu, střely 2×).
+- **Modul nepoznal kouzlo hrdiny.** Test „má kouzlo vlastní bit rodiny 32 až 63“ byl převzatý
+  z vmangos jako `SpellFamilyFlags >> 32`. Maska je v AzerothCore 96bitová s převodem na ano/ne,
+  takže se výraz přeložil, ale posouval jen hodnotu ano/ne. Kvůli tomu neplatily kritické zásahy
+  hrdiny, koeficient síly kouzel ani trinket Storm. Na první zkoušce to bylo 72 střel bez jediného
+  kritického zásahu. Opraveno funkcí `HdHasHeroSpellBit`.
+- **Síla kouzel** u Spell, DoT a Shamana jde přes koeficient hry, bez postihu za nízký rank kouzla.
+  Kouzla Ranged a Melee už nedostávají bonus z attack power, který jim dávala tabulka 3.3.5a.
+- **Útok na nepřítele hry nemine:** kouzla ani schopnosti zbraní neminou, nepřítel je neodrazí,
+  nevykryje a neodolá jim ani zčásti (dřív to platilo jen pro obyčejné rány zbraní).
+- **Talenty a legendární itemy navázané na zásah kouzlem** (úprava zásahu podle cíle, odraz Shadow
+  Boltu, výbuch kritického Pyroblastu, zkracování cooldownů) a očarování zbraní Shamana se teď
+  spouštějí; háčky pro ně nebyly napojené.
+- **Ranged střílí bez munice a bez půlvteřinového natažení.** Bez munice server střelbu odmítal.
+- **Hrdina nemusí být otočený k cíli**, kouzla sesílá i za běhu kamkoli.
+- **Rage jen ze hry** (za útoky nepřátel na hrdinu), ne podle vzorce WoW, a mimo boj neubývá.
+- **Zkrácení cooldownu** schopnosti hrdiny má i na serveru strop 80 % (klient ho už měl).
+
+**Výbava a kořist**
+
+- **Hrdina po startu hry neměl žádnou výbavu** (Melee jen štít, Ranged ani zbraň). Modul bere
+  startovní výbavu z tabulky, která je v AzerothCore prázdná. Tabulka teď obsahuje výbavu z verze
+  1.12, stejnou pro všechny rasy: kalhoty a boty, u Spell a DoT róbu, a zbraň (Melee meč, Ranged
+  pušku, Spell a DoT hůl; Shaman dostane zbraň podle stromu talentů).
+- **Sloty výbavy** jako v 1.12: helma, hrudník, nohy, boty, jeden prsten, jeden trinket a jedna
+  zbraň (Melee navíc štít, Shaman druhou sekeru). Do ostatních slotů nejde nic nasadit.
+- **Kořist jen pro jednoho hráče** patří jemu, i když je ve skupině hry (jádro ji hráči ve skupině
+  jinak neukáže jako lootovatelnou). **Truhlu po vlně** otevře jen její vlastník.
+
+**Nová postava**
+
+- Začíná jen se startovním kouzlem class na prvním tlačítku lišty. Původní kouzla class z WoW
+  (Heroic Strike, postoje, Auto Shot…) už nedostává; jádro je navíc dřív vracelo při každém přihlášení.
+- **Rasa je jen vzhled:** žádné schopnosti rasy (starším postavám je hra odebere, jazyky zůstávají)
+  a stejné staty pro všechny rasy.
+- Jiná než 5 class hry nejde založit ani upraveným klientem. Úvodní film rasy a návody WoW
+  (vykřičníky nad lištou) jsou vypnuté.
+
+**Klient a rozhraní**
+
+- **Chyba Lua pár vteřin po vstupu do světa** (`GetMessageInfo`) je pryč. Posílal ji serverový
+  Warden (ochrana proti cheatům původního klienta), který je teď vypnutý: s naším klientem nedává smysl.
+- **Přechody barev v rozhraní** (`SetGradientAlpha`) klient opravdu kreslí. Dřív z nich byl plochý
+  pruh: bannery měly po stranách šedé obdélníky místo přechodu do ztracena a pozadí oken bylo
+  jednobarevné.
+- **Popisek předmětu ukazuje úroveň kusu a modifikátory** (úroveň modře, modifikátory zeleně).
+  Server je posílá jako čísla enchantů, která klient neznal, a ve slotech, kde 3.3.5a čeká drahokamy.
+- **Model nepřítele v banneru vlny:** klient dostal metodu `SetDisplayInfo`, kterou addon model kreslí.
+- Kvalita předmětu 6 je červená (žeton na nový výběr karet). Čísla poškození nad nepřítelem létají
+  jen od hrdiny, ne od postavených jednotek (ty má měřič poškození).
+
+**Oblast hry**
+
+- **Cizí NPC v oblasti hry jsou vypnutá** (škorpioni, bazilišci, goblini ze závodiště; 373 spawnů)
+  a s nimi 11 objektů do 270 yardů od hradu, které by visely nad srovnaným terénem.
+- Zkušební obchodníci (`DEV;vendor;<druh>`) mají nabídku.
+
+**Zkoušení**
+
+- Zkušební běhy klienta mají skryté okno (dřív se otevíralo na druhém monitoru).
+- Nová zkouška `tools/vyvoj/zkouska_hrdina.sh` a zkušební postavy `Hdlovec` (Ranged) a `Hdmag` (Spell).
+- Nový vývojářský příkaz `DEV;end`: ukončí rozehranou hru bez zápisu do žebříčku. Hra bez hráčů
+  sama neskončí a jiná postava se do ní nepřipojí.
+
+Úpravy jádra jsou vypsané v `docs/PREVOD.md` (Úpravy jádra ve forku) a zapsané v dávkách
+`tools/vyvoj/j1.js` až `j3.js`.
+
+**Vyzkoušeno:** server se sestaví a spustí, při startu upraví 126 kouzel a nahraje nové soubory SQL.
+Po přihlášení už není chyba Lua. Ranged: Arcane Shot bez munice a bez začátku sesílání; 60 střel
+po sobě dalo 60 zásahů, žádné minutí ani resist a 4 kritické zásahy, součet poškození sedí na násobek
+1,5× (56 × 17,6 + 4 × 26,4 = 1091).
+Spell: Fireball zasáhne a nechá hořet; nová postava mága má na liště jen Fireball, na sobě róbu,
+kalhoty, boty a hůl a hra jí při startu neodebírá žádná kouzla. Bannery vlny, konce vlny a bosse
+mají přechod do ztracena a banner vlny ukazuje model nepřítele (snímky). Zkušební obchodník prodal
+meč a jeho popisek má modrý řádek „Uroven predmetu 1“ a zelený „+10 % Kriticke poskozeni“. Server
+po startu vypnul 373 cizích NPC a 11 objektů.
+
+**Nevyzkoušeno:** koeficient síly kouzel s předměty, talenty a legendární itemy na zásah, kořist ve
+skupině a truhla vlastníka, strop cooldownu, odmítnutí jiné class, odebrání schopností rasy starším
+postavám, výbava DoT a Shamana, červená kvalita 6, čísla poškození bez jednotek.
+
+### Co udělat po stažení
+
+1. Stáhnout obě větve `hero-defense`. V serveru přibyl soubor jádra, proto znovu pustit `cmake`
+   a pak sestavit server (změnilo se jádro, sestavení trvá déle) i klienta.
+2. Restartovat herní server; nové soubory SQL (`hd_11` až `hd_15`) si nahraje sám.
+3. Zkopírovat nový addon do složky addonů klienta (`Spustit klienta.bat` to dělá sám).
+4. Starší postavy: výbavu a kouzla jim hra srovná při startu další hry. Co měly nasazené ve slotech,
+   které hra nemá (košile, plášť…), jim server při přihlášení pošle poštou.
+
 ## 28. 11. 2026 (4) – František: lišta hrdiny bez kouzel stavby, banner vlny
 
 ### Co se změnilo

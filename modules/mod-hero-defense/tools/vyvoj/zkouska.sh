@@ -6,8 +6,8 @@
 #   zkouska.sh <jmeno> <vterin> "<cas>:<prikaz>" ["<cas>:<prikaz>" ...]
 # Napr.: zkouska.sh vlna 75 "2:DEV;arenas;1" "4:DEV;wave"
 #
-# Bez snimku je okno klienta mimo obrazovku. HD_SHOT_AT=<vterina> udela snimek do
-# snimky/zkouska_<jmeno>.png (okno je pak videt a pripichnute navrch); HD_SHOT_COUNT a HD_SHOT_EVERY
+# Okno klienta je skryte (WOW_PROBE_PARK=hidden; HD_PARK=off nebo corner ho ukaze). HD_SHOT_AT=<vterina> udela snimek do
+# snimky/zkouska_<jmeno>.png; HD_SHOT_COUNT a HD_SHOT_EVERY
 # udelaji serii. HD_CHAR = jmeno postavy (vychozi Hdvalecnik), HD_ENV = dalsi promenne klienta.
 name=$1; secs=$2; shift 2
 W=/e/Git_projects/HeroDefenseWotlk
@@ -16,10 +16,12 @@ for i in $(seq 1 40); do (exec 3<>/dev/tcp/127.0.0.1/8085) 2>/dev/null && break;
 cmds=""
 for c in "$@"; do cmds="$cmds{${c%%:*}, \"${c#*:}\"}, "; done
 LUA="local me = UnitName(\"player\"); local f = CreateFrame(\"Frame\"); local t, step = 0, 0; local cmds = { $cmds }; f:SetScript(\"OnUpdate\", function(self, e) t = t + e; local c = cmds[step + 1]; if c and t > c[1] then step = step + 1; if string.sub(c[2], 1, 1) == \".\" then SendChatMessage(c[2], \"SAY\") elseif string.sub(c[2], 1, 4) == \"lua:\" then local run = loadstring(string.sub(c[2], 5)); if run then run() end else SendAddonMessage(\"HD\", c[2], \"WHISPER\", me) end end end)"
-shot=(WOW_PROBE_PARK=off)
+shot=(WOW_PROBE_PARK=${HD_PARK:-hidden})
+# Modely hry (hrad, veze) ze slozky modulu; bez toho je klient hleda vedle sveho exe a hrad chybi.
+shot+=(HD_ASSETS="E:/Git_projects/HeroDefenseWotlk/azerothcore/modules/mod-hero-defense/assets")
 if [ -n "$HD_SHOT_AT" ]; then
   rm -f $W/snimky/zkouska_$name*.png
-  shot=(WOW_LIVE_SHOT="E:/Git_projects/HeroDefenseWotlk/snimky/zkouska_$name.png" WOW_LIVE_SHOT_AT=$HD_SHOT_AT)
+  shot+=(WOW_LIVE_SHOT="E:/Git_projects/HeroDefenseWotlk/snimky/zkouska_$name.png" WOW_LIVE_SHOT_AT=$HD_SHOT_AT)
   [ -n "$HD_SHOT_COUNT" ] && shot+=(WOW_LIVE_SHOT_COUNT=$HD_SHOT_COUNT WOW_LIVE_SHOT_EVERY=${HD_SHOT_EVERY:-5})
 fi
 errs_before=$(wc -l < $W/server/logs/Errors.log 2>/dev/null || echo 0)

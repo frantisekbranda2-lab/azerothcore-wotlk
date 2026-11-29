@@ -14,17 +14,21 @@
  *   ItemUse                  PlayerScript::OnPlayerCanCastItemUseSpell
  *   DamageTaken              UnitScript::ModifySpellDamageTaken, ModifyMeleeDamage, ModifyPeriodicDamageAurasTick
  *   PeriodicTick             UnitScript::ModifyPeriodicDamageAurasTick
- *   SureHit (jen rany zbrani) UnitScript::OnBeforeRollMeleeOutcomeAgainst
+ *   SureHit (rany zbrani)    UnitScript::OnBeforeRollMeleeOutcomeAgainst (kouzla a glancing: jadro)
  *   BlockRepop               ServerScript::CanPacketReceive (CMSG_REPOP_REQUEST)
  *   NoAutoAttack             ServerScript::CanPacketReceive (CMSG_ATTACKSWING)
  *   VendorAllowed, VendorList  ServerScript::CanPacketReceive (CMSG_LIST_INVENTORY)
  *   VendorAllowed, VendorBuy   ServerScript::CanPacketReceive (CMSG_BUY_ITEM, CMSG_BUY_ITEM_IN_SLOT)
  *   CharEnum                 ServerScript::OnPacketSent (SMSG_CHAR_ENUM)
  *
- * Zatim nenapojene (AzerothCore pro ne udalost nema, bude potreba mala uprava jadra ve forku):
+ * Hacky, pro ktere AzerothCore udalost nema, vola primo jadro naseho forku (HeroDefenseHooks.h,
+ * mista v Unit.cpp, Object.cpp a SpellAuraEffects.cpp):
  *   HeroSpellCrit, HeroCritBonusPct (sance a sila kritickeho zasahu hrdiny), SpellCoeff (koeficient
- *   sily kouzel; pouziva ho jen HdSpellPowerBonus), SureHit (utok na nepritele hry nemine),
- *   SpellDamage a SpellHitDamage (poskozeni kouzla po vypoctu a pred pohlcenim), MeleeHit (rana zbrani).
+ *   sily kouzel), SureHit (utok na nepritele hry nemine), SpellDamage a SpellHitDamage (poskozeni
+ *   kouzla po vypoctu a pred pohlcenim), MeleeHit (rana zbrani).
+ *
+ * Dalsi pravidla hry bez hacku: nastaveni serveru (HdWorldBridge::OnAfterConfigLoad) a tvorba
+ * postavy jen pro 5 class hry (HdAccountBridge).
  */
 
 #include "hd_compat.h"
@@ -142,7 +146,7 @@ namespace
         }
 
         // Rana zbrani do nepritele hry nemine a nepritel ji neodrazi ani nevykryje (SureHit). Kouzla
-        // tuhle udalost nemaji, ta mohou minout dal (chce upravu jadra, docs/PREVOD.md).
+        // tuhle udalost nemaji, pro ne se pta primo jadro (HeroDefenseSureHit, docs/PREVOD.md).
         void OnBeforeRollMeleeOutcomeAgainst(Unit const* pAttacker, Unit const* pVictim, WeaponAttackType /*attType*/,
             int32& /*attackerMaxSkillValueForLevel*/, int32& /*victimMaxSkillValueForLevel*/, int32& /*attackerWeaponSkill*/,
             int32& /*victimDefenseSkill*/, int32& /*critChance*/, int32& missChance, int32& dodgeChance, int32& parryChance,
@@ -263,10 +267,41 @@ namespace
 
     HdServerBridge* g_serverBridge = nullptr;
 
+    // Tvorba postavy: jen 5 class hry, Melee (Warrior), Ranged (Hunter), Spell (Mage), DoT (Warlock)
+    // a Shaman. Menu jine nenabizi; tohle je pojistka proti klientovi, ktery posle jinou.
+    class HdAccountBridge : public AccountScript
+    {
+    public:
+        HdAccountBridge() : AccountScript("hd_account_bridge") {}
+
+        bool CanAccountCreateCharacter(uint32 /*accountId*/, uint8 /*charRace*/, uint8 charClass) override
+        {
+            return charClass == CLASS_WARRIOR || charClass == CLASS_HUNTER || charClass == CLASS_MAGE
+                || charClass == CLASS_WARLOCK || charClass == CLASS_SHAMAN;
+        }
+    };
+
     class HdWorldBridge : public WorldScript
     {
     public:
         HdWorldBridge() : WorldScript("hd_world_bridge") {}
+
+        // Warden je vypnuty bez ohledu na worldserver.conf (vychozi stav AzerothCore je zapnuto).
+        // Kontroluje pamet a prostredi Lua puvodniho klienta; nas klient benilla-wotlk je jiny
+        // program. Kontroly Lua 790 az 796 navic volaji metodu okna chatu GetMessageInfo, kterou
+        // klient nema, a hrac mel par vterin po vstupu do sveta chybu Lua.
+        void OnAfterConfigLoad(bool /*reload*/) override
+        {
+            sWorld->setBoolConfig(CONFIG_WARDEN_ENABLED, false);
+            // Rage dava jen hra za utoky nepratel na hrdinu (HdHeroRage, hd_damage.cpp), ne vzorec
+            // WoW za zpusobene a prijate poskozeni: ten by pri poskozeni hrdinu Hero Defense plnil rage
+            // jedinou ranou. Mimo boj rage neubyva, hrdina si ji nese do dalsi vlny.
+            sWorld->setRate(RATE_POWER_RAGE_INCOME, 0.0f);
+            sWorld->setRate(RATE_POWER_RAGE_LOSS, 0.0f);
+            // Uvodni film rasy (prulet startovni oblasti WoW) nova postava nevidi: zacina u hradu
+            // a film by ji na pul minuty vzal ovladani i rozhrani.
+            sWorld->setIntConfig(CONFIG_SKIP_CINEMATICS, 2);
+        }
 
         // Okoli hradu se nahraje hned po startu serveru: hrad (aktivni objekt) pak mapu drzi
         // nahranou a lobby existuje driv, nez prijde prvni hrac.
@@ -298,5 +333,6 @@ void AddSC_hd_core_bridge()
     new HdPlayerBridge();
     new HdUnitBridge();
     g_serverBridge = new HdServerBridge();
+    new HdAccountBridge();
     new HdWorldBridge();
 }

@@ -1213,7 +1213,7 @@ void HdItems::OnSpellDamage(Player* pPlayer, Unit* pVictim, SpellInfo const* pSp
     // a kazdy cil plosneho kouzla), ne tiky DoT, plochy na zemi ani utok zbrani (Adam 18. 11., changelog 78).
     // Sance na blesk do 3 dalsich nepratel, 50 / 75 / 100 % zasahu podle rarity (hodnota 8 / 12 / 16 % x 6,25).
     HdGame* pGame = st.game;
-    if (st.items.trinket == HD_TR_STORM && pGame && (pSpell->SpellFamilyFlags >> 32))
+    if (st.items.trinket == HD_TR_STORM && pGame && HdHasHeroSpellBit(pSpell))
     {
         ++st.trinketHits;
         if (roll_chance_i(int32(st.items.trinketValue)))

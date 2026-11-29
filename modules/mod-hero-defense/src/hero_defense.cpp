@@ -31,14 +31,9 @@ using namespace HeroDefense;
 extern bool (*HeroDefense_VendorAllowed)(Player* pPlayer, Creature* pVendor);
 // Jadro (ChatHandler.cpp): Cerny trh, okno obchodu a nakup (HdMarketList, HdMarketBuy).
 extern bool (*HeroDefense_VendorList)(Player* pPlayer, Creature* pVendor);
-extern bool (*HeroDefense_SpellCoeff)(SpellInfo const* pSpell, uint8 effIndex, uint8 damageType, float& coeff);
 extern bool (*HeroDefense_VendorBuy)(Player* pPlayer, Creature* pVendor, uint32 item, uint8 bag, uint8 slot);
-// Jadro (ChatHandler.cpp): na nepratele zadny resist ani miss (HdEnemySureHit), take mimo WorldSession.h.
-extern bool (*HeroDefense_SureHit)(Unit const* pCaster, Unit const* pVictim);
 // Jadro (ChatHandler.cpp): tik poskozeni v case (HdEnemyPeriodicTick, talent Dangerous poison).
 extern void (*HeroDefense_PeriodicTick)(Unit* pCaster, Unit* pTarget, SpellInfo const* pSpell, uint32 damage);
-// Jadro (ChatHandler.cpp): primy zasah kouzlem pred upravami (HdSpellHitDamage, talenty hrdinu).
-extern void (*HeroDefense_SpellHitDamage)(Unit* pCaster, Unit* pVictim, SpellInfo const* pSpell, uint32& damage, bool crit);
 // Jadro (ChatHandler.cpp, CombatHandler.cpp): normalni utok zbrani hrace. Hrdina dava poskozeni jen
 // schopnostmi z listy, pravym kliknutim na nepritele neutoci (zadani Adam 24. 11. 2026, changelog 126).
 extern bool (*HeroDefense_NoAutoAttack)(Player* pPlayer);

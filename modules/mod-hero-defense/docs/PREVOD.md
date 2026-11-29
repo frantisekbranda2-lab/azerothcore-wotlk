@@ -5,16 +5,18 @@ Stav převodu z verze pro WoW 1.12 (vmangos, repozitář `Andersadam/hero-defens
 
 Původní verze se dál vyvíjí zvlášť. Co do ní přibude po changelogu 127, se sem musí přenést ručně.
 
-## Stav k 28. 11. 2026
+## Stav k 29. 11. 2026
 
 | Část | Kde | Stav |
 |---|---|---|
-| Serverové skripty hry (19 800 řádků) | `src/` | přeložené a sestavené; ve hře vyzkoušen start, první tři vlny, stavba jednotek a kouzlo hrdiny |
-| Most na jádro | `src/hd_compat.*`, `src/hd_core_hooks.*`, `src/hd_core_bridge.cpp` | hotový, 6 háčků nenapojených a jeden zčásti (viz níže) |
+| Serverové skripty hry (19 800 řádků) | `src/` | přeložené a sestavené; ve hře vyzkoušen start, první tři vlny, stavba jednotek a startovní kouzla tří class |
+| Most na jádro | `src/hd_compat.*`, `src/hd_core_hooks.*`, `src/hd_core_bridge.cpp` | hotový, všechny háčky napojené (7 z nich volá přímo jádro forku) |
+| Úpravy jádra ve forku | `src/server/game/` (dávky `tools/vyvoj/j1.js` až `j3.js`) | háčky bez skriptové události a pravidla hry z jádra 1.12, viz Úpravy jádra ve forku |
 | Kouzla stavby, vizuální aury, svitek | `src/hd_spells.cpp` | hotovo, úprava v paměti při startu serveru |
-| Kouzla hrdinů (knížky kouzel) | `src/hd_hero_spell_patches.cpp` (generuje `tools/prevod/gen_hero_spells.js`) | 63 kouzel převedeno; vyzkoušeno jedno (Cleave) |
+| Kouzla hrdinů (knížky kouzel) | `src/hd_hero_spell_patches.cpp` (generuje `tools/prevod/gen_hero_spells.js`) | 63 kouzel převedeno; vyzkoušena tři (Cleave, Arcane Shot, Fireball) |
 | Databáze – základ | `data/sql/db-world/`, `data/sql/db-characters/` | hotovo: 14 tabulek hry, 256 šablon NPC, 191 předmětů, 4 objekty, hrad, start nových postav před hradem |
-| Databáze – zbytek | – | chybí: zbytek tvorby postav (startovní kouzla a výbava), obchodníci, vypnuté spawny v oblasti hry |
+| Databáze – tvorba hrdinů | `hd_12_tvorba_hrdinu.sql`, `hd_13_startovni_vybava.sql` (generuje `tools/prevod/gen_start_gear.js`) | hotovo: startovní kouzlo class, lišta, stejné staty ras, startovní výbava jako v 1.12 |
+| Databáze – oblast hry a obchodníci | `hd_14_oblast_hry.sql`, `hd_15_obchodnici.sql` | hotovo: 373 cizích NPC v oblasti hry a 11 objektů u hradu vypnuto, nabídka zkušebních obchodníků (nákup vyzkoušen) |
 | Menu (přihlášení, hlavní menu, tvorba hrdiny) | `glue/HeroDefenseGlue/` | převedené na GlueXML 3.3.5a, vyzkoušené se snímky |
 | Addon (rozhraní ve hře) | `addon/HeroDefense/` | převedený na Lua 5.1 a API 3.3.5a, načte se a kreslí; jednotlivá okna vyzkoušená nejsou |
 | Modely a obrázky | `assets/` | hrad, načítací obrazovka |
@@ -35,16 +37,18 @@ Původní verze se dál vyvíjí zvlášť. Co do ní přibude po changelogu 127
 | Ukazatele životů nad jednotkami | hotovo, vyzkoušeno (rozestup, text životů, ikona role); klik na ukazatel nevyzkoušený |
 | Varování na zemi, šipka nad jednotkou, rotující gleva | přeložené, nevyzkoušené |
 | Přepis kouzel v katalogu klienta (stavba, aury, kouzla hrdinů), názvy class | hotovo; ikony a ceny stavebních kouzel v panelu jednotek a startovní kouzlo na liště jsou vidět |
+| Přechod barev textury (`SetGradientAlpha`, `SetGradient`) | hotovo, vyzkoušeno (bannery vlny, konce vlny a bosse); klient ho kreslí jako 16 pruhů |
 | Addon HeroDefense jako součást rozhraní (smí sesílat kouzla) | hotovo, vyzkoušeno (viz Menu a addon) |
 | Popis kouzla v tooltipu (`{zbran}`, rozpis poškození), strop zkrácení cooldownu | přeložené, nevyzkoušené |
 | Mřížka arén, vzdálený log | hotovo, vyzkoušeno |
 | Karty knížek, sloup světla nad kořistí, načítací obrazovka, hudba | přeložené beze změn z 1.12, nevyzkoušené |
-| Model v okně podle `SetDisplayInfo` (model nepřítele v banneru vlny) | **nepřevedeno**, funkce v klientovi není a addon se bez ní obejde |
-| Akční lišta: nová kouzla se na ni sama nedávají (skládá ji hra) | hotovo, nevyzkoušené |
-| Názvy a barvy modifikátorů předmětů v tooltipu | **nepřevedeno** (tooltip předmětu je v 3.3.5a jiný) |
-| Opravy střel z 1.12 (znovuzaměření, strop doby letu), červená kvalita 6, plovoucí čísla jen od vlastních jednotek | **nepřevedeno** |
+| Model v okně podle `SetDisplayInfo` (model nepřítele v banneru vlny) | hotovo, vyzkoušeno (okno `HeroDefenseNoticeModel` si půjčuje „budku“ stránky společníků) |
+| Akční lišta: nová kouzla se na ni sama nedávají (skládá ji hra) | hotovo, vyzkoušeno (na liště je jen startovní kouzlo hrdiny) |
+| Názvy a barvy modifikátorů předmětů v tooltipu | hotovo, vyzkoušeno na meči od zkušebního obchodníka: úroveň kusu modře, modifikátory zeleně, v kterémkoli slotu enchantu |
+| Červená kvalita 6 (žeton na nový výběr karet), plovoucí čísla poškození jen od hrdiny, ne od jednotek | přeložené, nevyzkoušené |
+| Opravy střel z 1.12 (znovuzaměření na jednotku postavenou v témže snímku, strop doby letu 12 s) | **nepřevedeno**: kód střel je v `benilla-wotlk` jiný. Převést, až když se chyba projeví (střela visí ve vzduchu) |
 
-Úpravy klienta se dělaly dávkami `tools/vyvoj/k1.js` až `k22.js` (přesné náhrady textu, záznam
+Úpravy klienta se dělaly dávkami `tools/vyvoj/k1.js` až `k28.js` (přesné náhrady textu, záznam
 postupu); seznam kousků z 1.12, které při slučování vypadly, je v pracovním prostředí v
 `hd112_konflikty.txt`.
 
@@ -60,21 +64,36 @@ postupu); seznam kousků z 1.12, které při slučování vypadly, je v pracovn�
 - stavba jednotek všech 36 linií (příkaz `DEV;build;<linie>`: správná jednotka, usazení na mřížku,
   odmítnutí obsazeného pole a stavby během vlny),
 - kouzlo hrdiny: Cleave se naučí kartou, sešle se a zasáhne (`tools/vyvoj/zkouska_kouzlo.sh`),
+- startovní kouzla Melee, Ranged a Spell (`tools/vyvoj/zkouska_hrdina.sh`): Ranged střílí bez munice
+  a bez půlvteřinového natažení; 60 střel po sobě dalo 60 zásahů bez minutí a resistu a 4 kritické
+  zásahy s násobkem 1,5×; Fireball mága zasáhne a nechá hořet,
+- nová postava: na liště jen startovní kouzlo class, žádná původní kouzla class, výbava jen do slotů
+  hry (mág: róba, kalhoty, boty, hůl), bez úvodního filmu rasy,
+- po vstupu do světa už klient nehlásí chybu Lua (serverový Warden je vypnutý),
 - klient: přihlašovací obrazovka, hlavní menu, tvorba hrdiny (karta class vybere správnou class),
   terén hry, model hradu, rozhraní addonu ve hře (lišta hradu, goldy, arény, panel jednotek s cenami,
-  měřič poškození, statistiky), mřížka arény, ukazatele životů, válečný pohled kamery.
+  měřič poškození, statistiky), mřížka arény, ukazatele životů, válečný pohled kamery, bannery
+  (ohlášení vlny, konec vlny, boss) s přechodem do ztracena.
 
-**Co ověřeno není:** rozhovor s Game masterem, boss, konec hry a zápis výsledku, ostatních 62 kouzel
-hrdinů a jejich vylepšení z knížek, kořist, talenty, itemy, obchodník, více hráčů, stavba kliknutím
-v klientovi (ověřena jen serverová cesta příkazem `DEV;build;<linie>`), varování na zemi, kamera diváka.
+**Co ověřeno není:** rozhovor s Game masterem, konec hry a zápis výsledku, ostatních 60 kouzel
+hrdinů a jejich vylepšení z knížek, kořist (i pravidla „jen pro jednoho hráče“ a truhla vlastníka),
+talenty, itemy, obchodník, více hráčů, stavba kliknutím v klientovi (ověřena jen serverová cesta
+příkazem `DEV;build;<linie>`), varování na zemi, kamera diváka, strop zkrácení cooldownu, koeficient
+síly kouzel s předměty, odmítnutí jiné class při tvorbě postavy.
 
 Zkoušky bez ručního hraní (`tools/vyvoj/`):
 
 - `zkouska.sh <jméno> <vteřin> "<čas>:<příkaz>" …` přihlásí zkušební postavu, pošle příkazy addonu
-  a vypíše logy serveru (okno klienta je mimo obrazovku; se snímkem je vidět),
+  a vypíše logy serveru. Okno klienta je skryté (`WOW_PROBE_PARK=hidden`), snímek jde udělat i tak;
+  `HD_PARK=off` okno ukáže,
 - řádek `lua:<kód>` v příkazech `zkouska.sh` spustí kód v klientovi; `zkouska_kouzlo.sh [kouzlo]` jím
   sešle kouzlo hrdiny a vypíše zásahy z bojového logu,
-- `menu.sh <jméno> <čas> [lua] [proměnné]` vyfotí obrazovku menu.
+- `zkouska_hrdina.sh [postava] [počet]` opakovaně sesílá kouzlo z prvního tlačítka lišty a vypíše
+  zásahy, kritické zásahy, minutí, resisty, začátky sesílání a poslední chybovou hlášku. Zkušební
+  postavy na účtu `hdtest`: `Hdvalecnik` (Melee), `Hdlovec` (Ranged), `Hdmag` (Spell). Jinou postavu
+  jde zkoušet až po skončení rozehrané hry (příkaz `DEV;end`),
+- `menu.sh <jméno> <čas> [lua] [proměnné]` vyfotí obrazovku menu; kódem jde i založit postavu
+  (`HdCreate_SelectClass(2); CharacterCreateNameEdit:SetText("Jmeno"); CharacterCreate_Okay()`).
 
 ## Jak vznikl serverový kód
 
@@ -173,30 +192,58 @@ Co je u kouzel hrdinů jinak než ve verzi 1.12:
 
 ## Úpravy jádra ve forku
 
-Modul si jinak vystačí se skriptovými událostmi. Co je změněno přímo v AzerothCore:
+Většinu pravidel řeší modul skriptovými událostmi. Co AzerothCore událostí nenabízí, je změněno přímo
+v jádře. Každá úprava má u sebe komentář začínající `Hero Defense:` a je zapsaná v dávce
+`tools/vyvoj/j1.js` až `j3.js` (přesné náhrady textu; při slučování s novější verzí AzerothCore
+ukážou, co se má znovu nanést). Server je určený jen pro Hero Defense, úpravy platí pro všechny hráče.
 
-- `src/server/game/Movement/MovementGenerators/PointMovementGenerator.cpp`: pohyb do bodu s
-  `generatePath = false` jde rovně do zadaného bodu. Původně se cesta hledala po navigační síti
-  vždy a výška se brala z mapy serveru; jednotky a nepřátelé pak chodili 5 yardů pod plošinou
-  arény. Týká se to i skriptů jádra, které o pohyb bez cesty žádají (na serveru Hero Defense nevadí).
+| Soubor | Úprava |
+|---|---|
+| `Movement/MovementGenerators/PointMovementGenerator.cpp` | Pohyb do bodu s `generatePath = false` jde rovně do zadaného bodu. Původně se cesta hledala po navigační síti vždy a výška se brala z mapy serveru; jednotky pak chodily 5 yardů pod plošinou arény. |
+| `Entities/Unit/HeroDefenseHooks.h`, `.cpp` (nové) | Sedm ukazatelů háčků, které volá jádro (viz Háčky do jádra). |
+| `Entities/Unit/Unit.cpp` | Volání háčků: šance a síla kritického zásahu schopnosti hrdiny, koeficient síly kouzel, jistý zásah (bez resistu, bloku, glancing, schopnost zbraní nemine), poškození kouzla před pohlcením a po udělení, rána zbraní. |
+| `Entities/Object/Object.cpp` | Jistý zásah: kouzlo do nepřítele hry nemine. |
+| `Spells/Auras/SpellAuraEffects.cpp` | Tik poškození v čase hrdiny může být kritický. |
+| `Entities/Player/PlayerUpdates.cpp` | Hráč útočí zbraní i zády k cíli. |
+| `Entities/Player/PlayerStorage.cpp` | Sloty výbavy hrdiny: jen helma, hrudník, nohy, boty, jeden prsten, jeden trinket a jedna zbraň (Ranged na dálku, ostatní v pravé ruce; Warrior navíc štít, Shaman druhou sekeru). Kořist: mrtvola určená jednomu hráči patří jen jemu, i když je ve skupině hry. |
+| `Entities/Player/Player.cpp` | Truhla s hráčem jako vlastníkem je jen jeho. Zkrácení cooldownu schopnosti hrdiny má strop 80 %. Kouzla class a schopnosti rasy se z dovedností neučí (`learnSkillRewardedSpells`): jádro je jinak vrací při každém přihlášení. |
+| `Server/WorldSession.cpp` | Návody WoW (vykřičníky nad lištou) klient dostane všechny jako přečtené. |
+
+Co modul řeší bez úpravy jádra, i když to ve vmangos úprava jádra byla:
+
+- **Nastavení serveru** (`HdWorldBridge::OnAfterConfigLoad`), bez ohledu na `worldserver.conf`: Warden
+  vypnutý (kontroluje původního klienta a jeho kontrola Lua v našem klientovi končila chybou), rage
+  jen ze hry (příjem i úbytek z jádra na nule), bez úvodního filmu rasy.
+- **Střelba bez munice:** Ranged hrdina má pasivní auru „Requires No Ammo“ (46699), kterou jádro
+  3.3.5a zná (`HdEnsureClassSkills`).
+- **Střely hned:** jádro kouzlům ze slotu zbraně na dálku přidává 0,5 s natažení; šest střel hrdiny
+  má proto prázdný záznam doby sesílání (`HD_INSTANT_SHOTS` v `hd_spells.cpp`).
+- **Hrdina nemusí být otočený k cíli:** kouzla hrdinů mají vynulované `FacingCasterFlags`.
+- **Jen 5 class:** `AccountScript::CanAccountCreateCharacter` (`HdAccountBridge`).
+- **Bonus z attack power** u pěti kouzel Ranged a Melee je v `spell_bonus_data` vynulovaný
+  (`hd_11_kouzla_hrdinu_bonus.sql`); verze 1.12 ho neměla.
 
 ## Háčky do jádra
 
-Ve vmangos volalo háčky `HeroDefense_*` přímo upravené jádro (22 zásahů ve 20 souborech). Tady je
-volá `hd_core_bridge.cpp` ze skriptových událostí AzerothCore, jádro se měnit nemuselo.
+Ve vmangos volalo háčky `HeroDefense_*` přímo upravené jádro (22 zásahů ve 20 souborech). Tady většinu
+volá `hd_core_bridge.cpp` ze skriptových událostí AzerothCore:
 
-Napojené: `AddonCommand`, `Chat`, `CharEnum`, `Repop`, `BlockRepop`, `ItemUse`, `SpellCast`,
-`SpellCastAt`, `DamageTaken`, `PeriodicTick`, `PlayerFaction`, `TeleportAllowed`, `VendorAllowed`,
-`VendorList`, `VendorBuy`, `NoAutoAttack`.
+`AddonCommand`, `Chat`, `CharEnum`, `Repop`, `BlockRepop`, `ItemUse`, `SpellCast`, `SpellCastAt`,
+`DamageTaken`, `PeriodicTick`, `PlayerFaction`, `TeleportAllowed`, `VendorAllowed`, `VendorList`,
+`VendorBuy`, `NoAutoAttack`.
 
-Zčásti napojený: `SureHit` – rána zbraní do nepřítele hry nemine a nepřítel ji neodrazí ani nevykryje
-(`UnitScript::OnBeforeRollMeleeOutcomeAgainst`); kouzla minout mohou dál.
+Sedm háčků událost nemá a volá je přímo jádro forku. Ukazatele jsou definované v jádře
+(`HeroDefenseHooks.cpp`), aby šlo jádro sestavit i slinkovat bez modulu; modul je jen nastaví:
 
-**Nenapojené** (AzerothCore pro ně událost nemá, bude potřeba malá úprava jádra ve forku):
-`HeroSpellCrit`, `HeroCritBonusPct`, `SpellCoeff`, `SureHit` pro kouzla, `SpellDamage`, `SpellHitDamage`, `MeleeHit`.
-Dokud nejsou, kouzla hrdinů mají šanci na kritický zásah a koeficienty podle jádra, mohou minout a
-účinky itemů a talentů navázané na zásah kouzlem se nespouštějí. Ranged hrdina bez munice také
-potřebuje úpravu jádra (ve vmangos `Spell::CheckCast` a `TakeAmmo`).
+| Háček | Kde ho jádro volá | Co dělá |
+|---|---|---|
+| `HeroSpellCrit` | `Unit::SpellDoneCritChance`, `SpellTakenCritChance`, `AuraEffect::CalcPeriodicCritChance` | Schopnosti hrdiny mají jednu základní šanci na kritický zásah (i poškození v čase a kouzla, která ve WoW kriticky nezasahují), oběť ji nemění. |
+| `HeroCritBonusPct` | `Unit::SpellCriticalDamageBonus`, `CalculateSpellDamageTaken` | Kritický zásah hrdiny je 1,5× (i střely a údery zbraní), s kartami víc. |
+| `SpellCoeff` | `Unit::SpellDamageBonusDone` | Vlastní koeficient síly kouzel Spell, DoT a Shamana, bez tabulky `spell_bonus_data` a bez postihu nízkého ranku. |
+| `SureHit` | `Unit::MeleeSpellHitResult`, `isSpellBlocked`, `CalcAbsorbResist`, `RollMeleeOutcomeAgainst`, `WorldObject::MagicSpellHitResult` | Útok na nepřítele hry nemine a nepřítel ho neodrazí, nevykryje ani zčásti neodolá. Rány zbraní řeší navíc most (`OnBeforeRollMeleeOutcomeAgainst`). |
+| `SpellHitDamage` | `Unit::CalculateSpellDamageTaken` | Přímý zásah kouzlem po kritickém zásahu a před pohlcením; talenty ho mohou změnit. |
+| `SpellDamage` | `Unit::DealSpellDamage` | Hráč udělil poškození kouzlem (legendární itemy, talenty). |
+| `MeleeHit` | `Unit::AttackerStateUpdate` | Rána zbraní hráče (očarování zbraní Shamana). |
 
 ## Menu a addon
 
@@ -240,15 +287,23 @@ potřebuje úpravu jádra (ve vmangos `Spell::CheckCast` a `TakeAmmo`).
   zkontrolované; nový dotaz je potřeba vždy vyzkoušet.
 - **Startovní předměty:** seznam věcí, které se hrdinovi na začátku hry uklízejí z batohu, se bere
   z `CharStartOutfit.dbc` a tabulky `playercreateinfo_item` (dřív ze zálohy tabulky z 1.12).
-- **Tvorba postavy:** 3.3.5a nabízí 10 class včetně Death Knighta; menu ukazuje jen našich 5 karet,
-  server ale jinou class neodmítne.
+- **Tvorba postavy:** 3.3.5a nabízí 10 class včetně Death Knighta; menu ukazuje jen našich 5 karet
+  a server jinou class odmítne. Rasa může být jen taková, kterou 3.3.5a pro danou class zná (menu
+  losuje z nich); ve verzi 1.12 mohla být každá rasa každou z 5 class.
+- **Kouzla a výbava nové postavy:** původní výbava class je v `CharStartOutfit.dbc`, tabulka
+  `playercreateinfo_item` ji řádky s množstvím −1 vyřazuje a přidává výbavu hry
+  (`hd_13_startovni_vybava.sql`). Modul bere startovní výbavu hrdiny z této tabulky; bez těch řádků
+  hrdina po startu hry neměl nic. Startovní kouzlo class je v `playercreateinfo_spell_custom`.
+- **Dosah kořisti:** ve vmangos měl hráč o 4 yardy delší dosah na mrtvolu (klient a server ji
+  měřily jinak). Tady se nepřeváděl; AzerothCore počítá dosah i s velikostí obou jednotek. Když
+  hrdina u mrtvoly jen poklekne bez okna, je potřeba dosah přidat.
+- **Talenty WoW:** vmangos měl vypnutý reset talentů při změně levelu (kouzla z knížek jsou i
+  talentová). AzerothCore počítá utracené talenty jen z tabulky talentů postavy, naučené kouzlo je
+  nezvyšuje; reset by tedy nastat neměl, ale ověřené to není.
 
 ## Další kroky
 
 1. Vyzkoušet ve hře rukou: stavbu kliknutím, kouzla hrdinů všech class a jejich vylepšení z knížek,
-   bosse a konec hry, varování na zemi, kameru diváka, okna addonu.
-2. Nenapojené háčky, střely bez 0,5 s sesílání a bez munice (úpravy jádra ve forku).
-3. Startovní kouzla a výbava nových postav (tvorba postavy podle 1.12).
-4. Klient: tooltip předmětů s modifikátory, model v okně podle `SetDisplayInfo`, opravy střel.
-5. Databáze: obchodníci, vypnuté spawny cizích NPC v oblasti hry.
-6. Generátory dat a nástroje na schéma AzerothCore.
+   bosse a konec hry, kořist, varování na zemi, kameru diváka, okna addonu.
+2. Klient: opravy střel z 1.12 jen pokud se chyba projeví (střela visí ve vzduchu).
+3. Generátory dat a nástroje na schéma AzerothCore.

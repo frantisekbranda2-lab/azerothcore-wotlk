@@ -16,6 +16,7 @@
  */
 
 #include "SpellAuraEffects.h"
+#include "HeroDefenseHooks.h"
 #include "AreaDefines.h"
 #include "BattlefieldMgr.h"
 #include "Battleground.h"
@@ -1060,6 +1061,12 @@ void AuraEffect::UpdatePeriodic(Unit* caster)
 
 float AuraEffect::CalcPeriodicCritChance(Unit const* caster, Unit const* target) const
 {
+    // Hero Defense: tik DoT hrdiny muze byt kriticky (sance hrdiny, 1,5x); ve WoW DoTy bez zvlastni
+    // aury necrituji.
+    float heroChance = 0.0f;
+    if (caster && HeroDefense_HeroSpellCrit && HeroDefense_HeroSpellCrit(caster, GetSpellInfo(), heroChance))
+        return caster->SpellDoneCritChance(target, GetSpellInfo(), GetSpellInfo()->GetSchoolMask(), BASE_ATTACK, true);
+
     float critChance = 0.0f;
     if (caster)
     {

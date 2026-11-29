@@ -37,6 +37,14 @@ void HeroDefense::HdEnsureClassSkills(Player* pPlayer)
         if (!pPlayer->HasSpell(spellId) && sSpellMgr->GetSpellInfo(spellId))
             pPlayer->learnSpell(spellId);
     };
+    // Rasa je jen vzhled: schopnosti rasy (Berserking, Stoneform, Sword Specialization...) pryc,
+    // jazyky zustavaji. Nove postavy je uz nedostanou (jadro, Player::learnSkillRewardedSpells);
+    // tohle je uklid postav zalozenych driv.
+    static uint32 const HD_RACIAL_SKILLS[] = { 101, 124, 125, 126, 220, 733, 753, 754, 756, 760 };
+    for (uint32 skill : HD_RACIAL_SKILLS)
+        for (SkillLineAbilityEntry const* pAbility : GetSkillLineAbilitiesBySkillLine(skill))
+            if (pAbility && pPlayer->HasSpell(pAbility->Spell))
+                HdUnlearnSpell(pPlayer, pAbility->Spell);
     // Brneni z lootu je Cloth (HERO_DEFENSE_ITEMS.md).
     learn(HD_SPELL_CLOTH);
     switch (pPlayer->getClass())
@@ -44,6 +52,9 @@ void HeroDefense::HdEnsureClassSkills(Player* pPlayer)
         case CLASS_HUNTER:      // luk, puska a kuse (Bows, Guns, Crossbows)
             for (uint32 spellId : HD_RANGED_WEAPON_SPELLS)
                 learn(spellId);
+            // Strelba bez munice (ve vmangos uprava jadra, tady aura, kterou jadro zna).
+            if (!pPlayer->HasAura(HD_SPELL_NO_AMMO) && sSpellMgr->GetSpellInfo(HD_SPELL_NO_AMMO))
+                pPlayer->AddAura(HD_SPELL_NO_AMMO, pPlayer);
             break;
         case CLASS_WARRIOR:     // mece a sekery do jedne ruky a stit (One-Handed Axes/Swords, Shield, Block)
             for (uint32 spellId : { 196u, 201u, 9116u, 107u })
@@ -66,10 +77,13 @@ void HeroDefense::HdEnsureClassSkills(Player* pPlayer)
 // se, jakmile dovednost umi (HdEnsureClassSkills) a slot je volny. Spotrebni veci a Hearthstone ze
 // startu hry (predmety bez slotu z CharStartOutfit.dbc a z tabulky playercreateinfo_item) pryc.
 // Jen predmety ze startu, korist v batohu zustava. Ve verzi 1.12 se seznam bral ze zalohy tabulky
-// playercreateinfo_item; 3.3.5a ma startovni vybavu v DBC.
+// playercreateinfo_item; 3.3.5a ma startovni vybavu v DBC. Startovni vybava do slotu, ktere hra
+// nema (kosile, plast, pasek, zbran Ranged do ruky...; jadro, Player::FindEquipSlot), pryc taky:
+// ve verzi 1.12 ji tvorba postavy vubec nedavala.
 static void HdTidyStartGear(Player* pPlayer)
 {
     static std::unordered_set<uint32> s_startJunk;
+    static std::unordered_set<uint32> s_startGear;
     static bool s_loaded = false;
     if (!s_loaded)
     {
@@ -79,8 +93,12 @@ static void HdTidyStartGear(Player* pPlayer)
                 for (int32 const id : pOutfit->ItemId)
                     if (id > 0)
                         if (ItemTemplate const* proto = sObjectMgr->GetItemTemplate(uint32(id)))
+                        {
                             if (proto->InventoryType == INVTYPE_NON_EQUIP)
                                 s_startJunk.insert(uint32(id));
+                            else if (proto->InventoryType != INVTYPE_BAG)
+                                s_startGear.insert(uint32(id));
+                        }
         if (QueryResult result = WorldDatabase.Query(
                 "SELECT DISTINCT `itemid` FROM `playercreateinfo_item`"))
         {
@@ -105,6 +123,12 @@ static void HdTidyStartGear(Player* pPlayer)
             return;
         uint32 const entry = pItem->GetEntry();
         if (s_startJunk.count(entry))
+        {
+            junk.emplace_back(bag, slot);
+            return;
+        }
+        // Startovni vybava, kterou hrdina nema kam nasadit (slot ve hre neni).
+        if (s_startGear.count(entry) && pPlayer->FindEquipSlot(pItem->GetTemplate(), NULL_SLOT, true) == NULL_SLOT)
         {
             junk.emplace_back(bag, slot);
             return;

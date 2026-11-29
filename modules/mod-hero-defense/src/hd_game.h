@@ -136,7 +136,8 @@ namespace HeroDefense
         char const* Leave(Player* pPlayer);
         char const* StartGame();
         // Konec hry: zapise vysledek do zebricku a vrati se do lobby.
-        void EndGame(char const* result);
+        // save = false: bez zapisu do zebricku a do exportu balancu (vyvojarsky prikaz DEV;end).
+        void EndGame(char const* result, bool save = true);
 
         bool IsRunning() const { return m_phase == HD_PHASE_RUNNING; }
         bool IsJoined(ObjectGuid guid) const { return FindSlot(guid) != nullptr; }

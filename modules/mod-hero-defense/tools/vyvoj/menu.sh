@@ -16,7 +16,7 @@ vars=(WOW_INSTALL='E:\Git_projects\World.of.Warcraft.3.3.5a' WOW_HOST=localhost:
 vars+=(WOW_ALLOW_ACCOUNT=1 HD_ASSETS="E:/Git_projects/HeroDefenseWotlk/azerothcore/modules/mod-hero-defense/assets")
 vars+=(WOW_PROBE_GLUE_LUA="$lua" WOW_PROBE_GLUE_LUA_AT=$((at - 2)) WOW_PROBE_GLUE_SHOT_AFTER=2)
 vars+=(WOW_PROBE_GLUE_SHOT="E:/Git_projects/HeroDefenseWotlk/snimky/menu_$name.png" WOW_PROBE_EXIT_AT=$((at + 3)))
-vars+=(WOW_LIVE_SHOT_AT=99999)
+vars+=(WOW_LIVE_SHOT_AT=99999 WOW_PROBE_PARK=${HD_PARK:-hidden})
 env "${vars[@]}" "$@" cargo run -q -p benilla > "$L" 2>&1
 echo "klient rc=$?"
 sed -E 's/\x1b\[[0-9;]*m//g' "$L" | grep -aiE "hero defense|lua error|runtime error|ui_script|probe-glue|panicked|attempt to|nil value" \

@@ -85,6 +85,11 @@ namespace
         float speed;
     };
 
+    // Strely hrdiny (Ranged), ktere strili ze zbrane, ale hned: jadro kouzlum ze slotu zbrane na
+    // dalku pridava 0,5 s natazeni (SpellInfo::CalcCastTime). Bez zaznamu doby sesilani vraci 0 a nic
+    // nepridava. Ve vmangos vlastni priznak SPELL_CUSTOM_HD_INSTANT_SHOT (gen_spells.js).
+    uint32 const HD_INSTANT_SHOTS[] = { 3043, 1510, 3044, 1978, 2643, 19434 };
+
     HdSpellSpeed const HD_SPELL_SPEEDS[] =
     {
         { 24020, 20.0f },   // Axe Flurry: sekery a glevy (puvodne 40)
@@ -271,7 +276,14 @@ namespace
                 return;
             }
             if (HdApplyHeroSpellPatch(pSpell))
+            {
+                // Hrdina nemusi byt otoceny k cili, kouzla sesila i za behu kamkoli.
+                pSpell->FacingCasterFlags = 0;
+                for (uint32 shot : HD_INSTANT_SHOTS)
+                    if (shot == pSpell->Id)
+                        pSpell->CastTimeEntry = nullptr;
                 ++m_changed;
+            }
         }
 
         uint32 Changed() const { return m_changed; }

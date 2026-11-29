@@ -16,6 +16,7 @@
  */
 
 #include "Unit.h"
+#include "HeroDefenseHooks.h"
 #include "AbstractFollower.h"
 #include "AreaDefines.h"
 #include "ArenaSpectator.h"
@@ -1554,8 +1555,13 @@ void Unit::CalculateSpellDamageTaken(SpellNonMeleeDamage* damageInfo, int32 dama
                     damageInfo->HitInfo |= SPELL_HIT_TYPE_CRIT;
 
                     // Calculate crit bonus (100% for melee/ranged spells)
+                    // Hero Defense: schopnosti hrdiny (i strely a udery zbrani) kriticky 1,5x.
                     int32 crit_bonus = damage;
-                    crit_bonus += damage;
+                    int32 heroCritBonus = 0;
+                    if (HeroDefenseHeroCritBonus(this, spellInfo, damage, heroCritBonus))
+                        crit_bonus += heroCritBonus;
+                    else
+                        crit_bonus += damage;
 
                     // Apply SPELL_AURA_MOD_ATTACKER_RANGED_CRIT_DAMAGE or SPELL_AURA_MOD_ATTACKER_MELEE_CRIT_DAMAGE
                     float crit_mod = 0.0f;
@@ -1639,6 +1645,14 @@ void Unit::CalculateSpellDamageTaken(SpellNonMeleeDamage* damageInfo, int32 dama
             break;
     }
 
+    // Hero Defense: talenty, ktere primy zasah kouzla hrdiny meni podle cile nebo na nej reaguji.
+    if (HeroDefense_SpellHitDamage && damage > 0)
+    {
+        uint32 heroDamage = uint32(damage);
+        HeroDefense_SpellHitDamage(this, victim, spellInfo, heroDamage, crit);
+        damage = int32(heroDamage);
+    }
+
     damageInfo->cleanDamage = std::max(0, cleanDamage);
     damageInfo->damage = std::max(0, damage);
 
@@ -1676,6 +1690,11 @@ void Unit::DealSpellDamage(SpellNonMeleeDamage* damageInfo, bool durabilityLoss,
     // Call default DealDamage
     CleanDamage cleanDamage(damageInfo->cleanDamage, damageInfo->absorb, BASE_ATTACK, MELEE_HIT_NORMAL);
     Unit::DealDamage(this, victim, damageInfo->damage, &cleanDamage, SPELL_DIRECT_DAMAGE, SpellSchoolMask(damageInfo->schoolMask), spellProto, durabilityLoss, false, spell);
+
+    // Hero Defense: legendarni itemy (odraz Shadow Boltu, vybuch kritickeho Pyroblastu, cooldowny) a talenty.
+    if (HeroDefense_SpellDamage && damageInfo->damage)
+        if (Player* player = ToPlayer())
+            HeroDefense_SpellDamage(player, victim, spellProto, damageInfo->damage, (damageInfo->HitInfo & SPELL_HIT_TYPE_CRIT) != 0);
 }
 
 // @todo for melee need create structure as in
@@ -2354,7 +2373,8 @@ void Unit::CalcAbsorbResist(DamageInfo& dmgInfo, bool Splited, uint8 casterLevel
     // Magic damage, check for resists
     // Ignore spells that cant be resisted
     // Xinef: holy resistance exists for npcs
-    if (!(schoolMask & SPELL_SCHOOL_MASK_NORMAL) && (!(schoolMask & SPELL_SCHOOL_MASK_HOLY) || victim->IsCreature()) && (!spellInfo || (!spellInfo->HasAttribute(SPELL_ATTR0_CU_BINARY_SPELL) && !spellInfo->HasAttribute(SPELL_ATTR4_NO_CAST_LOG))))
+    // Hero Defense: na nepritele hry ani castecny resist (HeroDefenseSureHit).
+    if (!HeroDefenseSureHit(attacker, victim) && !(schoolMask & SPELL_SCHOOL_MASK_NORMAL) && (!(schoolMask & SPELL_SCHOOL_MASK_HOLY) || victim->IsCreature()) && (!spellInfo || (!spellInfo->HasAttribute(SPELL_ATTR0_CU_BINARY_SPELL) && !spellInfo->HasAttribute(SPELL_ATTR4_NO_CAST_LOG))))
     {
         float averageResist = Unit::GetEffectiveResistChance(attacker, schoolMask, victim, nullptr, casterLevel);
 
@@ -2841,6 +2861,16 @@ void Unit::AttackerStateUpdate(Unit* victim, WeaponAttackType attType /*= BASE_A
         CalcDamageInfo damageInfo;
         CalculateMeleeDamage(victim, &damageInfo, attType, sittingVictim);
 
+        // Hero Defense: zasah zbrani hrdiny (ocarovani zbrani Shamana).
+        if (HeroDefense_MeleeHit && IsPlayer())
+        {
+            uint32 heroDamage = 0;
+            for (uint8 i = 0; i < MAX_ITEM_PROTO_DAMAGES; ++i)
+                heroDamage += damageInfo.damages[i].damage;
+            if (heroDamage)
+                HeroDefense_MeleeHit(ToPlayer(), victim, uint8(attType), heroDamage, damageInfo.hitOutCome == MELEE_HIT_CRIT);
+        }
+
         // Send log damage message to client
         for (uint8 i = 0; i < MAX_ITEM_PROTO_DAMAGES; ++i)
         {
@@ -3126,10 +3156,12 @@ MeleeHitOutcome Unit::RollMeleeOutcomeAgainst(Unit const* victim, WeaponAttackTy
     }
 
     // Max 40% chance to score a glancing blow against mobs of the same or higher level (can do only players and pets and not with ranged weapon)
+    // Hero Defense: do nepritele hry ne (HeroDefenseSureHit).
     if (attType != RANGED_ATTACK &&
             (IsPlayer() || IsPet()) &&
             !victim->IsPlayer() && !victim->IsPet() &&
-            GetLevel() <= victim->getLevelForTarget(this))
+            GetLevel() <= victim->getLevelForTarget(this) &&
+            !HeroDefenseSureHit(this, victim))
     {
         // cap possible value (with bonuses > max skill)
         int32 skill = attackerWeaponSkill;
@@ -3306,6 +3338,10 @@ bool Unit::isSpellBlocked(Unit* victim, SpellInfo const* spellProto, WeaponAttac
     if (spellProto && (spellProto->HasAttribute(SPELL_ATTR0_NO_ACTIVE_DEFENSE) || spellProto->HasAttribute(SPELL_ATTR3_ALWAYS_HIT)))
         return false;
 
+    // Hero Defense: utok na nepritele hry nepritel nevykryje.
+    if (HeroDefenseSureHit(this, victim))
+        return false;
+
     if (victim->HasIgnoreHitDirectionAura() || victim->HasInArc(M_PI, this))
     {
         // Check creatures flags_extra for disable block
@@ -3359,6 +3395,10 @@ SpellMissInfo Unit::MeleeSpellHitResult(Unit* victim, SpellInfo const* spellInfo
     // Spells with SPELL_ATTR3_ALWAYS_HIT will additionally fully ignore
     // resist and deflect chances
     if (spellInfo->HasAttribute(SPELL_ATTR3_ALWAYS_HIT))
+        return SPELL_MISS_NONE;
+
+    // Hero Defense: utok na nepritele hry se netrefi vedle (bez miss, dodge, parry, block).
+    if (HeroDefenseSureHit(this, victim))
         return SPELL_MISS_NONE;
 
     WeaponAttackType attType = BASE_ATTACK;
@@ -8674,7 +8714,10 @@ uint32 Unit::SpellDamageBonusDone(Unit* victim, SpellInfo const* spellProto, uin
 
     // Check for table values
     float coeff = spellProto->Effects[effIndex].BonusMultiplier;
-    SpellBonusEntry const* bonus = sSpellMgr->GetSpellBonusData(spellProto->Id);
+    // Hero Defense: vlastni koeficient sily kouzel hrdiny, bez tabulky spell_bonus_data a bez postihu
+    // nizkeho ranku (kouzla hrdiny jsou rank 1, postih by silu kouzel skoro smazal).
+    bool const heroCoeff = HeroDefense_SpellCoeff && HeroDefense_SpellCoeff(spellProto, effIndex, uint8(damagetype), coeff);
+    SpellBonusEntry const* bonus = heroCoeff ? nullptr : sSpellMgr->GetSpellBonusData(spellProto->Id);
     if (bonus)
     {
         if (damagetype == DOT)
@@ -8700,7 +8743,7 @@ uint32 Unit::SpellDamageBonusDone(Unit* victim, SpellInfo const* spellProto, uin
             }
         }
     }
-    else
+    else if (!heroCoeff)
     {
         // No bonus damage for SPELL_DAMAGE_CLASS_NONE class spells by default
         if (spellProto->DmgClass == SPELL_DAMAGE_CLASS_NONE)
@@ -8710,7 +8753,7 @@ uint32 Unit::SpellDamageBonusDone(Unit* victim, SpellInfo const* spellProto, uin
     // Default calculation
     if (coeff && DoneAdvertisedBenefit)
     {
-        float factorMod = CalculateLevelPenalty(spellProto) * stack;
+        float factorMod = (heroCoeff ? 1.0f : CalculateLevelPenalty(spellProto)) * stack;
 
         if (Player* modOwner = GetSpellModOwner())
         {
@@ -8914,6 +8957,16 @@ int32 Unit::SpellBaseDamageBonusTaken(SpellSchoolMask schoolMask, bool isDoT)
 
 float Unit::SpellDoneCritChance(Unit const* /*victim*/, SpellInfo const* spellProto, SpellSchoolMask schoolMask, WeaponAttackType attackType, bool skipEffectCheck) const
 {
+    // Hero Defense: schopnosti hrdiny maji jednu zakladni sanci (i DoT a kouzla, ktera ve WoW
+    // necrituji) + modifikatory z karet a itemu.
+    float heroChance = 0.0f;
+    if (HeroDefense_HeroSpellCrit && HeroDefense_HeroSpellCrit(this, spellProto, heroChance))
+    {
+        if (Player* modOwner = GetSpellModOwner())
+            modOwner->ApplySpellMod(spellProto->Id, SPELLMOD_CRITICAL_CHANCE, heroChance);
+        return std::max(heroChance, 0.0f);
+    }
+
     // Mobs can't crit with spells.
     if (IsCreature() && !GetSpellModOwner())
         return -100.0f;
@@ -9004,6 +9057,11 @@ float Unit::SpellDoneCritChance(Unit const* /*victim*/, SpellInfo const* spellPr
 
 float Unit::SpellTakenCritChance(Unit const* caster, SpellInfo const* spellProto, SpellSchoolMask schoolMask, float doneChance, WeaponAttackType attackType, bool skipEffectCheck) const
 {
+    // Hero Defense: sanci schopnosti hrdiny obet nemeni (SpellDoneCritChance).
+    float heroChance = 0.0f;
+    if (caster && HeroDefense_HeroSpellCrit && HeroDefense_HeroSpellCrit(caster, spellProto, heroChance))
+        return doneChance;
+
     // not critting spell
     if (spellProto->HasAttribute(SPELL_ATTR2_CANT_CRIT))
         return 0.0f;
@@ -9226,6 +9284,12 @@ uint32 Unit::SpellCriticalDamageBonus(Unit const* caster, SpellInfo const* spell
     int32 crit_bonus = damage;
     float crit_mod = 0.0f;
 
+    // Hero Defense: schopnosti hrdiny kriticky 1,5x, s Aspect of the Eagle a kartou Kriticke
+    // poskozeni vic (HeroDefense_HeroCritBonusPct).
+    int32 heroCritBonus = 0;
+    if (HeroDefenseHeroCritBonus(caster, spellProto, int32(damage), heroCritBonus))
+        crit_bonus += heroCritBonus;
+    else
     switch (spellProto->DmgClass)
     {
         case SPELL_DAMAGE_CLASS_MELEE:                      // for melee based spells is 100%

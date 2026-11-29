@@ -925,6 +925,9 @@ namespace HeroDefense
     // the Eagle (HdSpellbook::HeroSpellCrit, jadro HeroDefense_HeroSpellCrit). Kriticky zasah 1,5x.
     static float const  HD_HERO_BASE_CRIT_PCT = 5.0f;
     static uint32 const HD_SPELL_ASPECT_EAGLE = 13165;   // Ranged: aura +crit (hodnota efektu 1)
+    // Ranged strili bez munice: pasivni aura "Requires No Ammo" (legendarni luk Thori'dal). Jadro
+    // 3.3.5a s ni munici nechce ani nebere (Spell::CheckItems, TakeAmmo). Dava ji HdEnsureClassSkills.
+    static uint32 const HD_SPELL_NO_AMMO = 46699;
     // Ranged: Explosive Trap (kouzlo hrdiny) polozi vybuch s horici zemi (13812) pod nejblizsiho nepritele
     // do HD_EXPLOSIVE_TRAP_RANGE yd (HdSpellbook::OnCast).
     // Ranged: Jedova strela spotrebuje Serpent Sting hrdiny na cili (HD_HE_ENVENOM, hd_enemy_effects.cpp).

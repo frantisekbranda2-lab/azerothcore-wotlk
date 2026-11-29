@@ -185,7 +185,8 @@ void Player::Update(uint32 p_time)
                     }
                 }
                 // 120 degrees of radiant range, if player is not in boundary radius
-                else if (victimRidesMe || (!victimIsVehicleBase && !IsWithinBoundaryRadius(victim) && !HasInArc(2 * float(M_PI) / 3, victim)))
+                // Hero Defense: hrdina muze utocit i zady k cili, bez zastaveni a otaceni.
+                else if (victimRidesMe)
                 {
                     setAttackTimer(BASE_ATTACK, 100);
                     if (m_swingErrorMsg != 2) // send single time (client auto repeat)
@@ -214,7 +215,7 @@ void Player::Update(uint32 p_time)
             {
                 if (!victimIsVehicleBase && !IsWithinMeleeRange(victim))
                     setAttackTimer(OFF_ATTACK, 100);
-                else if (victimRidesMe || (!victimIsVehicleBase && !IsWithinBoundaryRadius(victim) && !HasInArc(2 * float(M_PI) / 3, victim)))
+                else if (victimRidesMe) // Hero Defense: i zady k cili, viz hlavni ruka
                     setAttackTimer(BASE_ATTACK, 100);
                 else
                 {

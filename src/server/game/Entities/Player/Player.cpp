@@ -7932,6 +7932,14 @@ void Player::SendLoot(ObjectGuid guid, LootType loot_type)
             return;
         }
 
+        // Hero Defense: truhla s hracem jako vlastnikem (truhla po vlne) je jen jeho, ostatni ji neotevrou.
+        if (go->GetGoType() == GAMEOBJECT_TYPE_CHEST && go->GetOwnerGUID().IsPlayer() && go->GetOwnerGUID() != GetGUID())
+        {
+            ChatHandler(GetSession()).SendNotification("Tato truhla patri jinemu hraci.");
+            SendLootRelease(guid);
+            return;
+        }
+
         loot = &go->loot;
 
         // Xinef: loot was generated and respawntime has passed since then, allow to recreate loot
@@ -9949,6 +9957,12 @@ void Player::ApplySpellMod(uint32 spellId, SpellModOp op, T& basevalue, Spell* s
         calculateSpellMod(mod);
     }
 
+    // Hero Defense: cooldown schopnosti hrdiny (vlastni bit rodiny 32 az 63) se ze vsech zdroju
+    // dohromady (karty, itemy, aury) zkrati nejvys o 80 %, klient benilla-wotlk stejne. Bez stropu by
+    // soucet pod -100 % dal zaporny cooldown.
+    if (op == SPELLMOD_COOLDOWN && spellInfo->SpellFamilyFlags[1] && totalmul < 0.2f)
+        totalmul = 0.2f;
+
     if (op == SPELLMOD_CASTING_TIME || op == SPELLMOD_DURATION || op == SPELLMOD_COST)
         basevalue = (basevalue + totalflat) > 0 ? (basevalue + totalflat) * totalmul : 0;
     else
@@ -11876,8 +11890,36 @@ void Player::learnQuestRewardedSpells()
     }
 }
 
+// Hero Defense: dovednosti se schopnostmi ras (SkillLine.dbc, kategorie vedlejsich dovednosti).
+static bool HeroDefenseIsRacialSkill(uint32 skillId)
+{
+    switch (skillId)
+    {
+        case 101:   // Dwarven Racial
+        case 124:   // Tauren Racial
+        case 125:   // Orc Racial
+        case 126:   // Night Elf Racial
+        case 220:   // Racial - Undead
+        case 733:   // Racial - Troll
+        case 753:   // Racial - Gnome
+        case 754:   // Racial - Human
+        case 756:   // Blood Elf Racial
+        case 760:   // Draenei Racial
+            return true;
+        default:
+            return false;
+    }
+}
+
 void Player::learnSkillRewardedSpells(uint32 skill_id, uint32 skill_value)
 {
+    // Hero Defense: hrdina kouzla class ani schopnosti rasy z dovednosti nedostava. Kouzla ma jen
+    // z knizek a karet hry (startovni z playercreateinfo_spell_custom), rasa je jen vzhled. Bez toho
+    // jadro pri kazdem prihlaseni vraci kouzla class z levelu 1 (Heroic Strike, postoj, Auto Shot...).
+    if (SkillLineEntry const* skillLine = sSkillLineStore.LookupEntry(skill_id))
+        if (skillLine->categoryId == SKILL_CATEGORY_CLASS || HeroDefenseIsRacialSkill(skill_id))
+            return;
+
     uint32 raceMask  = getRaceMask();
     uint32 classMask = getClassMask();
 

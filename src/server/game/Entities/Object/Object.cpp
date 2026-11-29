@@ -16,6 +16,7 @@
  */
 
 #include "Object.h"
+#include "HeroDefenseHooks.h"
 #include "Battlefield.h"
 #include "BattlefieldMgr.h"
 #include "CellImpl.h"
@@ -3554,6 +3555,10 @@ SpellMissInfo WorldObject::MagicSpellHitResult(Unit* victim, SpellInfo const* sp
     // resist and deflect chances
     // xinef: skip all calculations, proof: Toxic Tolerance quest
     if (spellInfo->HasAttribute(SPELL_ATTR3_ALWAYS_HIT))
+        return SPELL_MISS_NONE;
+
+    // Hero Defense: kouzlo do nepritele hry se netrefi vedle.
+    if (HeroDefenseSureHit(unitCaster, victim))
         return SPELL_MISS_NONE;
 
     if (spellInfo->HasAttribute(SPELL_ATTR7_NO_ATTACK_MISS))

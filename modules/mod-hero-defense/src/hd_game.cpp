@@ -398,16 +398,17 @@ char const* HdGame::StartGame()
     return nullptr;
 }
 
-void HdGame::EndGame(char const* result)
+void HdGame::EndGame(char const* result, bool save)
 {
     if (!IsRunning())
         return;
     StopWaveEndSpeed();
     HdLogEvent("Konec hry: %s, vln %u, trvala %u min", result, uint32(m_waves),
         uint32((time(nullptr) - m_startedAt) / 60));
-    SaveResult(result);
+    if (save)
+        SaveResult(result);
     // Export balancu: vlna, na ktere hra skoncila (prohra uprostred vlny), jinak uz je zapsana.
-    if (!m_stress.on)
+    if (save && !m_stress.on)
         LogWave();
     // Konecny stav a statistiky jeste se seznamem hracu (addon je necha zobrazene).
     SendHud(result);
