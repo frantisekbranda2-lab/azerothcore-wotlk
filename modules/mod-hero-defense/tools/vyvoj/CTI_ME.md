@@ -29,6 +29,7 @@ proto před zkouškou nejdřív několik minut překládá.
 | `probe.sh` | starší krátký běh klienta se snímkem (otevírá viditelné okno) |
 | snímek světa bez serveru | ve složce `benilla-wotlk`: `WOW_MAP=1 WOW_CAPTURE=vista WOW_VISTA_AT=x,y,z WOW_VISTA_FACE=<stupně, 0 = +X> WOW_VISTA_PITCH=<stupně> WOW_CAPTURE_OUT=<png> WOW_PROBE_PARK=hidden cargo run -q -p benilla` (plus `WOW_INSTALL`, `WOW_DATA`, `HD_ASSETS` jako v `menu.sh`). Vykreslí terén, rekvizity a trávu, ne hrad a postavy (ty posílá server). Hrad je v (-6180, -3710, -58,75), plošina arény o 5 yd výš, osa arény k míří pod úhlem 270° + 40°·k |
 | výpis souborů z dat hry | `cargo build -p benilla-formats --example list_chain` a pak `target/debug/examples/list_chain.exe <text> [přípona]` (s `WOW_DATA`): cesty k modelům pro rekvizity. Výpis je z dat Blizzardu, necommitovat |
+| zkouška zmenšeného klienta | `HD_ENV="WOW_INSTALL=<klient\WoW> WOW_READ_TRACE=<soubor>"` u `zkouska.sh` a `zkouska_kouzel.js` (u `menu.sh` jako proměnné na konci): klient zapíše každý soubor dat, který hledal (`+` našel, `-` nenašel), a `node tools/klient/zmensit_klienta.js --chybi <soubor>` vypíše, co zmenšenému klientovi chybí. Viz `tools/klient/CTI_ME.md` |
 
 Zkušební postavy na účtu `hdtest`: `Hdvalecnik` (Melee), `Hdlovec` (Ranged), `Hdmag` (Spell),
 `Hdcarodej` (DoT), `Hdsaman` (Shaman).

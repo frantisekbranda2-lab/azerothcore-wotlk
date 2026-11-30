@@ -9,6 +9,8 @@
 *.wav binary
 *.ogg binary
 *.mp3 binary
-# Spousteci soubory Windows (tools/prostredi) potrebuji konce radku CR LF, s LF cmd.exe spatne
-# skace na navesti.
+# Spousteci soubory Windows (tools/prostredi, tools/balicek) potrebuji konce radku CR LF, s LF
+# cmd.exe spatne skace na navesti.
 *.bat text eol=crlf
+# Navod pro hrace v balicku, otevira se v Poznamkovem bloku.
+tools/balicek/*.txt text eol=crlf

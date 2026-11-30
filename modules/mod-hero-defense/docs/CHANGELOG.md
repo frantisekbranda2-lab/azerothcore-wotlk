@@ -3,6 +3,96 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 30. 11. 2026 (11) – František: balíček hry pro hráče
+
+### Co se změnilo
+
+- **`Pripravit balicek.bat`** (`tools/prostredi`, kopíruje se do kořene pracovní složky jako ostatní)
+  složí z hotového hráčského klienta, modulu a zmenšeného klienta (10) složku
+  `<kořen>\balicek\HeroDefense` a z ní dva samorozbalovací archivy 7-Zip (bez 7-Zipu jen celý zip):
+  - `HeroDefense_WotLK.exe` (asi 1,4 GB): vše včetně dat hry, na první instalaci,
+  - `HeroDefense_WotLK_aktualizace.exe` (asi 60 MB): bez složky `WoW`, rozbalí se přes předchozí
+    verzi.
+  - V balíčku: `benilla.exe` (hráčské sestavení), modely (`hd_assets`), menu (`glue`), addon
+    i se zvuky (`benilla-config\Interface\AddOns\HeroDefense`), zmenšený klient (`WoW`),
+    `Hrat.bat`, návod pro hráče `CTI_ME.txt`, `vychozi_Config.wtf`, `verze.txt` (commity serveru
+    a klienta). Zdroje: `tools/balicek`. Jsou v něm data Blizzardu: jen pro kamarády, nikam
+    veřejně a nikdy do gitu.
+  - `Pripravit balicek.bat ADRESA` přidá `adresa_serveru.txt`: hra se připojí rovnou tam
+    (`WOW_HOST`). Bez ní hráč zadá adresu tlačítkem „LAN hra“.
+- **`Hrat.bat`** nastaví klientovi cesty do vlastní složky (`HD_ASSETS`, `HD_GLUE`, `BENILLA_HOME`,
+  `WOW_INSTALL`), takže nic nezávisí na cestách vývojářského počítače, a vynuluje `WOW_DATA`
+  z jiného prostředí. Bez složky `WoW` se jednou zeptá na vlastní instalaci 3.3.5a (`Wow.exe`
+  a `Data\lichking.MPQ`) a uloží ji do `wow_cesta.txt`. Před startem maže uložené šablony serveru
+  (`benilla-config\Cache\WDB\*.wdb`, klient se na ně jinak serveru znovu neptá), ne když už jedna
+  hra běží.
+- **Výchozí nastavení nového hráče** (`vychozi_Config.wtf`, `Hrat.bat` ho nakopíruje jen při
+  prvním spuštění): `realmName "AzerothCore"`. Bez něj klient po prvním přihlášení ukázal výběr
+  realmu WoW („Choosing a Realm“) místo výběru hrdiny. A `movie "0"` (filmy zmenšený klient nemá).
+- `realmlist.wtf` z instalace, ze které zmenšený klient vznikl, do balíčku nejde: míří na cizí
+  server a klient by tam poslal jméno a heslo.
+
+**Vyzkoušeno:** `Hrat.bat` naprázdno (místo klienta výpis proměnných) ve složce s mezerou
+a závorkou v cestě: data vedle, vlastní instalace zadaná s uvozovkami a `\Data` po špatné cestě,
+uložená cesta, adresa s mezerami na konci, smazání mezipaměti. Klient (vývojové sestavení, skryté
+okno) s daty, modely, menu a addonem z balíčku a s čistým nastavením: přihlašovací obrazovka Hero
+Defense bez okna podmínek, přihlášení, vstup do hry, hrad vykreslený modelem z balíčku, záznam
+čtení bez chybějícího souboru. Hráčské `benilla.exe` je sestavení klienta `19a951194`. Archivy:
+kontrola 7-Zipem (`7z t`) bez chyb, archiv aktualizace rozbalený 7-Zipem se shoduje se složkou
+balíčku (78 souborů). Server nastavený do sítě podle návodu pro Adama (Hra po síti: `BindIP`
+0.0.0.0, v `realmlist` adresa Radmin VPN a adresa v domácí síti), klient s daty z balíčku na tomtéž
+počítači: přes adresu Radmin VPN dostal herní server na adrese Radmin VPN, přes adresu v domácí síti
+i přes localhost na adrese v domácí síti, pokaždé vstoupil do hry. Účet bez práv správce, jaký
+dostanou hráči (`hdtest` dočasně s gmlevel 0, `zkouska.sh`): přihlášení, lobby, start hry, první
+vlna, chyby v logu serveru žádné a addon neumlčela ochrana proti zahlcení chatu (na účty správců
+neplatí). Nevyzkoušené: samorozbalovací okno archivu, hra z jiného počítače.
+
+### Co udělat po stažení
+
+1. Nic povinného, server ani klient se nemění.
+2. Kdo hostí hru pro další hráče: zkopírovat `tools\prostredi\Pripravit balicek.bat` do kořene
+   pracovní složky, sestavit hráčského klienta, mít zmenšeného klienta (10) a spustit
+   `Pripravit balicek.bat ADRESA`. Server musí poslouchat do sítě: v návodu pro Adama část
+   Hra po síti.
+
+## 29. 11. 2026 (10) – František: zmenšený klient 3.3.5a
+
+### Co se změnilo
+
+- **Zmenšený klient: 1,4 GB místo 17 GB.** Nástroj `tools/klient/zmensit_klienta.js` udělá
+  z plné instalace 3.3.5a kopii jen s daty, která hra používá (jako `trim_client.js` u verze 1.12,
+  pravidla jsou ale přísnější): krajina kolem Shimmering Flats, modely a zvuky tvorů, objektů
+  a předmětů hry, všechny efekty kouzel, postavy ras hráčů, rozhraní, hudba a zvuky prostředí
+  v dosahu hráče, `Wow.exe` kvůli Wardenu. Plná instalace zůstane beze změny, kopie vznikne
+  v `klient\WoW` vedle `azerothcore`. Návod: [tools/klient/CTI_ME.md](../tools/klient/CTI_ME.md).
+- Co hra z dat používá (vzhledy tvorů, objektů a předmětů, kouzla), sepíše z databáze serveru
+  `tools/klient/pouziva_hra.js` do `pouziva_hra.json`. Patří k tomu i lodě a zeppeliny, které
+  jezdí přes Kalimdor (server je hráči posílá, ať jsou kdekoli), i s posádkou, a vzhled opačného
+  pohlaví, který server jednotkám náhodně dává (`creature_model_info`).
+- Klient umí zapsat, které soubory z dat hledal (`WOW_READ_TRACE=<soubor>`, benilla `chain.rs`).
+  Na zkouškách se zmenšeným klientem tak je vidět, co mu chybí
+  (`zmensit_klienta.js --chybi <soubor>`).
+- Návod pro Adama: zmenšený klient místo plné instalace.
+
+**Vyzkoušeno (skryté okno klienta, zmenšený klient se záznamem čtení):**
+
+- Hra: start, stavba jednotek, vlny 1, 9, 19 a 29, boss, ukázka varování na zemi, zátěžový test
+  (112 jednotek všech linií), smrt a duch; kouzla všech 5 class (`zkouska_kouzel.js`, žádné kouzlo
+  bez účinku); menu (přihlášení, výběr a tvorba hrdiny). Po opravách klient nehledal nic, co by
+  plná instalace měla a zmenšený klient ne.
+- Zkoušky našly, co rozbor dat nezachytil: lodě a zeppeliny (server je posílá z celé mapy), ženské
+  varianty jednotek a modely místní fauny (Saltstone, Scorpid, Salt Flats Vulture). Fauna má
+  v oblasti hry vypnutý spawn (`hd_14_oblast_hry.sql`), klient její modely ve dvou bězích přesto
+  načítal a příčinu jsem nedohledal; zmenšený klient ji obsahuje.
+- Zvuky zkoušky neověří (běží bez zvuku), u nich platí rozbor tabulek.
+
+### Co udělat po stažení
+
+1. Nic povinného: s plnou instalací hra běží jako dřív.
+2. Kdo chce zmenšeného klienta: vezme si od Františka složku `WoW` a v `nastaveni.bat` nastaví
+   `WOW_INSTALL` na ni. Po změně hry s novými modely je potřeba nová kopie (řekne changelog).
+3. Klient s `WOW_READ_TRACE` je potřeba jen na zkoušky (vývojové sestavení `cargo build -p benilla`).
+
 ## 29. 11. 2026 (9) – František: oživení u Spirit Healera, tábor vykopávek za Game masterem, písmo rozhovoru
 
 ### Co se změnilo

@@ -1,0 +1,5 @@
+# Hero Defense: soubory dat WoW, ktere zmenseny klient potrebuje navic k tomu, co najde rozbor
+# v zmensit_klienta.js (jeden soubor na radek, cesta jako v datech hry, velikost pismen nevadi).
+# Plni se ze zkousek se zaznamem cteni: WOW_READ_TRACE=<soubor> pri behu na zmensenem klientovi
+# a pak "node tools/klient/zmensit_klienta.js --chybi <soubor>" vypise, co chybelo.
+# Lepsi nez sem je pridat pravidlo do zmensit_klienta.js (plati i pro podobne soubory).

@@ -27,7 +27,9 @@ Jsou dvě cesty:
 ### Co je potřeba
 
 - **WoW 3.3.5a, build 12340, anglický (enUS).** Klient z instalace jen čte, nic do ní nezapisuje.
-  Data hry nejsou v gitu a nesmí se do něj dávat.
+  Data hry nejsou v gitu a nesmí se do něj dávat. Místo plné instalace (17 GB) stačí **zmenšený
+  klient** od Františka: složka `WoW` (asi 1,4 GB) jen s daty, která hra používá
+  ([tools/klient/CTI_ME.md](../tools/klient/CTI_ME.md)). Předává se mimo git, kopií složky.
 - **Rust** přes [rustup](https://rustup.rs). Verzi (1.98.1) si vezme sám podle `rust-toolchain.toml`
   klienta. Na Windows potřebuje linker z Visual Studia (C++), stačí Build Tools.
 - **Git.**
@@ -47,7 +49,8 @@ Jsou dvě cesty:
 2. Spouštěcí soubory: zkopíruj obsah `azerothcore\modules\mod-hero-defense\tools\prostredi\` do
    kořene pracovní složky (vedle `azerothcore` a `benilla-wotlk`). `nastaveni.vzor.bat` přejmenuj na
    `nastaveni.bat` a doplň do něj:
-   - `WOW_INSTALL` = složka instalace 3.3.5a (ta, ve které je `Wow.exe` a `Data`),
+   - `WOW_INSTALL` = složka instalace 3.3.5a (ta, ve které je `Wow.exe` a `Data`), nebo složka
+     zmenšeného klienta,
    - `WOW_HOST` = adresa serveru: `localhost:3724` pro vlastní server, nebo adresa Františkova
      počítače v síti, třeba `192.168.1.20:3724`.
 
@@ -156,11 +159,23 @@ natvrdo, včetně databáze). `Restart serveru.bat` herní server ukončí natvr
 
 Server poslouchá jen na tomto počítači. Pro hru s dalším hráčem v síti:
 
-- v `authserver.conf` i `worldserver.conf` `BindIP = "0.0.0.0"`,
-- adresa počítače v síti v tabulce realmů:
-  `UPDATE acore_auth.realmlist SET address = '192.168.1.20' WHERE id = 1;`,
-- ve firewallu povolit TCP 3724 a 8085,
+- v `authserver.conf` i `worldserver.conf` `BindIP = "0.0.0.0"` (platí po restartu serveru),
+- adresy v tabulce realmů: `address` dostanou hráči odjinud (adresa Radmin VPN, nebo adresa
+  počítače v síti), `localAddress` s maskou `localSubnetMask` hráči z domácí sítě:
+  `UPDATE acore_auth.realmlist SET address = '26.1.2.3', localAddress = '192.168.1.20', localSubnetMask = '255.255.255.0' WHERE id = 1;`
+  (s `localAddress` 127.0.0.1 dostane hráč z domácí sítě taky `address`). `localAddress` dostane
+  i klient na tomto počítači; když router počítači přidělí jinou adresu, je potřeba ji tu opravit,
+  jinak se do světa nedostane ani on,
+- ve firewallu povolit TCP 3724 a 8085 (pravidla „Hero Defense - …“ z verze 1.12 platí i tady),
 - druhý hráč má v `nastaveni.bat` `WOW_HOST` na tuto adresu (nebo ji zadá v menu, LAN hra).
+
+Hráč, který jen hraje, nepotřebuje pracovní složku ani sestavení: dostane **balíček**.
+`Pripravit balicek.bat ADRESA` (z `tools\prostredi`, v kořeni pracovní složky) vezme hráčského
+klienta, modely, menu a addon z modulu a zmenšeného klienta z `klient\WoW` a v `balicek\` udělá
+`HeroDefense_WotLK.exe` (vše, asi 1,4 GB) a `HeroDefense_WotLK_aktualizace.exe` (bez dat hry,
+na další verze). Hráč ho rozbalí a spouští `Hrat.bat`, návod má v `CTI_ME.txt` v balíčku. `ADRESA`
+je adresa, na kterou se hra připojí (třeba adresa Radmin VPN hostitele); bez ní ji hráč zadá
+v menu, LAN hra. V balíčku jsou data Blizzardu: jen pro kamarády, nikam veřejně.
 
 ---
 
@@ -178,7 +193,9 @@ Server poslouchá jen na tomto počítači. Pro hru s dalším hráčem v síti:
    Když přibyl nový soubor `.cpp`, nejdřív znovu `cmake -S azerothcore -B build`. Změněné SQL si
    server nahraje sám při startu.
 4. Klient: stejný příkaz jako při založení (`cargo build --profile play …`).
-5. Spustit server a klienta přes `Spustit klienta.bat` (nakopíruje aktuální addon).
+5. Se zmenšeným klientem: když záznam v changelogu píše, že je nový zmenšený klient (hra přidala
+   modely), vezmi si od Františka novou kopii složky `WoW`.
+6. Spustit server a klienta přes `Spustit klienta.bat` (nakopíruje aktuální addon).
 
 ## Nástroje na zkoušení
 

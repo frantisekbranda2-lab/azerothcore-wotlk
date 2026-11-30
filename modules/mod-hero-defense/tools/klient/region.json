@@ -1,0 +1,8 @@
+{
+  "_popis": "Hero Defense: oblast sveta, ve ktere hra bezi: plan Shimmering Flats v Thousand Needles s okrajem 150 yd (AreaTable 439, AreaBit 471; podle map serveru X -6833..-5367, Y -4533..-3233; uvnitr i Mirage Raceway, Tahonda Ruins, Weazel's Crater, Ironstone Camp). Zdroj pravdy pro nastroje; stejna cisla jsou v hd_defs.h (HD_REGION_*), sql/hero_defense/hero_defense_region.sql a v klientu (benilla-app hero_defense.rs). Dlazdice 533,33 yd: gx = 63 - int(x / 533,33 + 32), gy = 63 - int(y / 533,33 + 32); soubory map 001{gx}{gy}.map a 001_{gy}_{gx}.vmtile (hrad: 0014338.map, 001_38_43.vmtile).",
+  "map": 1,
+  "minX": -7000,
+  "maxX": -5200,
+  "minY": -4700,
+  "maxY": -3050
+}

@@ -1,0 +1,44 @@
+HERO DEFENSE (WotLK) - NAVOD PRO HRACE
+======================================
+
+Co potrebujes
+-------------
+- Windows 10 nebo 11 (64 bit), graficka karta s DirectX 12 nebo Vulkan.
+- Ucet a heslo od hostitele (toho, u koho bezi server).
+- Kdyz nejsi s hostitelem ve stejne siti doma: Radmin VPN (https://www.radmin-vpn.com/),
+  v nem Sit -> Pripojit se k existujici siti, nazev a heslo site od hostitele.
+- Data hry jsou v balicku (slozka WoW, 1,4 GB), vlastni WoW netreba.
+
+Instalace
+---------
+1. Spust HeroDefense_WotLK.exe a vyber slozku, kam se ma hra rozbalit (vznikne v ni slozka
+   HeroDefense). Windows muze varovat, ze program je od neznameho vydavatele:
+   "Dalsi informace" -> "Presto spustit".
+2. Ve slozce HeroDefense spust Hrat.bat.
+
+Jak hrat
+--------
+1. Spust Hrat.bat.
+2. Kdyz je vedle Hrat.bat soubor adresa_serveru.txt, pripoji se hra rovnou tam. Jinak na
+   prihlasovaci obrazovce klikni na "LAN hra", zadej adresu hostitele a "Pripojit" (hra si ji
+   pamatuje).
+3. Prihlas se uctem od hostitele, vytvor hrdinu.
+4. Ve hre karta "Lobby": "Pripojit se", pak kdokoli da "Start hry".
+
+Nova verze
+----------
+HeroDefense_WotLK_aktualizace.exe (bez dat hry) rozbal do stejne slozky jako minule, pres starou
+verzi (soubory prepsat). Slozka WoW a nastaveni, makra a klavesy v benilla-config zustanou.
+Celou verzi s daty hry (HeroDefense_WotLK.exe) je potreba jen tehdy, kdyz to hostitel rekne.
+
+Kdyz neco nejde
+---------------
+- Hra hlasi spatne jmeno nebo heslo: ucet zaklada hostitel, heslo je max. 16 znaku, jen pismena
+  a cisla.
+- Nepripoji se vubec: bezi Radmin VPN a jsi ve spravne siti? Je spravna adresa (Radmin 26.x.x.x)?
+  Adresa je v adresa_serveru.txt: prepis ji, nebo soubor smaz a adresu zadavej tlacitkem "LAN hra".
+- Prihlaseni projde, ale do hry se nedostanes: at hostitel zkontroluje, ze ma server otevreny do
+  site.
+- Pad hry: posli hostiteli soubor z benilla-config\Diagnostics (crash-*.txt).
+- Chces misto slozky WoW vlastni instalaci WoW 3.3.5a (anglickou): prejmenuj slozku WoW, Hrat.bat
+  se pak zepta na cestu (slozka s Wow.exe a Data) a zapamatuje si ji ve wow_cesta.txt.
