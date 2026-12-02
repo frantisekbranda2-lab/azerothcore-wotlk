@@ -116,6 +116,8 @@ inline void HdLootAdd(Loot& loot, Player* pOwner, WorldObject* pSource, uint32 i
 }
 // Za jak dlouho zmizi mrtvola vyvolaneho NPC.
 void HdSetCorpseTimer(Creature* pCorpse, uint32 ms);
+// Mrtvola s koristi pujde vylootovat, i kdyz nepritele zabily jen jednotky (hd_compat.cpp).
+void HdAllowLoot(Creature* pCorpse);
 
 // ---- log serveru (printf) ----------------------------------------------------------------
 void HdLogErr(char const* fmt, ...);

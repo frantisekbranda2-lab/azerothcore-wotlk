@@ -508,10 +508,20 @@ void HdGame::StartBossRun(HdWaveInfo const* wave)
 {
     if (m_waveRunning || !m_boss.IsEmpty())
         return;
-    // Bez vlny (ladeni u strazce) vychozi boss.
-    uint32 const entry = wave ? wave->entry : uint32(NPC_HD_BOSS);
+    // Bez vlny (Boss kolo ve vyvojarskem okne): cisla boje z prvniho bosse v tabulce vln, at se zkouska
+    // chova jako boss ve hre. Driv mel ranu 0, a nepritel s ranou 0 nebojuje: sel k hradu, delal jen
+    // mechaniky a hrdinu si nevsimal. Odmena a poskozeni hradu zustavaji zkusebni.
+    HdWaveInfo const* stats = wave;
+    if (!stats && (!m_waveTable.empty() || LoadWaves()))
+        for (HdWaveInfo const& w : m_waveTable)
+            if (w.boss)
+            {
+                stats = &w;
+                break;
+            }
+    uint32 const entry = stats ? stats->entry : uint32(NPC_HD_BOSS);
     uint32 const players = IsRunning() ? std::max<uint32>(1, uint32(m_players.size())) : 1;
-    uint32 const health = EnemyHealth(wave ? wave->health : uint32(HD_BOSS_HEALTH)) * players;
+    uint32 const health = EnemyHealth(stats ? stats->health : uint32(HD_BOSS_HEALTH)) * players;
     // Posledni boss hry u hradu hrad znici; boss uprostred hry ubere castle_damage (0 = polovinu).
     uint32 damage = uint32(HD_BOSS_DAMAGE);
     if (wave)
@@ -549,15 +559,15 @@ void HdGame::StartBossRun(HdWaveInfo const* wave)
 
     pBoss->SetMaxHealth(health);
     pBoss->SetHealth(health);
-    if (wave)
-        pBoss->SetSpeed(MOVE_RUN, wave->speed);
+    if (stats)
+        pBoss->SetSpeed(MOVE_RUN, stats->speed);
     pAI->m_castleDamage = damage;
     pAI->m_bounty = wave ? wave->bounty : 0;
     pAI->m_xp = wave ? wave->xp : 0;
-    pAI->m_damage = wave ? EnemyDamage(wave->damage) : 0;
-    pAI->m_attackMs = wave ? wave->attackMs : 2000;
-    pAI->m_armorPct = wave ? wave->armorPct : 0;
-    pAI->m_resistPct = wave ? wave->resistPct : 0;
+    pAI->m_damage = stats ? EnemyDamage(stats->damage) : 0;
+    pAI->m_attackMs = stats ? stats->attackMs : 2000;
+    pAI->m_armorPct = stats ? stats->armorPct : 0;
+    pAI->m_resistPct = stats ? stats->resistPct : 0;
     pAI->SetPath(m_castle->GetGUID(), HD_ARENA_BOSS, path, 0); // 0 bodu v arene: cela trasa je mimo areny
     pAI->InitTraits(0, 'B');    // lebka u ukazatele zivotu
     // Mechaniky (hd_boss_ability), nactou se pri kazdem bossovi: ladi se bez restartu serveru.

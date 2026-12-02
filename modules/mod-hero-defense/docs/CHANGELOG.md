@@ -3,6 +3,45 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 2. 12. 2026 (19) – Adam: kořist z nepřítele zabitého jednotkami jde vylootovat, Boss kolo bojuje
+
+### Co se změnilo
+
+Dvě chyby z první zkoušky po changelogu 18.
+
+- **Kořist, která nešla sebrat (chyba).** Když předmět padl z nepřítele, kterého zabily jen jednotky
+  a hrdina do něj nedal ani ránu, ozval se zvuk kořisti a do chatu přišla zpráva, ale mrtvola nesvítila
+  a nešla otevřít. Teď jde vylootovat vždy. Stejná pojistka je u mrtvoly bosse s hodem o kořist.
+- **Boss kolo ve vývojářském okně nebojoval (chyba).** Zkušební boss šel k hradu a dělal mechaniky, ale
+  hrdinu si nevšímal a nebil ho. Teď bojuje jako boss ve hře: životy, ránu, rychlost útoku a brnění má
+  z prvního bosse v tabulce vln (Velký kodo). Bossů ve hře a ve skoku na vlnu 10, 20 a 30 se chyba
+  netýkala.
+
+### Jak to funguje
+
+- AzerothCore pustí hráče k mrtvole jen tehdy, když do ní hráči sami dali aspoň polovinu životů, se
+  kterými vznikla, a aspoň jednu ránu (`Creature::IsDamageEnoughForLootingAndReward`
+  v `Player::isAllowedToLoot`); jinak hráči příznak kořisti vůbec nepošle. Jednotky pro jádro hráči
+  nejsou. Jádro 1.12 tu podmínku nemá, stejně jako u XP v bodu 66. `HdAllowLoot` (`hd_compat.cpp`)
+  podmínku splní, volá ho `HdGame::RollLoot` a `BossLoot`.
+- `HdGame::StartBossRun` bez vlny dával bossovi ránu 0 a nepřítel s ránou 0 nebojuje (jen jde k hradu).
+  Teď si čísla boje vezme z první vlny s bossem v `hd_wave`; odměna a poškození hradu zůstávají
+  zkušební.
+
+### Co udělat po stažení
+
+1. Přeložit a nainstalovat server (`hd_compat.cpp`, `hd_game_loot.cpp`, `hd_game_wave.cpp`). Klient ani
+   databáze se nemění.
+
+Změněné zdrojáky prošly kontrolou překladačem (clang, jen syntaxe). **Ve hře neověřeno.**
+
+### Co ve hře zkoušet
+
+- Nechat nepřátele zabíjet jen jednotkami, dokud nepadne předmět: mrtvola svítí a jde otevřít.
+- Boss kolo: boss jde po hrdinovi, který stojí u hradu nebo na jeho cestě, a bije ho. Hrdinu, který
+  stojí ve své aréně (plošina, rampa), si nevšímá a zasáhnou ho jen mechaniky; to je záměr
+  z changelogu 13.
+
 ## 2. 12. 2026 (18) – Adam: data pro balíček hráčů (seznam vzhledů, zmenšený klient, Zmensit klienta.bat)
 
 ### Co se změnilo

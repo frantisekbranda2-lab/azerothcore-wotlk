@@ -39,6 +39,7 @@ void HdGame::RollLoot(Player* pPlayer, Creature* pVictim, uint32 xp)
     pVictim->loot.clear();
     HdLootAdd(pVictim->loot, pPlayer, pVictim, item);
     pVictim->SetLootRecipient(pPlayer, false);  // jen pro nej, ne pro skupinu (spoluhrac ho nevezme)
+    HdAllowLoot(pVictim);                       // i kdyz ho zabily jen jednotky
     pVictim->SetFlag(UNIT_DYNAMIC_FLAGS, UNIT_DYNFLAG_LOOTABLE);
     // Mrtvola nezmizi po HD_CORPSE_DESPAWN_MS: hlida ji UpdateLootCorpses a dalsi vlna.
     HdSetCorpseTimer(pVictim, HD_LOOT_CORPSE_MS);
@@ -116,6 +117,7 @@ void HdGame::BossLoot(Creature* pBoss)
             for (auto const& r : rolled)
                 HdItems::SendLootAffixes(pPlayer, r.first, r.second);
         pBoss->SetLootRecipient(players[0]);    // cela skupina
+        HdAllowLoot(pBoss);                     // i kdyz vetsinu poskozeni daly jednotky
         for (GroupReference* itr = pGroup->GetFirstMember(); itr; itr = itr->next())
             if (Player* pMember = itr->GetSource())
                 pBoss->loot.FillNotNormalLootFor(pMember);

@@ -5,6 +5,7 @@
 #include "hd_compat.h"
 
 #include <cstdio>
+#include <limits>
 
 namespace
 {
@@ -381,6 +382,17 @@ void HdSetCorpseTimer(Creature* pCorpse, uint32 ms)
         pSummon->SetTimer(ms);
     pCorpse->SetCorpseDelay(ms / IN_MILLISECONDS);
     pCorpse->SetCorpseRemoveTime(ms / IN_MILLISECONDS);
+}
+
+// AzerothCore pusti hrace k mrtvole jen tehdy, kdyz do ni hraci sami dali aspon polovinu zivotu, se
+// kterymi vznikla, a aspon jednu ranu (Creature::IsDamageEnoughForLootingAndReward v
+// Player::isAllowedToLoot). Jinak hraci priznak koristi vubec neposle. Ve hre zabiji nepratele hlavne
+// jednotky, ktere pro jadro hraci nejsou: korist ohlasila zprava a zvuk, ale mrtvola nesvitila a nesla
+// otevrit (jadro 1.12 tu podminku nema). Tohle podminku splni.
+void HdAllowLoot(Creature* pCorpse)
+{
+    if (pCorpse)
+        pCorpse->LowerPlayerDamageReq(std::numeric_limits<uint32>::max());
 }
 
 void HdSetCheatGod(Player* pPlayer, bool on)
