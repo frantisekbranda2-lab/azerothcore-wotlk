@@ -170,6 +170,7 @@ void HdGame::StartWaveAt(size_t index)
         Announce(text + ". Pozor, assassini jdou po hrdinovi!", 'A', display, roles);
     else
         Announce(text, 'W', display, roles);
+    Sound("Wave");      // valecny roh na zacatek vlny; bosse (rev a hudbu) si addon ohlasi sam podle HUD
 }
 
 void HdGame::StopWave()

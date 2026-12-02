@@ -421,6 +421,8 @@ namespace HeroDefense
         // E konec hry (barva a doba banneru). display (model nepritele v banneru) a roles (ikony
         // roli, znaky HdEnemyRole) jen u ohlaseni vlny.
         void Announce(std::string const& text, char kind = 'W', uint32 display = 0, std::string const& roles = "");
+        // Zvuk vsem hracum hry: addon zahraje soubor podle jmena (Sounds.lua, zprava SND;jmeno).
+        void Sound(char const* name);
 
         // Hrdina na zacatku hry od zacatku: level 1, XP 0, bez kouzel od Spell mastera (zustanou
         // zakladni kouzla class), plne HP a mana. Gear zustava. HERO_DEFENSE_HEROES.md, faze 2.

@@ -61,6 +61,13 @@ void HdGame::Notify(Player* pPlayer, std::string const& text, char kind, char co
     HdNotice(pPlayer, text, kind, chat);
 }
 
+void HdGame::Sound(char const* name)
+{
+    std::string const message = std::string("SND;") + name;
+    for (HdPlayerSlot const& slot : m_players)
+        HdSendAddonTo(FindPlayer(slot.guid), message);
+}
+
 // Notifikace hracum ve hre: banner pod listou hradu, kresli ho addon. Zprava N;druh;text, u ohlaseni
 // vlny NW;druh;display;role;text (model nepritele a ikony roli v banneru).
 void HdGame::Announce(std::string const& text, char kind, uint32 display, std::string const& roles)

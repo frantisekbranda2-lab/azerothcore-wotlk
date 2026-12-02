@@ -2,7 +2,7 @@
 
 Hra potřebuje z dat WoW (17 GB) jen malou část: krajinu kolem Shimmering Flats, modely
 a zvuky tvorů, objektů a předmětů, které hra používá, efekty kouzel, postavy a rozhraní.
-Nástroje v této složce z plné instalace udělají kopii jen s tím (asi 1,4 GB), podobně jako
+Nástroje v této složce z plné instalace udělají kopii jen s tím (asi 1,5 GB), podobně jako
 `core/tools/region/trim_client.js` u verze 1.12. Plná instalace zůstane, jak byla.
 
 Zmenšený klient obsahuje data Blizzardu: do gitu nepatří, předává se mimo něj (kopie složky).
@@ -10,7 +10,9 @@ Hráčům se dává v balíčku spolu s hrou: `Pripravit balicek.bat` (`tools/pr
 
 ## Výroba
 
-Ve složce modulu (`azerothcore/modules/mod-hero-defense`), s Node.js:
+Na Windows v pracovní složce: `Zmensit klienta.bat` (z `tools/prostredi`; vezme plnou instalaci
+z `nastaveni.bat` a zapíše `klient\WoW`). Jinak ve složce modulu
+(`azerothcore/modules/mod-hero-defense`), s Node.js:
 
 ```
 node tools/klient/pouziva_hra.js          (jen po změně hry, potřebuje běžící databázi)
@@ -27,7 +29,8 @@ node tools/klient/zmensit_klienta.js
 - `zmensit_klienta.js --zkouska` jen vypíše, kolik z kterého archivu vypadne a proč co zůstává
   (`--detail`). Bez `--zkouska` zapíše klienta do `klient\WoW` vedle `azerothcore` (`--out` jinam).
   Plnou instalaci bere z `WOW_INSTALL` (nebo `--wow`). Každý přestavěný archiv porovná
-  s originálem; přerušenou výrobu stačí spustit znovu.
+  s originálem; přerušenou výrobu stačí spustit znovu. Čte a zapisuje vždy celou délku, takže
+  funguje i na síťovém nebo virtuálním disku, kde jedno čtení vrátí míň, než se chtělo.
 
 **Po každé změně hry, která přidá nový vzhled** (jednotka, nepřítel, boss, předmět, kouzlo
 s přivoláním nebo proměnou), je potřeba `pouziva_hra.js`, znovu zmenšit klienta a novou kopii

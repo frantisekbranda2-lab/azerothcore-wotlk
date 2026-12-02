@@ -457,10 +457,10 @@ void SendJumpMenu_hd_tester(Player* pPlayer, Creature* pCreature, uint32 page)
         { 0, 5, "" }, { 0, 6, "assassini" }, { 0, 10, "boss Velky kodo" }, { 0, 11, "lecitele" },
         { 0, 14, "minibossove" }, { 0, 15, "stitonosi" }, { 0, 16, "hejno" },
         { 1, 17, "regenerace, assassini" }, { 1, 18, "minibossove, rozpad" }, { 1, 19, "zurivost" },
-        { 1, 20, "boss Goblinsky drtic" }, { 1, 21, "lecitele a stitonosi" }, { 1, 22, "zurivost, assassini" },
-        { 1, 25, "golemove" },
+        { 1, 20, "boss Fel Reaver" }, { 1, 21, "lecitele a stitonosi" }, { 1, 22, "zurivost, assassini" },
+        { 1, 25, "kryptovi lordi" },
         { 2, 26, "kontrolni mix" }, { 2, 27, "hejno, assassini" }, { 2, 28, "minibossove" },
-        { 2, 29, "vyber ze vseho, kolos" }, { 2, 30, "boss Cerny drak" } };
+        { 2, 29, "vyber ze vseho, kolos" }, { 2, 30, "boss Sindragosa" } };
     for (auto const& w : waves)
     {
         if (w.page != page)

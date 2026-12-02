@@ -74,14 +74,25 @@ function fromWords(w) {
     return b;
 }
 
-function readAt(fd, pos, len) {
-    const b = Buffer.alloc(len);
+// Cteni a zapis cele delky: jedno volani smi vratit min (sitovy nebo virtualni disk), i kdyz soubor
+// nekonci. false = soubor skoncil driv.
+function readFull(fd, buf, len, pos) {
     let got = 0;
     while (got < len) {
-        const n = fs.readSync(fd, b, got, len - got, pos + got);
-        if (n <= 0) throw new Error(`cteni za koncem souboru (${pos + got})`);
+        const n = fs.readSync(fd, buf, got, len - got, pos + got);
+        if (n <= 0) return false;
         got += n;
     }
+    return true;
+}
+function writeFull(fd, buf, len, pos) {
+    let done = 0;
+    while (done < len) done += fs.writeSync(fd, buf, done, len - done, pos + done);
+}
+
+function readAt(fd, pos, len) {
+    const b = Buffer.alloc(len);
+    if (!readFull(fd, b, len, pos)) throw new Error(`cteni za koncem souboru (${pos})`);
     return b;
 }
 
@@ -270,7 +281,7 @@ function writeArchive(arc, outFile, keepEntry, replace = new Map()) {
         const b = arc.block(blk);
         const rep = replace.get(blk);
         if (rep) {
-            fs.writeSync(out, rep.data, 0, rep.data.length, pos);
+            writeFull(out, rep.data, rep.data.length, pos);
             newBlocks.set([pos, rep.data.length, rep.fsize, rep.flags], j * 4);
             pos += rep.data.length;
             return;
@@ -279,9 +290,8 @@ function writeArchive(arc, outFile, keepEntry, replace = new Map()) {
         let left = b.csize, src = arc.base + b.pos;
         while (left > 0) {
             const len = Math.min(CH, left);
-            const got = fs.readSync(arc.fd, buf, 0, len, src);
-            if (got !== len) throw new Error(`${arc.file}: blok ${blk} za koncem souboru`);
-            fs.writeSync(out, buf, 0, len, pos);
+            if (!readFull(arc.fd, buf, len, src)) throw new Error(`${arc.file}: blok ${blk} za koncem souboru`);
+            writeFull(out, buf, len, pos);
             pos += len; src += len; left -= len;
         }
     });
@@ -300,10 +310,10 @@ function writeArchive(arc, outFile, keepEntry, replace = new Map()) {
     }
     cryptWords(hw, hashName("(hash table)", 3), true);
     const hashPos = pos;
-    fs.writeSync(out, fromWords(hw), 0, n * 16, pos); pos += n * 16;
+    writeFull(out, fromWords(hw), n * 16, pos); pos += n * 16;
     cryptWords(newBlocks, hashName("(block table)", 3), true);
     const blockPos = pos;
-    fs.writeSync(out, fromWords(newBlocks), 0, order.length * 16, pos); pos += order.length * 16;
+    writeFull(out, fromWords(newBlocks), order.length * 16, pos); pos += order.length * 16;
     const h = Buffer.alloc(32);
     h.writeUInt32LE(MPQ_SIG, 0);
     h.writeUInt32LE(32, 4);
@@ -314,13 +324,13 @@ function writeArchive(arc, outFile, keepEntry, replace = new Map()) {
     h.writeUInt32LE(blockPos, 20);
     h.writeUInt32LE(n, 24);
     h.writeUInt32LE(order.length, 28);
-    fs.writeSync(out, h, 0, 32, 0);
+    writeFull(out, h, 32, 0);
     fs.closeSync(out);
     return pos;
 }
 
 module.exports = {
-    Archive, hashName, packFile, writeArchive,
+    Archive, hashName, packFile, writeArchive, readFull,
     FLAG_EXISTS, FLAG_COMPRESS, FLAG_IMPLODE, FLAG_ENCRYPTED, FLAG_FIX_KEY, FLAG_SINGLE_UNIT,
     FLAG_DELETE_MARKER, HASH_EMPTY, HASH_DELETED,
 };

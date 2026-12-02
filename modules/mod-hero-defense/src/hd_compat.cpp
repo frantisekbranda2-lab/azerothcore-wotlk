@@ -192,6 +192,18 @@ void HdSendSpellGoArea(Unit* pCaster, uint32 spellId, std::vector<Creature*> con
     HdSpellGoPacket(pCaster, spellId, guids, pCaster, false, 0.0f, 0.0f, 0.0f);
 }
 
+void HdSendSpellGoChain(Unit* pCaster, uint32 spellId, std::vector<Unit*> const& hops)
+{
+    if (!pCaster || !pCaster->IsInWorld() || !spellId || hops.empty() || !hops.front())
+        return;
+    std::vector<ObjectGuid> guids;
+    guids.reserve(hops.size());
+    for (Unit* pHop : hops)
+        if (pHop)
+            guids.push_back(pHop->GetGUID());
+    HdSpellGoPacket(pCaster, spellId, guids, hops.front(), false, 0.0f, 0.0f, 0.0f);
+}
+
 void HdSendSpellStart(Unit* pCaster, Unit* pTarget, uint32 spellId)
 {
     if (!pCaster || !pCaster->IsInWorld() || !pTarget)

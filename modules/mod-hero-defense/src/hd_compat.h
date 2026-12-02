@@ -143,6 +143,9 @@ void HdSendSpellGo(Unit* pCaster, Unit* pTarget, uint32 spellId);
 // Totez s cilem na zemi (plocha, sud) a se seznamem zasazenych (plosne kouzlo kolem sesilatele).
 void HdSendSpellGoAt(Unit* pCaster, float x, float y, float z, uint32 spellId);
 void HdSendSpellGoArea(Unit* pCaster, uint32 spellId, std::vector<Creature*> const& hits);
+// Retezovy vizual (Chain Heal, Chain Lightning): paprsek od sesilatele na prvni cil a dal z cile na cil
+// v poradi hops. Klient ho kresli jen u kouzla, ktere ma v SpellVisual retezovy efekt.
+void HdSendSpellGoChain(Unit* pCaster, uint32 spellId, std::vector<Unit*> const& hops);
 // Zacatek sesilani (SMSG_SPELL_START), jen vizual.
 void HdSendSpellStart(Unit* pCaster, Unit* pTarget, uint32 spellId);
 

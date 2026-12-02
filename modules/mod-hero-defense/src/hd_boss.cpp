@@ -109,7 +109,7 @@ bool HdBossMechanics::Update(uint32 diff)
             case HD_BA_OVERHEAT: UpdateOverheat(diff); break;
             case HD_BA_BREATH:   UpdateBreath(diff); break;
             case HD_BA_DEEP:     UpdateDeep(diff); break;
-            default:             Finish(); break;    // draceta: hned (Begin je vyvola)
+            default:             Finish(); break;    // mladata: hned (Begin je vyvola)
         }
         return m_active >= 0;
     }
@@ -137,6 +137,25 @@ bool HdBossMechanics::Update(uint32 diff)
     return false;
 }
 
+// Zvuk, kterym addon ohlasi zacatek mechaniky (klic za SND;, soubory v addonu Sounds.lua).
+static char const* HdBossSound(uint32 kind)
+{
+    switch (kind)
+    {
+        case HD_BA_CHARGE:   return "BossCharge";
+        case HD_BA_SLAM:     return "BossSlam";
+        case HD_BA_BOULDERS: return "BossBoulders";
+        case HD_BA_ROCKETS:  return "BossRockets";
+        case HD_BA_FLAME:    return "BossFlame";
+        case HD_BA_MINES:    return "BossMines";
+        case HD_BA_OVERHEAT: return "BossOverheat";
+        case HD_BA_BREATH:   return "BossBreath";
+        case HD_BA_DEEP:     return "BossDeep";
+        case HD_BA_WHELPS:   return "BossWhelps";
+        default:             return nullptr;
+    }
+}
+
 void HdBossMechanics::Begin(size_t index, std::vector<Player*> const& heroes)
 {
     Creature* me = Boss();
@@ -156,6 +175,11 @@ void HdBossMechanics::Begin(size_t index, std::vector<Player*> const& heroes)
     // Boss se zastavi: behem mechaniky nejde ani nebije.
     me->GetMotionMaster()->MoveIdle();
     me->StopMoving();
+
+    // Zvuk mechaniky hrdinum v dosahu (addon Sounds.lua).
+    if (char const* sound = HdBossSound(a.kind))
+        for (Player* pHero : heroes)
+            HdSendAddonTo(pHero, std::string("SND;") + sound);
 
     std::string const who = me->GetName().c_str();
     switch (a.kind)
@@ -209,7 +233,7 @@ void HdBossMechanics::Begin(size_t index, std::vector<Player*> const& heroes)
             if (a.kind == HD_BA_BREATH)
             {
                 m_game->MarkUnit(m_target, a.warnMs + 500);
-                m_game->Notify(pTarget, who + " na tebe dychne ohen! Utec mu z cesty do strany.", 'B');
+                m_game->Notify(pTarget, who + " na tebe dychne mraz! Utec z cesty do strany.", 'B');
             }
             else
                 for (Player* pHero : heroes)
@@ -247,7 +271,7 @@ void HdBossMechanics::Begin(size_t index, std::vector<Player*> const& heroes)
             m_shape.ms = a.warnMs;
             m_shape.fill = true;
             m_shape.color = 'R';
-            m_shape.fx = 'D';   // klient: ohen po celem pruhu na konci plneni
+            m_shape.fx = 'I';   // klient: led po celem pruhu na konci plneni
             m_timedIds.push_back(m_game->Telegraph(m_shape));
             for (Player* pHero : heroes)
                 m_game->Notify(pHero, who + ": " + a.name + "! Vypadni z pruhu, nebo umres.", 'B');
@@ -260,7 +284,7 @@ void HdBossMechanics::Begin(size_t index, std::vector<Player*> const& heroes)
                                   me->GetPositionX(), me->GetPositionY(), me->GetPositionZ());
             HdSendSpellGo(me, me, HD_SPELL_BOSS_WHELPS);
             for (Player* pHero : heroes)
-                m_game->Notify(pHero, who + ": " + a.name + "! Draceta jdou po hrdinech!", 'A');
+                m_game->Notify(pHero, who + ": " + a.name + "! Jdou po hrdinech!", 'A');
             break;
         }
         default:
@@ -330,7 +354,7 @@ void HdBossMechanics::Stop()
 void HdBossMechanics::HitHero(Player* pHero, HdBossAbility const& a, uint32 spellId)
 {
     HitHeroPct(pHero, a.damage, a.damagePct, spellId);
-    // Rage Warriora i za zasah mechanikou (changelog 111). Ohnive louze ne, ty jdou primo pres HitHeroPct.
+    // Rage Warriora i za zasah mechanikou (changelog 111). Louze ne, ty jdou primo pres HitHeroPct.
     HdHeroRage(pHero, m_game->Config().ragePerMechanic);
 }
 
@@ -553,7 +577,7 @@ void HdBossMechanics::DropRock(float x, float y, float z, HdBossAbility const& a
     rock.shape.ms = a.warnMs;
     rock.shape.fill = true;
     rock.shape.color = 'R';
-    rock.shape.fx = fx;     // klient: balvan (B) nebo raketa (R) pada z nebe a dopadne s naplnenim kruhu
+    rock.shape.fx = fx;     // klient: balvan (B) nebo pekelna strela (G) pada z nebe, dopad s naplnenim kruhu
     rock.msLeft = a.warnMs;
     rock.tgId = m_game->Telegraph(rock.shape);
     m_rocks.push_back(rock);
@@ -612,7 +636,7 @@ bool HdBossMechanics::UpdateRocks(uint32 diff, HdBossAbility const& a)
             ++i;
             continue;
         }
-        // Dopad: balvan nebo raketu a vybuch kresli klient (efekt B, R), tady jen zasah.
+        // Dopad: balvan nebo strelu a vybuch kresli klient (efekt B, G), tady jen zasah.
         for (Player* pHero : HeroesInRange())
             if (HdInTelegraph(rock.shape, pHero->GetPositionX(), pHero->GetPositionY()))
                 HitHero(pHero, a, rock.spellId);
@@ -651,7 +675,7 @@ void HdBossMechanics::AddHazard(float x, float y, float z, HdBossAbility const& 
     h.shape.radius = a.zoneRadius;
     h.shape.ms = a.zoneMs;
     h.shape.color = mine ? 'O' : 'R';
-    h.shape.fx = mine ? 'N' : 'P';  // klient: mina na zemi, ohen na zemi (po dobu obrazce)
+    h.shape.fx = mine ? 'N' : 'C';  // klient: mina na zemi, zmrzla zem (po dobu obrazce)
     h.msLeft = a.zoneMs;
     h.tick = 500;                   // louze: prvni tik chvili po vzniku
     h.mine = mine;
@@ -712,7 +736,7 @@ void HdBossMechanics::UpdateHazards(uint32 diff)
             m_hazards.erase(m_hazards.begin() + i);
             continue;
         }
-        // Ohniva louze: kazdou sekundu hrdinum zone_damage_pct %, jednotkam polovinu unit_damage_pct.
+        // Louze (zmrzla zem): kazdou sekundu hrdinum zone_damage_pct %, jednotkam polovinu unit_damage_pct.
         if (h.tick <= diff)
         {
             h.tick = IN_MILLISECONDS;
@@ -746,7 +770,7 @@ void HdBossMechanics::PoolsAlong(HdTelegraph const& t, HdBossAbility const& a)
     }
 }
 
-// ---- Goblinsky drtic -----------------------------------------------------------
+// ---- Fel Reaver ----------------------------------------------------------------
 
 void HdBossMechanics::UpdateRockets(uint32 diff)
 {
@@ -757,9 +781,9 @@ void HdBossMechanics::UpdateRockets(uint32 diff)
         {
             m_spawnTimer = a.intervalMs;
             ++m_volleys;
-            // Raketa na misto, kde hrdina prave stoji: kdo se hybe, uteka.
+            // Strela na misto, kde hrdina prave stoji: kdo se hybe, uteka.
             for (Player* pHero : HeroesInRange())
-                DropRock(pHero->GetPositionX(), pHero->GetPositionY(), pHero->GetPositionZ(), a, 'R', HD_SPELL_BOSS_ROCKET);
+                DropRock(pHero->GetPositionX(), pHero->GetPositionY(), pHero->GetPositionZ(), a, 'G', HD_SPELL_BOSS_ROCKET);
         }
         else
             m_spawnTimer -= diff;
@@ -781,7 +805,7 @@ void HdBossMechanics::UpdateFlame(uint32 diff)
         m_laneTimer = 150;
         HdTelegraph cone = Shape(HD_TG_CONE, m_angle, a.radius, 0.0f, a.arc);
         cone.color = burning ? 'R' : 'O';
-        cone.fx = burning ? 'F' : 0;    // klient: plameny ve vyseci
+        cone.fx = burning ? 'E' : 0;    // klient: pekelne plameny ve vyseci
         if (!burning)
         {
             cone.fill = true;
@@ -825,7 +849,7 @@ void HdBossMechanics::UpdateOverheat(uint32 /*diff*/)
         Finish();
 }
 
-// ---- Cerny drak -----------------------------------------------------------------
+// ---- Sindragosa -----------------------------------------------------------------
 
 void HdBossMechanics::UpdateBreath(uint32 diff)
 {
@@ -844,7 +868,7 @@ void HdBossMechanics::UpdateBreath(uint32 diff)
             cone.color = 'R';
             cone.fill = true;
             cone.ms = a.warnMs;
-            cone.fx = 'D';  // klient: ohen po cele vyseci na konci plneni
+            cone.fx = 'I';  // klient: led po cele vyseci na konci plneni
             bool const first = !m_shapeId;
             m_shapeId = m_game->Telegraph(cone, m_shapeId);
             if (first)
@@ -856,7 +880,7 @@ void HdBossMechanics::UpdateBreath(uint32 diff)
             m_laneTimer -= diff;
         return;
     }
-    m_shapeId = 0;      // klient ho dohraje (ohen na konci plneni)
+    m_shapeId = 0;      // klient ho dohraje (led na konci plneni)
     if (pTarget)
         HdSendSpellGo(me, pTarget, HD_SPELL_BOSS_BREATH);
     HitShape(m_shape, a, HD_SPELL_BOSS_BREATH);
@@ -872,7 +896,7 @@ void HdBossMechanics::UpdateDeep(uint32 /*diff*/)
     {
         if (m_phaseMs < a.warnMs)
             return;
-        // Pruh je plny: zasah a ohen, drak preleti na jeho konec.
+        // Pruh je plny: zasah a led, wyrm preleti na jeho konec.
         HitShape(m_shape, a, HD_SPELL_BOSS_DEEP);
         PoolsAlong(m_shape, a);
         m_savedSpeed = me->GetSpeedRate(MOVE_RUN);

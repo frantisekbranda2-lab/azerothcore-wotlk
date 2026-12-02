@@ -48,7 +48,7 @@ robocopy "%HDW_MODUL%\addon\HeroDefense" "%HDW_PKG%\benilla-config\Interface\Add
 if errorlevel 8 goto :chyba
 @rem Data hry bez realmlist.wtf: ten z instalace, ze ktere zmenseny klient vznikl, miri na cizi server.
 @rem Adresu serveru urcuje adresa_serveru.txt nebo tlacitko "LAN hra" v menu.
-echo Kopiruji zmenseny klient (1,4 GB)...
+echo Kopiruji zmenseny klient (1,5 GB)...
 robocopy "%HDW_WOW%" "%HDW_PKG%\WoW" /E /XF realmlist.wtf /NJH /NJS /NFL /NDL /NP >nul
 if errorlevel 8 goto :chyba
 copy /y "%HDW_MODUL%\tools\balicek\Hrat.bat" "%HDW_PKG%\" >nul || goto :chyba

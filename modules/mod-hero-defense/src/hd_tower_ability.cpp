@@ -78,8 +78,9 @@ void hd_towerAI::UpdateHeal(HdTowerStats const& stats, HdGame& game, bool boss, 
         pUnit->SetHealth(pUnit->GetHealth() + amount);
         if (i == 0)
             me->HandleEmoteCommand(EMOTE_ONESHOT_SPELL_CAST);   // animace leceni
-        HdSendSpellGo(me, pUnit, HD_SPELL_UNIT_HEAL);
-        HdSendHealLog(me, pUnit, HD_SPELL_UNIT_HEAL, amount);
+        uint32 const visual = HdUnitHealSpell(stats.line);
+        HdSendSpellGo(me, pUnit, visual);
+        HdSendHealLog(me, pUnit, visual, amount);
     }
 }
 

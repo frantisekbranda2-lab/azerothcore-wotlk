@@ -58,13 +58,13 @@ namespace HeroDefense
         HD_SPELL_BOSS_CHARGE    = 100,   // Charge: stopa a prach rozbehu
         HD_SPELL_BOSS_SLAM      = 20549, // War Stomp: uder do zeme (Slam, dupani, dopad kamene)
         HD_SPELL_BOSS_BOULDER   = 26616, // Boulder: jen jmeno v logu (balvan kresli klient, efekt B)
-        HD_SPELL_BOSS_ROCKET    = 1940,  // Rocket Blast: raketova salva Goblinskeho drtice (jmeno v logu)
-        HD_SPELL_BOSS_FLAME     = 25027, // Flamethrower: plamenomet (jmeno v logu)
-        HD_SPELL_BOSS_MINE      = 4043,  // Detonation: mina (jmeno v logu)
-        HD_SPELL_BOSS_BREATH    = 8873,  // Flame Breath: dech Cerneho draka (vizual pri zasahu)
-        HD_SPELL_BOSS_DEEP      = 9574,  // Flame Buffet: hluboky dech (jmeno v logu)
-        HD_SPELL_BOSS_POOL      = 9552,  // Searing Flames: ohniva louze (jmeno v logu)
-        HD_SPELL_BOSS_WHELPS    = 3361,  // Dummy NPC Summon: zablesk, kdyz se objevi draceta
+        HD_SPELL_BOSS_ROCKET    = 36238, // Fel Cannon Blast: pekelna salva Fel Reavera (jmeno v logu)
+        HD_SPELL_BOSS_FLAME     = 36248, // Fel Flames: pekelny plamen (jmeno v logu)
+        HD_SPELL_BOSS_MINE      = 44314, // Fel Explosion: mina (jmeno v logu)
+        HD_SPELL_BOSS_BREATH    = 69649, // Frost Breath: mrazivy dech Sindragosy (vizual pri zasahu)
+        HD_SPELL_BOSS_DEEP      = 69845, // Frost Bomb: hluboky dech (jmeno v logu)
+        HD_SPELL_BOSS_POOL      = 72090, // Freezing Ground: zmrzla zem po dechu (jmeno v logu)
+        HD_SPELL_BOSS_WHELPS    = 3361,  // Dummy NPC Summon: zablesk, kdyz se objevi mladata
         HD_BOSS_MECH_GAP_MS     = 3000,  // pauza mezi mechanikami bosse
         HD_CORPSE_DESPAWN_MS    = 5000,
         HD_LOOT_CORPSE_MS       = 30 * 60 * 1000,   // mrtvola s lootem: pojistka (jinak do vylootovani / dalsi vlny)
@@ -223,7 +223,10 @@ namespace HeroDefense
         uint32 ms = 0;          // jak dlouho je videt; 0 = dokud ho server nezrusi
         bool fill = false;      // vyplnuje se (kruh od stredu, pruh a vysec od zacatku): dopad, az je plny
         char color = 'O';       // O varovani (oranzova), R zasah (cervena)
-        char fx = 0;            // efekt klienta: B balvan pada z nebe (dopad s naplnenim), S uder do zeme
+        // Efekt klienta (benilla, hero_defense/telegraphs.rs). Dopad s naplnenim: B balvan z nebe, R bomba
+        // z nebe, G pekelna strela z nebe, S uder do zeme, D ohen a I led po celem obrazci. Po dobu
+        // obrazce: F plameny, E pekelne plameny, N mina, P ohniva louze, C zmrzla zem. X vybuch hned.
+        char fx = 0;
     };
     // Lezi bod (px, py) v obrazci (2D, vyska se nepocita)? margin = polomer cile (hrdina ~0,5 yd).
     inline bool HdInTelegraph(HdTelegraph const& t, float px, float py, float margin = 0.5f)
@@ -840,7 +843,7 @@ namespace HeroDefense
         HD_VISUAL_ROOT      = 11922, // Entangling Roots (NPC): korinky (1.12: 24152, v 3.3.5a neni)
         HD_VISUAL_NET       = 6533,  // Net: sit (Sitar, HD_AB_NET), strela site i stav "v siti"
         HD_VISUAL_BLEED     = 3147,  // Rend Flesh: krvaceni od pily Skretiho trhace (DoT s timto kouzlem)
-        HD_VISUAL_FREEZE    = 10017, // Frost Hold: zamrznuti
+        HD_VISUAL_FREEZE    = 44572, // Deep Freeze: zamrznuti, ledovy blok z 3.3.5a (driv Frost Hold 10017)
         HD_VISUAL_STUN      = 18970, // Self Stun - (Visual only): omraceni
         HD_VISUAL_HASTE     = 22751, // Fury of the Frostwolf: Bloodlust na vezi
         HD_VISUAL_OVERCHARGE = 22108, // Conjure Frostwolf Rank 1 Insignia DND: sila Arcane Overcharger (stacky)
@@ -892,12 +895,20 @@ namespace HeroDefense
     // Vic ne: trasa vede stredy poli mrizky (HD_CELL_SIZE 4 yd) mezi vezemi.
     static float const  HD_LANE_SPREAD           = 1.2f;
     static int const    HD_STRESS_ROWS           = 8;     // zatezovy test: kolik rad areny zaplni jednotkami // rozestup jednotek kolem jednoho nepritele (stupne)     // lecitel leci najednou tolik nejvic zranenych jednotek
-    static uint32 const HD_SPELL_UNIT_HEAL       = 2050;  // vizual leceni (Lesser Heal)
+    static uint32 const HD_SPELL_UNIT_HEAL       = 2050;  // vizual leceni (Lesser Heal), rasy mimo HD_UNIT_HEALS
+    // Vizual leceni lecitelu podle rasy (changelog 15, kouzla z 3.3.5a): Penance (svetelna strela),
+    // Nourish, Healing Wave, Haunt (duse, ktera leci) a Riptide. Jmeno kouzla je videt v logu leceni.
+    static uint32 const HD_UNIT_HEALS[HD_RACE_COUNT] = { 47750, 50464, 331, 48210, 61295, 0 };
+    inline uint32 HdUnitHealSpell(uint8 line)
+    {
+        uint32 const race = line / HD_LINES_PER_RACE;
+        return race < HD_RACE_COUNT && HD_UNIT_HEALS[race] ? HD_UNIT_HEALS[race] : HD_SPELL_UNIT_HEAL;
+    }
     static uint32 const HD_SPELL_UNIT_TAUNT      = 1161;  // vizual provokace tanku (Challenging Shout)
     // Nemrtvi (changelog 75): vizualy kouzel klienta (jen SMSG_SPELL_GO, nic se nesesila).
     static uint32 const HD_SPELL_UNIT_REVIVE     = 17475; // Raise Dead: Skeletal resurrection a Raise dead
     static uint32 const HD_SPELL_UNIT_CLEAVE     = 845;   // Cleave
-    static uint32 const HD_SPELL_UNIT_EXPLODE    = 17616; // Corpse Explosion: Flesh explosion abominace
+    static uint32 const HD_SPELL_UNIT_EXPLODE    = 61614; // Corpse Explosion z 3.3.5a: Flesh explosion abominace
     static uint32 const HD_SPELL_UNIT_COIL       = 6789;  // Death Coil (strela)
     static uint32 const HD_SPELL_UNIT_NOVA       = 122;   // Frost Nova: Nova ledoveho draka
     static uint32 const HD_SPELL_UNIT_CHAIN_HEAL = 1064;  // Chain Heal

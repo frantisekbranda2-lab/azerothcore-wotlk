@@ -371,13 +371,16 @@ namespace
         uint32 const base = Scaled(Base(spell), HdSpellbook::DamagePct(pPlayer, spell), SpellPowerMult(pPlayer) * LevelMult(pGame, pPlayer));
         bool const legend = Legend(pPlayer, spell);
         std::vector<Unit*> hurt = HurtAllies(pGame, pPlayer, BookRadius(pPlayer, spell), 0);
-        for (size_t i = 0; i < hurt.size() && i < count; ++i)
+        if (hurt.size() > count)
+            hurt.resize(count);
+        // Jeden paprsek od samana pres vsechny lecene (od nejvic zraneneho), jako Chain Heal.
+        HdSendSpellGoChain(pPlayer, HD_VISUAL_CHAIN_HEAL, hurt);
+        for (size_t i = 0; i < hurt.size(); ++i)
         {
             Unit* pTarget = hurt[i];
             uint32 const amount = base + (legend ? pTarget->GetMaxHealth() * HD_SL_HEAL_MAX_HEALTH_PCT / 100 : 0);
             uint32 const missing = pTarget->GetMaxHealth() - pTarget->GetHealth();
             Heal(pPlayer, pTarget, amount, spell);
-            HdSendSpellGo(pPlayer, pTarget, spell);
             // Hul prilivu: preleceni zustane jako stit.
             if (tide && amount > missing)
             {

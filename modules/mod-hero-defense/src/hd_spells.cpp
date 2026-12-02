@@ -75,6 +75,7 @@ namespace
         { 10092,                   false },   // Sand Storm: plocha hurikan (Stormcaller)
         { HD_VISUAL_GLAIVE_SPIN,   false },   // Whirlwind: plocha rotujici gleva
         { 12187,                   false },   // Disease Cloud: plocha jedovata zem (Toxic Treant)
+        { 974,                     false },   // Earth Shield: stit zeme Shamana (HD_VISUAL_EARTH_SHIELD)
     };
 
     // Strely, ktere jsou v klientu moc rychle (yd/s). Klient ma stejne hodnoty (HD_SPELL_SPEEDS):
@@ -87,8 +88,14 @@ namespace
 
     HdSpellSpeed const HD_SPELL_SPEEDS[] =
     {
-        { 24020, 20.0f },   // Axe Flurry: sekery a glevy (puvodne 40)
+        { 24020, 20.0f },   // Axe Flurry: sekery (puvodne 40)
         {  9483, 15.0f },   // Boulder: katapult a delo (puvodne 30)
+        // Strely jednotek z 3.3.5a (changelog 15): stejne pomale jako strely, ktere nahradily.
+        { 58858, 15.0f },   // Boulder Assault: delo tanku (puvodne 25)
+        { 59464, 15.0f },   // Hurl Boulder: horici koule Oblehaciho stroje a Lavoveho golema (puvodne 35)
+        { 74307, 15.0f },   // Tank Buster: delo Plamenometu (puvodne 30)
+        { 55818, 15.0f },   // Hurl Boulder: balvan golemu (puvodne 20)
+        { 39635, 20.0f },   // Throw Glaive: Dvojita gleva (puvodne 40; Glaive 36500 ma 20 sama)
     };
 
     // Svitek zkusenosti (item 90200): kouzlo vyvola u sesilatele neviditelne NPC, ktere da XP.

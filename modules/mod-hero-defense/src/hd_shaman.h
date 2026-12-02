@@ -50,7 +50,11 @@ namespace HeroDefense
     static uint32 const HD_SPELL_BLOODLUST        = 21049;
     // Vizual stitu na cili (aury bez ucinku, gen_spells.js PATCH).
     static uint32 const HD_VISUAL_LIGHTNING_SHIELD = 325;
-    static uint32 const HD_VISUAL_EARTH_SHIELD     = 17;
+    // Healing Wave: paprsek leceni, ktery preskakuje z cile na cil (vizual Chain Heal z 3.3.5a).
+    static uint32 const HD_VISUAL_CHAIN_HEAL       = 1064;
+    // Earth Shield z 3.3.5a (kameny krouzici kolem cile; driv bublina Power Word: Shield 17). Neskodnou
+    // auru z nej dela HD_VISUAL_AURAS v hd_spells.cpp.
+    static uint32 const HD_VISUAL_EARTH_SHIELD     = 974;
     // Totemy (hero_defense_shaman.sql): jen model na miste, ucinek pocita server.
     static uint32 const NPC_HD_TOTEM_POWER    = 90080;
     static uint32 const NPC_HD_TOTEM_WINDFURY = 90081;

@@ -7,7 +7,7 @@ Co potrebujes
 - Ucet a heslo od hostitele (toho, u koho bezi server).
 - Kdyz nejsi s hostitelem ve stejne siti doma: Radmin VPN (https://www.radmin-vpn.com/),
   v nem Sit -> Pripojit se k existujici siti, nazev a heslo site od hostitele.
-- Data hry jsou v balicku (slozka WoW, 1,4 GB), vlastni WoW netreba.
+- Data hry jsou v balicku (slozka WoW, 1,5 GB), vlastni WoW netreba.
 
 Instalace
 ---------

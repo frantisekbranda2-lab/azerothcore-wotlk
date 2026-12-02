@@ -40,7 +40,7 @@
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
-const { Archive, packFile, writeArchive, hashName } = require("./mpq.js");
+const { Archive, packFile, writeArchive, hashName, readFull } = require("./mpq.js");
 const { Chain, U } = require("./retez.js");
 
 const args = process.argv.slice(2);
@@ -748,9 +748,8 @@ function verify(a, file) {
         checked++;
         const len = checked % 50 === 0 ? ob.csize : Math.min(ob.csize, 65536);
         const x = Buffer.alloc(len), y = Buffer.alloc(len);
-        fs.readSync(a.arc.fd, x, 0, len, a.arc.base + ob.pos);
-        fs.readSync(n.fd, y, 0, len, n.base + nb.pos);
-        if (!x.equals(y)) { bad++; log(`  CHYBA dat ${a.file}: ${name}`); }
+        const full = readFull(a.arc.fd, x, len, a.arc.base + ob.pos) && readFull(n.fd, y, len, n.base + nb.pos);
+        if (!full || !x.equals(y)) { bad++; log(`  CHYBA dat ${a.file}: ${name}`); }
     }
     if (a.names.length && !n.readFile("(listfile)")) { bad++; log(`  CHYBA ${a.file}: (listfile)`); }
     n.close();

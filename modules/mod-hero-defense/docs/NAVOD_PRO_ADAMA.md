@@ -28,7 +28,7 @@ Jsou dvě cesty:
 
 - **WoW 3.3.5a, build 12340, anglický (enUS).** Klient z instalace jen čte, nic do ní nezapisuje.
   Data hry nejsou v gitu a nesmí se do něj dávat. Místo plné instalace (17 GB) stačí **zmenšený
-  klient** od Františka: složka `WoW` (asi 1,4 GB) jen s daty, která hra používá
+  klient** od Františka: složka `WoW` (asi 1,5 GB) jen s daty, která hra používá
   ([tools/klient/CTI_ME.md](../tools/klient/CTI_ME.md)). Předává se mimo git, kopií složky.
 - **Rust** přes [rustup](https://rustup.rs). Verzi (1.98.1) si vezme sám podle `rust-toolchain.toml`
   klienta. Na Windows potřebuje linker z Visual Studia (C++), stačí Build Tools.
@@ -172,8 +172,10 @@ Server poslouchá jen na tomto počítači. Pro hru s dalším hráčem v síti:
 Hráč, který jen hraje, nepotřebuje pracovní složku ani sestavení: dostane **balíček**.
 `Pripravit balicek.bat ADRESA` (z `tools\prostredi`, v kořeni pracovní složky) vezme hráčského
 klienta, modely, menu a addon z modulu a zmenšeného klienta z `klient\WoW` a v `balicek\` udělá
-`HeroDefense_WotLK.exe` (vše, asi 1,4 GB) a `HeroDefense_WotLK_aktualizace.exe` (bez dat hry,
-na další verze). Hráč ho rozbalí a spouští `Hrat.bat`, návod má v `CTI_ME.txt` v balíčku. `ADRESA`
+`HeroDefense_WotLK.exe` (vše, asi 1,5 GB) a `HeroDefense_WotLK_aktualizace.exe` (bez dat hry,
+na další verze). Zmenšeného klienta vyrobí z plné instalace `Zmensit klienta.bat` (taky
+z `tools\prostredi`, potřebuje Node.js); je potřeba ho vyrobit znovu, kdykoli hra přidá nový model,
+zvuk nebo hudbu. Hráč ho rozbalí a spouští `Hrat.bat`, návod má v `CTI_ME.txt` v balíčku. `ADRESA`
 je adresa, na kterou se hra připojí (třeba adresa Radmin VPN hostitele); bez ní ji hráč zadá
 v menu, LAN hra. V balíčku jsou data Blizzardu: jen pro kamarády, nikam veřejně.
 
@@ -194,7 +196,8 @@ v menu, LAN hra. V balíčku jsou data Blizzardu: jen pro kamarády, nikam veře
    server nahraje sám při startu.
 4. Klient: stejný příkaz jako při založení (`cargo build --profile play …`).
 5. Se zmenšeným klientem: když záznam v changelogu píše, že je nový zmenšený klient (hra přidala
-   modely), vezmi si od Františka novou kopii složky `WoW`.
+   modely), vyrob si ho znovu (`Zmensit klienta.bat`), nebo si vezmi od Františka novou kopii
+   složky `WoW`.
 6. Spustit server a klienta přes `Spustit klienta.bat` (nakopíruje aktuální addon).
 
 ## Nástroje na zkoušení

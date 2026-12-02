@@ -118,6 +118,8 @@ void HdGame::Update(uint32 const diff)
                 HdWaveVisual(next, display, roles);
                 Announce("Vlna " + std::to_string(next.wave) + " za " + std::to_string(mark / 1000) + " s: " + next.name,
                     next.boss ? 'B' : 'W', display, roles);
+                if (mark == 10000)
+                    Sound("Ready");     // poslednich 10 s: zvuk kontroly pripravenosti (ready check)
             }
         if (m_nextWaveTimer <= 0)
             StartWaveAt(m_nextWave);
@@ -397,8 +399,7 @@ char const* HdGame::StartGame()
     InitCastle();
     Announce("Hra zacina! Hracu: " + std::to_string(m_players.size()) + ". Stavba: prvni vlna za "
         + std::to_string(m_config.firstBuildMs / IN_MILLISECONDS) + " s");
-    for (HdPlayerSlot const& slot : m_players)  // zvuk zacatku hry vsem (addon Sounds.lua)
-        HdSendAddonTo(FindPlayer(slot.guid), "SND;Illidan");
+    Sound("Illidan");   // zvuk zacatku hry vsem (addon Sounds.lua)
     {
         std::string names;
         for (HdPlayerSlot const& slot : m_players)

@@ -3,6 +3,418 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 2. 12. 2026 (18) – Adam: data pro balíček hráčů (seznam vzhledů, zmenšený klient, Zmensit klienta.bat)
+
+### Co se změnilo
+
+Pátá fáze úprav vzhledu a zvuku (backlog 22): aby hráči s balíčkem viděli a slyšeli všechno nové
+z changelogů 14 až 17.
+
+- **Seznam toho, co hra z dat WoW používá** (`tools/klient/pouziva_hra.json`), je vygenerovaný znovu:
+  376 vzhledů tvorů (nové modely jednotek, nepřátel a bossů místo starých), 8 nových předmětů (zbraně
+  nepřátel) a dvě nové šablony (90053, 90066). Objekty a ostatní předměty jsou stejné.
+- **Zmenšený klient je vyrobený znovu** v `klient\WoW` na Adamově počítači: 1,5 GB (dřív 1,4 GB). Má
+  modely všech nových jednotek a nepřátel, jejich zbraně a hlasy, zvuky a hudbu bossů z addonu
+  a efekty mechanik.
+- **`Zmensit klienta.bat`** (nový, `tools/prostredi`): vyrobí zmenšeného klienta z plné instalace
+  v `nastaveni.bat`. Potřebuje Node.js. Spouští se znovu po každé změně hry, která přidá model, zvuk
+  nebo hudbu; archivy, kterých se změna netýká, přeskočí.
+- **Oprava nástroje:** výroba spadla s chybou „blok za koncem souboru“, když disk při jednom čtení
+  vrátil míň bajtů, než se chtělo (virtuální nebo síťový disk). `mpq.js` a `zmensit_klienta.js` teď
+  čtou i zapisují vždy celou délku.
+- V návodu, v `CTI_ME.txt` balíčku a v `Pripravit balicek.bat` je nová velikost dat (1,5 GB).
+
+### Jak to funguje
+
+- `pouziva_hra.js` bere vzhledy z databáze serveru. Tentokrát běžel nad kopií databáze světa
+  postavenou ze SQL repozitáře (základ, aktualizace a SQL modulu) a nad tabulkami DBC serveru. Proti
+  minulému seznamu se liší jen tím, co změnily changelogy 14 až 17.
+- `zmensit_klienta.js` nechá v datech modely a textury vzhledů ze seznamu, hlasy a zvuky jejich
+  tvorů, všechny modely efektů kouzel a soubory, jejichž celá cesta je v addonu nebo ve zdrojácích
+  klienta: tak se do dat dostanou zvuky a hudba ze `Sounds.lua` i modely efektů z `telegraphs.rs`.
+- Nově zůstávají celé složky ras NPC Fel Orc, Naga, Forest Troll, Ice Troll, Northrend Skeleton
+  a Taunka (jednotky a nepřátelé s těmito postavami).
+
+### Co udělat po stažení
+
+1. Pro server ani klienta nic navíc.
+2. **Balíček pro hráče:** až bude přeložený server i hráčský klient a hra vyzkoušená,
+   `Pripravit balicek.bat` (s adresou serveru jako parametrem, nebo bez). Zmenšený klient v `klient\WoW`
+   je připravený, znovu ho vyrábět není potřeba.
+3. Kdyby se po zkoušce měnil některý model, zvuk nebo hudba, je potřeba zmenšeného klienta vyrobit
+   znovu (`Zmensit klienta.bat`) a teprve pak balíček.
+
+Výroba proběhla nad plnou instalací 3.3.5a: všech 376 vzhledů má model v datech, každý přestavěný
+archiv nástroj porovnal s originálem a ve výsledku je všech 82 modelů nových jednotek a nepřátel (i se
+soubory `.skin`) a namátkou 39 souborů (zvuky a hudba z addonu, modely efektů, zbraně nepřátel).
+**Neověřeno:** hra spuštěná nad zmenšeným klientem. Na to je potřeba přeložený klient.
+
+### Co ve hře zkoušet
+
+- Spustit hru nad zmenšeným klientem (v `nastaveni.bat` dočasně `WOW_INSTALL` na `klient\WoW`, nebo
+  rozbalený balíček) a projít jednotky všech ras, vlny 11 až 30 a oba nové bosse: žádný tvor není
+  bez modelu nebo bílý (chybějící textura), zvuky a hudba hrají.
+- Kontrola záznamem čtení (`tools/klient/CTI_ME.md`): klient s `WOW_READ_TRACE` zapíše, které soubory
+  hledal, `node tools/klient/zmensit_klienta.js --chybi <záznam>` vypíše ty, které zmenšený klient
+  nemá a plná instalace ano.
+
+## 2. 12. 2026 (17) – Adam: nepřátelé podle datadisků, bossové Fel Reaver a Sindragosa
+
+### Co se změnilo
+
+Čtvrtá fáze úprav vzhledu z dat 3.3.5a (backlog 21). Mění se jen vzhled, jména, efekty, zvuky a hudba:
+životy, poškození, počty, rychlosti a vlastnosti vln i mechaniky bossů mají stejná čísla jako dřív.
+
+- **Vlny 1 až 10** zůstávají (tvorové Azerothu, boss Velký kodo).
+- **Vlny 11 až 19 jsou démoni z Outlandu**, boss vlny 20 je **Fel Reaver**.
+- **Vlny 21 až 29 jsou nemrtví z Northrendu**, boss vlny 30 je **Sindragosa**.
+
+| Vlna | Dřív | Teď |
+|---|---|---|
+| 11 | Kentauři + léčitelé | Gan'argové + léčitelé (Gan'arg Tinkerer) |
+| 12 | Harpyje (rychlé) | Pekelní psi (rychlí) |
+| 13 | Bazilišci + assassini | Voidwalkeři + assassini |
+| 14 | Škorpidi (minibossové, odolní magii) | Doomguardi |
+| 15 | Satyrové + štítonoši | Wrathguardi + štítonoši (Eredar Warder) |
+| 16 | Pavouci (hejno) | Impové (hejno) |
+| 17 | Trollové (regenerace) + assassini | Sukuby (regenerace) + assassini |
+| 18 | Zemní elementálové (minibossové, rozpad) | Abyssalové |
+| 19 | Furbolgové (zuřivost) | Felguardi (zuřivost) |
+| 20 | BOSS: Goblinský drtič | **BOSS: Fel Reaver** |
+| 21 | Nagy + léčitelé + štítonoši | Vargulové + léčitelky (Val'kyr) + štítonoši (Vargul Runecaster) |
+| 22 | Worgové (zuřivost, rychlí) + assassini | Geistové |
+| 23 | Kostlivci (rozpad) | Kostění pavouci (rozpad) |
+| 24 | Ohniví elementálové (minibossové, rozpad) | Mraziví přízraci (Cold Wraith) |
+| 25 | Kamenní golemové (brnění, pomalí) | Kryptoví lordi |
+| 26 | Kentauři: kontrolní mix | Pohroma: kontrolní mix (ghúlové z Northrendu, Val'kyr, vargulové, geistové) |
+| 27 | Dráčci (hejno, rychlí) + assassini | Gargoyly |
+| 28 | Ogří mágové (minibossové) | San'layn (princové krve) |
+| 29 | Výběr ze všeho + kolos | totéž z nemrtvých: ghúlové, Val'kyr, vargulové, geistové, kostění pavouci a morový kolos |
+| 30 | BOSS: Černý drak | **BOSS: Sindragosa** |
+
+**Fel Reaver (vlna 20):** model Fel Reavera z Hellfire Peninsula, vysoký 13 yardů. Mechaniky jsou stejné,
+jen pekelné: Raketová salva je **Pekelná salva** (z nebe padají zelené ohnivé koule a vybuchují zeleně),
+Plamenomet je **Pekelný plamen** (zelené plameny), Miny jsou **Pekelné miny**, Přehřátí zůstává. Boj začne
+rohem Fel Reavera a hraje bojová hudba Outlandu; salva má zvuk pekelného děla a při přehřátí houká
+poplach Fel Reavera.
+
+**Sindragosa (vlna 30):** model Sindragosy z Icecrown Citadel, rozpětí křídel 24 yardů. Ohnivý dech je
+**Mrazivý dech** (dech frost wyrma, výseč na konci vybuchne ledem) a místo ohnivých louží po něm zůstává
+zmrzlá zem; Hluboký dech zasype pruh ledem; Dráčata jsou **Mláďata** (malí frost wyrmové). Boj začne
+hlasem Sindragosy, hudba z Icecrown Citadel zůstala.
+
+**Ostatní:**
+
+- Nepřátelé, jejichž model zbraň v sobě nemá, ji drží v ruce: Felguard obouruční sekeru, Wrathguard dva
+  meče, Gan'argové kladiva, Vargul palcát, Val'kyr obouruční palici, vargulští štítonoši hole, Eredar
+  Warder a princ San'layn meč.
+- Tooltip nepřítele ukazuje typ Demon nebo Undead.
+- Ogří mágové byli po převodu vysocí 9,5 yardu; minibossové jsou teď vysocí 4,2 až 5 yardů, kolos 6,5.
+- V logu poškození mají mechaniky bossů jména Fel Cannon Blast, Fel Flames, Fel Explosion, Frost
+  Breath, Frost Bomb a Freezing Ground.
+- Tester, skok na vlnu: v nabídce jsou nová jména bossů.
+
+### Jak to funguje
+
+- **Data:** nový soubor `data/sql/db-world/hd_23_nepratele_wotlk_17.sql` přepíše jména, typ, vzhled
+  a velikost šablon 90031 až 90065 a bossů 90011 a 90012, přidá jim zbraně, přejmenuje vlny a mechaniky
+  bossů. Server si ho nahraje sám při startu; jde spustit opakovaně. `hd_01` a `hd_02` se nemění.
+- **Dvě nové šablony:** 90053 Scourge Ghoul (hlavní nepřítel vln 26 a 29) a 90066 Frostbrood Spawn
+  (mláďata Sindragosy). Vlny 26 a 29 dřív braly nepřátele z vln 9 až 19, teď mají skupiny jen
+  z nemrtvých (`hd_wave_group`); počty, vlastnosti a procenta skupin jsou stejné.
+- **Velikost** (`DisplayScale`) je dopočítaná z rozměrů modelu v `CreatureModelData.dbc` na výšku
+  v yardech, která je u každé šablony v komentáři SQL. Žádný z modelů nepoužívá jednotka hráče.
+- **Efekty mechanik na zemi** kreslí klient podle písmene u obrazce (`hd_boss.cpp` → `telegraphs.rs`).
+  Přibyla čtyři: `G` pekelná střela z nebe, `E` pekelné plameny, `I` led po celém obrazci, `C` zmrzlá
+  zem. Původní ohnivá (`R`, `F`, `D`, `P`) v klientovi zůstala.
+- **Zvuky a hudba** bossů: tabulky `FILES` a `BOSS` v `addon/HeroDefense/Sounds.lua`.
+- Čísla kouzel pro dech a jména v logu: `HD_SPELL_BOSS_*` v `hd_defs.h`.
+
+### Co udělat po stažení
+
+1. Přeložit a nainstalovat server (`hd_boss.cpp`, `hd_defs.h`, `hd_gossip.cpp`). Nepřátele si databáze
+   přepíše při startu.
+2. **Přeložit klienta.** Se starým klientem by Pekelná salva, Pekelný plamen, oba dechy a zmrzlá zem
+   měly na zemi jen varovný obrazec bez efektu.
+3. Addon se zkopíruje sám (`Spustit klienta.bat`).
+4. Zmenšený klient s novými modely nepřátel: changelog 18.
+
+SQL prošlo na zkušební databázi (MariaDB, po `hd_01`, `hd_02`, `hd_20` a `hd_22`, dvakrát po sobě): každá
+vlna a skupina má šablonu se skriptem `hd_enemy` a každý vzhled řádek v `creature_model_info`. Zdrojáky
+serveru prošly kontrolou překladačem (clang, jen syntaxe), addon `luac`, klient `cargo check`. Modely,
+efekty a zvuky jsou ověřené v DBC 3.3.5a. **Ve hře neověřeno**, nikdo to neviděl ani neslyšel.
+
+### Co ve hře zkoušet
+
+- Tester, skok na vlny 11 až 19 a 21 až 29: nepřátelé se objeví, jdou po trase, mají přiměřenou
+  velikost, zbraň v ruce a animaci chůze a útoku. Gargoyly a Val'kyr jdou po zemi (nelétají).
+- Vlny s rozpadem (18, 23, 24): z padlého vzniknou menší kusy téhož modelu.
+- Léčitelé (Gan'arg Tinkerer, Val'kyr) a štítonoši (Eredar Warder, Vargul Runecaster): léčení a štít
+  jsou vidět jako dřív.
+- Boss 20: velikost na dráze a v aréně, zelené koule a výbuchy salvy, zelené plameny, miny, hoření při
+  přehřátí, roh na začátku a hudba (`/hdmusic 20`).
+- Boss 30: velikost (křídla), dech z tlamy a led ve výseči, zmrzlá zem (ubírá jako dřív ohnivá louže),
+  Hluboký dech a přelet, Mláďata, hlas na začátku a hudba (`/hdmusic 30`).
+- Zvuky mechanik na zkoušku: `/hdsound BossRockets`, `BossFlame`, `BossOverheat`, `BossBreath`,
+  `BossDeep`, `BossWhelps`.
+
+## 2. 12. 2026 (16) – Adam: modely jednotek z TBC a WotLK, vylepšení je vidět
+
+### Co se změnilo
+
+Třetí fáze úprav vzhledu z dat 3.3.5a (backlog 20). Mění se jen vzhled a velikost jednotek: ceny,
+poškození, životy, schopnosti ani zbraně v rukou se nemění.
+
+- **V každé z 36 linií má každá úroveň (T1, T2, T3A, T3B) jiný model nebo jinou barvu modelu.**
+  Dřív měly některé linie na všech úrovních stejný model a lišily se jen velikostí (wisp, chiméra,
+  frost wyrm, wight).
+- **Vylepšení je znát:** vyšší úroveň má těžší zbroj, jinou barvu, nebo jiný model, a je o něco větší
+  (postavy T2 +8 %, T3 +16 %).
+- Kde to šlo, je model z TBC nebo WotLK. Kopírovat model a přebarvovat ho v klientovi nebylo potřeba:
+  pro každou úroveň se v datech 3.3.5a našel jiný model nebo jiná barva.
+- **Dvě přejmenování** (jméno sedí k novému modelu): Mrazivá studna → **Mrazivá víla**, Jedová
+  studna → **Jedovatá dryáda**.
+
+**Opravené velikosti a modely** (rozbil je převod z 1.12, čísla vzhledů ukazují v 3.3.5a jinam nebo
+mají jiné měřítko):
+
+- Massive Abomination byla vysoká 18 yardů (vzhled Patchwerka má v datech měřítko 4), teď 5,4.
+- Těžební stroj se ukazoval jako bažinná příšera a Krvavá pila jako vzdušný elementál. Teď sklízecí
+  golem a shredder v jiné barvě.
+- Bouřný a Jedový jezdec (wyverna široká 12,7 yardu, teď 8,5), Hadí stráž a Břitvoocas (naga vysoká
+  5 až 6 yardů, teď 3,4), několik murloků (některé T2 a T3 byly menší než T1, jiné 3 yardy vysoké).
+
+| Linie (T1 → T2 → T3A / T3B) | Vzhled |
+|---|---|
+| **Human** | |
+| Puškař → Ostrostřelec → Odstřelovač / Kulometčík | trpaslík z Valiance Keep → lovec wyrmů 7. legie → střelec ze Skybreakeru / puškař ze Skybreakeru |
+| Kněz → Biskup → Světice / Inkvizitor | léčitel Argent Crusade → vikář ze Skybreakeru → vikářka ze Skybreakeru / inkvizitor 7. legie |
+| Mechano-tank → Parní tank → Obléhací stroj / Plamenomet | pavoučí tank z WotLK (zelený) → parní tank z Ironforge → obléhací stroj z Wintergraspu / pavoučí tank (červený) |
+| Kapitán → Velitel → Ochránce / Generál | důstojník z Valiance Keep → velitel čety ze Skybreakeru → Vindicator ze Skybreakeru / vrchní velitel 7. legie |
+| Mág bouře → Arcimág bouře → Kritický mág / Bouřlivec | mág Kirin Tor → bojový mág Kirin Tor → arcimág Pentarus / arcimág Koreln |
+| Mrazivý mág → Ledový mág → Mrazík / Ledová bouře | čarodějka z Dalaranu → mágyně Kirin Tor → arcimágyně Modera / čarodějka ze Skybreakeru (celá linie jsou ženy, od mágů bouře se liší na první pohled) |
+| Šermíř → Mistr meče → Duelant / Berserker | pěšák z Valiance Keep → pěšák 7. legie → Dreadblade ze Skybreakeru / seržant ze Skybreakeru |
+| **Night Elf** | |
+| Sentinel → Elitní Sentinel → Strážkyně měsíce / Stopařka | strážkyně ze Stars' Rest → strážkyně 7. legie → hierofantka ze Skybreakeru / hraničářka Aliance |
+| Wisp → Pradávný wisp → Mrazivá víla / Jedovatá dryáda | wisp → červený wisp → ledová nymfa z Northrendu / zkažená dryáda |
+| Lovkyně → Lovkyně s glévou → Dvojitá gléva / Rotující gléva | lovkyně → strážkyně z Northrendu → velitelka (Saia Azuresteel) / strážkyně vězení (Warden) |
+| Moonkin → Moonkin bojovník → Zatmění / Hvězdný déšť | moonkin forma druida → moonkin forma taurena → divoký owlbeast / zuřivý owlbeast |
+| Treant → Starý treant → Strážce háje / Jedovatý treant | treant → uschlý treant → krystalový prastarý ochránce z Crystalsong Forest / nemocný treant |
+| Chiméra → Dospělá chiméra → Kyselinová chiméra / Bouřná chiméra | chiméra → fialová chiméra z Outlandu → zelená chiméra z Outlandu / ledová chiméra |
+| Medvědí druid → Druid drápů → Zuřivý medvěd / Druid Cenaria | medvědí forma druida → černá → fialová / Keeper of the Grove |
+| **Orc** | |
+| Vrhač seker → Berserker vrhač → Krvavý vrhač / Jedovatý vrhač | troll → vrhač seker Kor'kronu → lesní troll Amani / ledový troll Drakkari |
+| Šaman → Starší šaman → Šaman země / Šaman krve | věštkyně Kor'kronu → Far Seer → tauren Kor'kronu / šaman v Thrallově zbroji |
+| Golem → Těžký golem → Lávový golem / Rozbíječ | kamenný golem → železný golem z Northrendu → lávový golem / železný golem s dělem |
+| Temný mág → Mág stínů → Mág smrti / Pán duchů | černokněžník Blackrocku → fel ork (Shadowmoon Summoner) → nekrolyt Kor'kronu (nemrtvý) / velký černokněžník Nethekurse |
+| Grunt → Blademaster → Mistr čepele / Krvavý berserker | strážce Warsongu → Mag'har → zbroj Garroshe / Kor'kron Reaver |
+| Tauren → Tauren válečník → Náčelník / Ničitel | tauren → strážce karavan Warsongu → zbroj Cairna / taunka Kor'kronu |
+| Wind Rider → Elitní jezdec → Bouřný jezdec / Jedový jezdec | wyverna → obrněná wyverna → modrá obrněná (Kor'kron) / žlutě obrněná |
+| **Undead** | |
+| Skeletal Warrior → Reaver → Commander / Berserker | kostlivec → kostlivec z Northrendu → kostěný strážce (model Lorda Marrowgara, zmenšený) / červený kostlivec |
+| Necromancer → Elite Necromancer → Gul'dan / Kel'Thuzad | nekromant → nekromant z Northrendu (zelený) → Gul'dan / Kel'Thuzad |
+| Banshee → Elite Banshee → Cursed Spirit / Vengeful Spirit | banshee → fialová banshee → krvavý stín (Soul Horror) / zelená banshee z Northrendu |
+| Abomination → Huge → Massive / Rotting Abomination | abominace → modrošedá → šedá (Patchwerk) / černozelená |
+| Flesh Hurler → Flesh Giant → Rotting Flesh Giant / Burning Flesh Titan | wight → masový obr (Grobbulus) → modrozelený masový obr / Thaddius |
+| Dark Priest → Elite Dark Priest → Dark Cleric / Undead Bishop | tři nemrtví kněží, každý v jiném rouchu / nekrolord z Naxxramasu (fialový) |
+| Young Frost Wyrm → Frost Wyrm → Dark Frost Wyrm / Chilling Frost Wyrm | mládě frost wyrma → wyrm bez ledu (Teribus) → červený wyrm z Northrendu / Sapphiron |
+| **Murlok** | |
+| Síťař → Lovec → Lovec do sítí / Ostnatá síť | murlok zelený → oranžový → modrý / bílý |
+| Věštec → Starší věštec → Přílivový věštec / Věštec hlubin | murlok modrý → bílý → gorlok ze Sholazar Basin světle modrý / černý |
+| Jedovatec → Plíživec → Paralyzér / Morový plíživec | murlok modrý → šedý → oranžový / šedý gorlok |
+| Harpunář → Starý harpunář → Trojzubec / Lovec přílivu | murlok zelený → šedý → modrý / červený gorlok |
+| Přivolávač přílivu → Přílivový šaman → Vodní smršť / Bouřný přivolávač | murlok zelený → bílý → modrý / žlutý gorlok |
+| Naga Myrmidon → Naga bojovník → Hadí stráž / Břitvoocas | naga → naga → naga z TBC ve zbroji / Naga Lord |
+| Naga Siréna → Naga čarodějka → Mořská čarodějnice / Siréna hlubin | siréna → siréna → naga z TBC ve zbroji / siréna |
+| **The Venture Co.** | |
+| Skřetí trhač → Těžký trhač → Těžební stroj / Krvavá pila | shredder → shredder z Wintergraspu → sklízecí golem / shredder z Wintergraspu v jiné barvě |
+
+Přivolaní pomocníci (Soldier, Shield Soldier, Swordsman, Kodo, Ent, Skeletal Archer, Infernal, TNT)
+mají vzhled jako dřív.
+
+### Jak to funguje
+
+- Každá varianta má v `tools/data/gen_units.js` vlastní `display` (číslo vzhledu
+  z `CreatureDisplayInfo.dbc`) a `scale`; z generátoru je `hd_20_jednotky.sql`, které modely zapíše do
+  `creature_template_model`. Server si soubor nahraje sám při startu.
+- Velikost je dopočítaná z dat klienta, ne odhadnutá: u postav (lidé, elfové, orkové, nemrtví kněží)
+  velikost rasy × 1 / 1,08 / 1,16 a děleno měřítkem, které má vzhled sám v datech; u tvorů a strojů
+  tak, aby měl model zadanou výšku nebo šířku v yardech (rozměr z `CreatureModelData.dbc`). Proto
+  jsou čísla `scale` nekulatá.
+- Každý vzhled má řádek v `creature_model_info` (bez něj by se jednotka nepostavila). U tří vzhledů
+  server náhodně střídá dvojici (`DisplayID_Other_Gender`): Tauren T1 je býk nebo kráva a Necromancer
+  T1 má dvě tváře (obojí jako dřív), Krvavý vrhač dvě podoby téhož trolla. Mágové Kirin Tor mají
+  vzhledy bez této vazby, jinak by si mág bouře a mrazivý mág T1 mohli být k nerozeznání.
+
+### Co udělat po stažení
+
+1. Server: stačí restart, jednotky si databáze přepíše při startu (`hd_20_jednotky.sql`). Překládat
+   kvůli této fázi není potřeba (C++ se neměnilo); změny 14 a 15 překlad chtějí.
+2. Klient: plný klient 3.3.5a všechny modely má. **Zmenšený klient** s novými modely jednotek:
+   changelog 18.
+
+Generátor proběhl a všech 144 vzhledů je ověřených v `CreatureDisplayInfo.dbc`, `CreatureModelData.dbc`
+a v `creature_model_info`. **Ve hře neověřeno**, modely nikdo neviděl: vybrané jsou podle jmen
+modelů, textur a NPC, která je nosí.
+
+### Co ve hře zkoušet
+
+- `DEV;build` nebo zátěžový test se všemi liniemi: každá jednotka se postaví, stojí na zemi (ne
+  v ní ani nad ní), má zbraň v ruce a přiměřenou velikost vedle hrdiny. Vylepšení T1 → T2 → T3 je
+  na první pohled znát.
+- Zvlášť: Skeletal Commander (kostěný strážce), Burning Flesh Titan, Kel'Thuzad a frost wyrmové
+  (velké modely, jestli nezakrývají sousední pole), Obléhací stroj, Mrazivá víla a Jedovatá dryáda.
+- Jednotky s jiným typem modelu než dřív (gorlokové, víla, dryáda, kostěný strážce, sklízecí golem,
+  obléhací stroj): animace útoku a sesílání. Když model animaci nemá, jednotka při útoku jen stojí;
+  takový model vyměníme.
+- Stopa jednotky na mřížce a výběr kliknutím u větších modelů.
+
+## 2. 12. 2026 (15) – Adam: efekty kouzel z 3.3.5a (střely jednotek, léčení, zmrazení, Earth Shield)
+
+### Co se změnilo
+
+Druhá fáze úprav vzhledu z dat 3.3.5a (backlog 19). Mění se jen vzhled: poškození, léčení, dosahy
+ani časy útoků se nemění. Kde 3.3.5a hezčí efekt nemá, zůstal původní.
+
+**Střely jednotek** (dřív většinou šíp z Multi-Shot nebo balvan):
+
+| Jednotky | Nová střela |
+|---|---|
+| Puškař, Ostrostřelec, Kulometčík | kulka (Shoot Gun) |
+| Odstřelovač | Kill Shot |
+| Strážkyně měsíce / Stopařka | ledový šíp / ohnivý šíp (Sentinel a Elitní Sentinel obyčejný šíp) |
+| Lovkyně, Lovkyně s glévou, Rotující gléva | gléva nočních elfů (dřív sekera) |
+| Dvojitá gléva | Illidanova válečná gléva |
+| Mechano-tank, Parní tank | střela obléhacího tanku s oblakem prachu |
+| Obléhací stroj, Lávový golem | hořící koule (Demolisher z Wintergraspu) |
+| Plamenomet | střela goblinského děla s výbuchem |
+| Golem, Těžký golem, Rozbíječ | kámen, který se při dopadu rozletí |
+| Inkvizitor | světelná střela Penance (dřív záblesk Smite bez střely) |
+| Mág smrti / Pán duchů | Death Coil / duch z Haunt |
+| Gul'dan | Chaos Bolt |
+| Banshee, Elite Banshee, Cursed Spirit, Vengeful Spirit | duch z Haunt (dřív Shadow Bolt) |
+| Flesh Hurler, Flesh Giant, Rotting Flesh Giant | morový sud |
+| Burning Flesh Titan | Pyroblast |
+| Síťař a jeho vylepšení | oštěp (dřív kámen bez viditelné střely) |
+| Harpunář a jeho vylepšení | harpuna |
+
+**Ostatní:**
+
+- **Starfall** (Strážkyně měsíce, Hvězdný déšť): padající hvězdy ze Starfall 3.3.5a (dřív záblesk
+  Starfire).
+- **Léčení léčitelů podle rasy:** Human Penance (světelná střela k léčenému), Night Elf Nourish, Orc
+  Healing Wave, Undead duše z Haunt, Murlok Riptide. Dřív všichni Lesser Heal.
+- **Zmrazení** (Frost Nova hrdiny i jednotek, pasti, talenty, Chilling Frost Wyrm): nepřítel je
+  v ledovém bloku z Deep Freeze (dřív led u nohou).
+- **Earth Shield Shamana:** kameny kroužící kolem cíle a správné jméno aury (dřív bublina a jméno
+  Power Word: Shield).
+- **Flesh explosion abominací:** Corpse Explosion z 3.3.5a.
+- **Hrdinové:** Last Stand má efekt (v datech žádný neměl, bere Enraged Regeneration), Shield Wall
+  štíty ze Shield Block místo záblesku obranného postoje. Ostatní kouzla hrdinů už efekty 3.3.5a
+  mají: klient je bere z čísla kouzla a 3.3.5a je u všech ranků sjednotilo, takže hezčí verze
+  téhož kouzla v datech není.
+
+### Jak to funguje
+
+- Střely a Starfall jsou čísla kouzel v `tools/data/gen_units.js` (`proj`, `spell` schopnosti), ze
+  kterých klient bere jen vizuál; z generátoru je `hd_20_jednotky.sql`. Vybraná jsou jen kouzla bez
+  řádku `SpellMissile` (balistická střela by chtěla v paketu míření, které server neposílá)
+  a u fyzických jednotek fyzická (podle školy kouzla jednotka hází, nebo sesílá).
+- Rychlost nových obléhacích střel a Illidanovy glévy je přepsaná na rychlost střel, které
+  nahradily (`HD_SPELL_SPEEDS` v `hd_spells.cpp` a stejná tabulka v klientovi
+  `benilla-formats/src/spells/hero_defense.rs`), aby zásah přišel stejně jako dřív. Ostatní nové
+  střely mají rychlost z dat (kulka 30 jako šíp, Kill Shot, Penance a šípy 40, oštěp 18, harpuna 20).
+- Léčení: `HdUnitHealSpell(linie)` v `hd_defs.h` (rasa = linie / 7), volá ho `hd_towerAI::Heal`.
+- Zmrazení a Earth Shield jsou neškodné aury (`HD_VISUAL_FREEZE` 44572, `HD_VISUAL_EARTH_SHIELD`
+  974, obě v `HD_VISUAL_AURAS` serveru); klient jim v `hero_defense.rs` dává jméno a popisek.
+- Efekty kouzel hrdinů: tabulka `HD_SPELL_VISUALS` v klientovi (`hero_defense.rs`) přepíše řádek
+  `SpellVisual` kouzla.
+
+### Co udělat po stažení
+
+1. Přeložit a nainstalovat server. Jednotky si databáze přepíše při startu (`hd_20_jednotky.sql`).
+2. **Přeložit klienta** (`cargo build` nebo `Aktualizovat WotLK.bat`): tabulky rychlostí střel, aur
+   a efektů hrdinů jsou v něm. Se starým klientem by obléhací střely a Illidanova gléva letěly jinak
+   rychle, než počítá server (zásah dřív nebo později než dopad), a zmrazení a Earth Shield by měly
+   původní jméno aury.
+3. Zmenšený klient všechny modely efektů kouzel má, kvůli této fázi ho znovu vyrábět není potřeba.
+
+Zdrojáky modulu prošly kontrolou překladačem (clang, jen syntaxe, všech 35 souborů), `benilla-formats`
+prošel `cargo check`. Všechna čísla kouzel a jejich efekty jsou ověřené v `Spell.dbc`,
+`SpellVisual.dbc` a `SpellVisualKit.dbc` 3.3.5a. **Ve hře neověřeno**, efekty nikdo neviděl.
+
+### Co ve hře zkoušet
+
+- Zátěžový test nebo stavba jednotek z tabulky výše: střela je vidět, letí od jednotky k cíli
+  a zásah přijde s dopadem. Zvlášť tanky a golemové (přepsaná rychlost) a Síťař (dřív bez střely).
+- Jednotka u střelby dělá stejnou animaci jako dřív (střelci hází nebo střílí, mágové sesílají).
+- Léčitelé všech pěti ras: efekt léčení je vidět na léčeném.
+- Zmrazení (Mrazík, Frost Nova mága, Frost Trap s talentem): ledový blok sedí na nepříteli a zmizí
+  s koncem zmrazení. Velikost bloku u malých a velkých nepřátel.
+- Earth Shield Shamana, Last Stand a Shield Wall Warriora.
+
+## 2. 12. 2026 (14) – Adam: zvuky vlny a bossů, hudba při bossovi, Healing Wave jako Chain Heal
+
+### Co se změnilo
+
+První fáze úprav vzhledu a zvuku z dat 3.3.5a (backlog 19 až 22 popisuje zbytek).
+
+- **Posledních 10 s stavební fáze:** zvuk kontroly připravenosti (ready check).
+- **Začátek vlny:** válečný roh.
+- **Začátek boje s bossem:** řev bosse a hudba boje, každému bossovi jiná. Hraje dokola, dokud boss
+  nepadne nebo nedojde k hradu.
+
+  | Vlna | Boss | Řev | Hudba |
+  |---|---|---|---|
+  | 10 | Velký kodo | kodo | Zul'Aman, bubny boje (`ZA_zulaman_BTL11`) |
+  | 20 | Goblinský drtič | drtič | Ulduar, boj před branami (`ur_ulduarraidextaction01`) |
+  | 30 | Černý drak | drak | Icecrown Citadel, Sindragosa (`ir_sindragosa`) |
+
+- **Mechaniky bossů mají zvuk** na začátku varování: Charge (rozběh), Slam (otřes), Boulder Shower
+  (dopad balvanu), Raketová salva, Plamenomet, Miny (výstřel moždíře), Přehřátí (parní píšťala),
+  Ohnivý dech, Hluboký dech (dračí řev), Dráčata.
+- **Healing Wave Restoration Shamana vypadá jako Chain Heal:** jeden léčivý paprsek od šamana na
+  nejvíc zraněného a dál z cíle na cíl přes všechny léčené. Dřív měl každý cíl jen záblesk.
+- `/hdsound jméno` zahraje zvuk na zkoušku (`Ready`, `Wave`, `BossCharge`…), `/hdmusic 10` (20, 30)
+  pustí hudbu bosse, `/hdmusic` ji vypne.
+
+### Jak to funguje
+
+- Zvuky: server pošle `SND;jméno` (`HdGame::Sound` všem hráčům hry; mechaniky bossů hrdinům
+  v dosahu, `HdBossSound` v `hd_boss.cpp`). Addon (`Sounds.lua`) má tabulku jméno → soubor v datech
+  hry a přehraje ho `PlaySoundFile`; jméno mimo tabulku je dál vlastní WAV ze složky `Sounds`.
+- Boss: addon čte stav hry (`S;…`, pole boss a číslo vlny). Když boss běží, pustí `PlayMusic`
+  s hudbou podle čísla vlny a zahraje řev; když boss skončí, zavolá `StopMusic`. Server kvůli hudbě
+  neposílá nic, takže ji vypne každý konec bosse (smrt, hrad, konec hry) i odchod z oblasti hry
+  (5 s bez stavu hry). Hlasitost řídí posuvník Hudba.
+- Healing Wave: `HdSendSpellGoChain` (`hd_compat.cpp`) pošle jeden `SMSG_SPELL_GO` kouzla Chain Heal
+  (1064) se seznamem léčených v pořadí; klient mezi nimi nakreslí paprsek (kouzlo má v `SpellVisual`
+  řetězový efekt). Léčení a jeho zápis v logu zůstávají Healing Wave.
+- Cesty ke zvukům a hudbě jsou v `Sounds.lua` celé v jednom řetězci: nástroj zmenšeného klienta je
+  tam hledá a soubory nechá v datech. Všech 20 cest je v `SoundEntries.dbc` 3.3.5a.
+
+### Co udělat po stažení
+
+1. Přeložit a nainstalovat server. Klient se nepřekládá, addon se zkopíruje při `Spustit klienta.bat`.
+2. Hráči s balíčkem (11): bez nového addonu neuslyší nic z toho. S novým addonem a starým zmenšeným
+   klientem uslyší zvuky z `Sound\Spells` a `Sound\Interface`, které má celé (ready check, roh,
+   většina mechanik), a nejspíš i řev bossů (zvuky tvorů hry v něm jsou). Hudbu bossů, parní píšťalu
+   a moždíř až se znovu vyrobeným zmenšeným klientem (backlog 22). Hráč s plnou instalací má vše.
+
+Zdrojáky modulu prošly kontrolou překladačem (clang, jen syntaxe, všech 35 souborů), `Sounds.lua`
+kontrolou `luac`. Celý server přeložený nebyl. **Ve hře neověřeno**, zvuky a hudbu nikdo neslyšel:
+vybrané jsou podle názvů v datech.
+
+### Co ve hře zkoušet
+
+- `/hdmusic 10`, `/hdmusic 20`, `/hdmusic 30`, `/hdmusic`: hraje hudba, je slyšet a jde vypnout.
+  `/hdsound Ready`, `/hdsound Wave` a `/hdsound BossCharge` až `BossWhelps`: zvuk se hodí a není moc
+  hlasitý ani tichý.
+- Hra: zvuk 10 s před vlnou, roh na začátku vlny. Po READY všech hráčů jen roh.
+- Boss (vlna 10, 20, 30): řev a hudba na začátku, zvuky mechanik, hudba skončí se smrtí bosse
+  i když boss dojde k hradu. Běžná hudba oblasti se pak vrátí.
+- Restoration Shaman: Healing Wave kreslí paprsek přes všechny léčené, hodnoty léčení jako dřív.
+
 ## 2. 12. 2026 (13) – Adam: boss jde po nejbližším hrdinovi, Taunt Warriora platí i na bosse
 
 ### Co se změnilo
