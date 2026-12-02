@@ -3,6 +3,134 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 2. 12. 2026 (13) – Adam: boss jde po nejbližším hrdinovi, Taunt Warriora platí i na bosse
+
+### Co se změnilo
+
+Bod 70 společného backlogu (`HERO_DEFENSE_BACKLOG.md` verze 1.12) podle Adamova upřesnění z 2. 12.:
+boss nejde po hrdinovi s nejvyšším poškozením, ale vždy po nejbližším. Platí pro všechny tři bosse
+(vlny 10, 20 a 30).
+
+- **Boss jde vždy po nejbližším hrdinovi.** Do 60 yardů od sebe si vybere nejbližšího živého hrdinu
+  a jde po něm. Když se k němu jiný hrdina dostane aspoň o 3 yardy blíž, přejde na něj. Když v dosahu
+  žádný hrdina není, jde dál po cestě k hradu.
+- **Boss už cíl „neresetuje“.** Dřív po každé své schopnosti (Charge, Slam, kameny…) cíl pustil
+  a nový hledal jen do 15 yardů; hrdina, který stál dál (typicky střelec nebo ten, kdo uhnul ze
+  značky), ho ztratil a boss odešel k hradu. Teď mu cíl po schopnosti zůstává.
+- **Taunt Warriora platí i na bosse.** Challenging Shout drží bosse na Warriorovi 12 s bez ohledu na
+  to, kdo je blíž (s vylepšením Trvání déle). Na bossovi je po tu dobu vidět ikona kouzla
+  s odpočtem. Po skončení jde boss zase po nejbližším hrdinovi. Dřív výkřik na bosse neplatil vůbec.
+- **Jednotek si boss nevšímá.** Do boje s bossem chodí jen hrdinové (od 17. 11.), v kódu ale zůstalo
+  hledání jednotek a provokace tankových jednotek a vojáků. Boss teď útočí jen na hrdiny a jednotky
+  ho nevyprovokují. Pomocníků bosse (dráčata) se změna netýká.
+- **Hrdinu v aréně boss nechá být.** Hrdina na plošině nebo rampě kterékoli arény pro bosse není cíl:
+  boss patří na pláň u hradu a na svou cestu, do arény by šel skálou. Dřív šel za hrdinou kamkoli.
+
+### Jak to funguje
+
+- `hd_enemyAI::BossTarget` (`hd_enemy.cpp`): hrdina, se kterým má boss právě bojovat. Nejdřív ten,
+  kdo ho vyprovokoval (`m_bossTaunter`, dokud běží `m_bossTauntMs`), jinak nejbližší do
+  `HD_BOSS_AGGRO` (60 yd, stejně jako dosah mechanik `HD_BOSS_MECH_RANGE`). Současný cíl pustí, až
+  když je jiný hrdina aspoň o `HD_BOSS_SWITCH` (3 yd) blíž, jinak by si ho dva hrdinové u sebe
+  přehazovali každým krokem. Hrdina musí být živý, ve hře, do 60 yd a mimo oblast všech arén
+  (`HdArena::InArea`).
+- `UpdateFight`: u bosse se cíl každý tik porovná s `BossTarget`; když vyjde jiný hrdina nebo nikdo,
+  starý cíl pustí a nového převezme stejnou cestou jako po boji (`FindTarget` u bosse vrací
+  `BossTarget`). Vodítko boss nemá (`HD_BOSS_LEASH` zrušeno, `HD_BOSS_AGGRO` 15 → 60).
+- `HdBossMechanics::Finish` (`hd_boss.cpp`) už nemaže `m_fightTarget`; po cestě k hradu pošle bosse,
+  jen když žádný cíl nemá.
+- Taunt: `HD_HE_TAUNT` (`hd_enemy_effects.cpp`) u bosse volá `Taunt(hrdina, HD_BOSS_TAUNT_MS)`
+  (12 000 ms, násobí se vylepšením Trvání) a auře kouzla na bossovi nastaví stejnou dobu, aby
+  ikona s odpočtem seděla. Čas provokace běží i během mechanik bosse. `HdEnemyTaunt` jednotek
+  a vojáků předává dobu 0 a boss ji ignoruje.
+
+### Co udělat po stažení
+
+Přeložit a nainstalovat server. Databáze ani klient se nemění.
+
+Popis kouzla Challenging Shout v klientovi dál říká „Nepratele do 10 yd utoci 6 s jen na tebe“;
+o bossovi (12 s) v něm nic není. Popis je v `tools/data/spells.csv` a v generovaném souboru klienta,
+změna znamená pustit generátor kouzel a přeložit klienta.
+
+Server přeložil a změny ve hře vyzkoušel Adam 2. 12. („funguje to“). Které z bodů níže přesně
+prošel, zapsané není.
+
+### Co ve hře zkoušet
+
+- Sólo: boss si hrdiny všimne z dálky (60 yd), po každé schopnosti jde dál po něm, i když hrdina
+  stojí dál než 15 yd.
+- Ve dvou: boss jde po bližším hrdinovi; když se hrdinové vymění (druhý přijde o víc než 3 yd blíž),
+  přejde na druhého.
+- Warrior: Challenging Shout do 10 yd od bosse ho na 12 s přetáhne, i když je druhý hrdina blíž; na
+  bossovi je ikona kouzla s odpočtem 12 s. Po skončení jde boss po nejbližším.
+- Hrdina, který vyběhne na rampu nebo do arény, přestane být cílem; když na pláni nikdo jiný není,
+  boss jde k hradu.
+- Dráčata Černého draka se chovají jako dřív.
+
+## 2. 12. 2026 (12) – Adam: XP za zabití jednotkami, uprchlíci u hradu, návrat do arény, přestávka 60 s a READY
+
+### Co se změnilo
+
+Z prvních her na Adamově serveru (1. 12.): body 66 až 69 a 71 společného backlogu
+(`HERO_DEFENSE_BACKLOG.md` verze 1.12). Bod 70 (aggro bosse) je v záznamu 13.
+
+- **XP i za nepřátele, které zabily jen jednotky (66, chyba).** Hrdina dostával XP jen za nepřátele,
+  které sám zasáhl, nebo ze kterých padl předmět. Za nepřítele, kterého zabily jen jeho jednotky,
+  nedostal nic (ve verzi 1.12 to fungovalo).
+- **Z uprchlíků nepadá kořist (67).** Nepřítel, který opustil arénu a jde k hradu, nedá žádný předmět
+  ani žeton přehození karet, ať ho zabije kdokoli. Boss má vlastní kořist, toho se to netýká.
+- **Po vlně zpět do arény (68).** Když padne poslední nepřítel vlny, hrdinové, kteří nejsou ve své
+  aréně (dobíjeli uprchlíky u hradu), se přenesou k východu své arény. Kdo ve své aréně je, zůstane
+  na místě. Padlý hrdina ožije ve své aréně jako dřív.
+- **Přestávka 60 s a tlačítko READY (69).** Stavební fáze před první vlnou i mezi vlnami trvá 60 s
+  (dřív 45 a 30 s). Pod lištou hradu je po dobu odpočtu tlačítko READY s počtem připravených
+  („READY 1 / 2“). Když ho zmáčknou všichni hráči online ve hře, další vlna začne hned. Druhý stisk
+  připravenost vezme zpět; jde to i příkazem `/hdready`. Ostatním se do chatu napíše, kdo je připraven.
+- **Goldy za uprchlíky celé majiteli arény (71).** Uprchlíka, kterého u hradu zabije spoluhráč, má
+  celého v goldech hráč, jehož aréně utekl (dřív napůl se zabijákem). Zabiják dostane jen XP.
+  Hláška: „Spoluhraci zabili tvych uprchliku: N, goldy za ne mas ty: +X g“.
+
+### Jak to funguje
+
+- **XP:** `Player::GiveXP` v AzerothCore s obětí nic nedá, když oběť nemá majitele kořisti
+  (`hasLootRecipient()`), tedy když do ní žádný hráč nedal poškození; jádro 1.12 tu podmínku nemá.
+  `CreditKill` (`hd_game_combat.cpp`) proto volá `GiveXP(xp, nullptr)`. Bez oběti hláška o XP
+  nejmenuje nepřítele a nepočítá se odpočatý bonus XP.
+- **Uprchlík** = `CreditKill` s `fromArena` (nepřítel není v aréně, `hd_enemyAI::JustDied`). Pak se
+  nevolá `RollLoot` a zabije-li ho hráč jiné arény, celé `bounty` jde majiteli arény a zabijákovi 0.
+  Majiteli se započítají jeho bonusy goldů, které nezávisí na místě zabití (talent, Zlodějův měšec),
+  Prosperity Spire a Hand of Midas ne. Kdo zabije svého uprchlíka sám, dostane goldy jako v aréně.
+- **Návrat do arény:** `ReturnHeroes(true)` na konci obyčejné vlny (`HdGame::Update`), jen hrdinové
+  mimo oblast své arény (`HdArena::InArea`). Po bossovi se dál vrací všichni (`ReturnHeroes()`).
+- **READY:** addon pošle `RD`, server si hráče zapíše do `m_ready` (`ToggleReady`) a všem pošle stav
+  `RD;ukázat;připraveno;hráčů;já` (`SendReady`, jinak každou sekundu s HUD). `HdGame::Update`
+  v odpočtu zkouší `AllReady()` (všichni hráči online ve hře) a spustí `StartWaveAt` bez oznámení
+  10 a 5 s. Se začátkem vlny se `m_ready` nuluje. Při pauze vlna nezačne. Addon: `Ready.lua`,
+  tlačítko `HeroDefenseReady` je dítě lišty hradu a bannery oznámení se řadí pod něj.
+- **60 s:** `hd_config` (`first_build_s`, `build_s`), soubor `hd_22_zmeny_wotlk_12.sql`; stejné jsou
+  i výchozí hodnoty v kódu.
+
+### Co udělat po stažení
+
+1. Přeložit a nainstalovat server. Databázi si server upraví při startu sám (`hd_22_zmeny_wotlk_12.sql`).
+2. Klienta není potřeba překládat. Addon se z modulu kopíruje při `Spustit klienta.bat`; hráči
+   s balíčkem (11) potřebují nový balíček nebo aktualizaci, jinak tlačítko READY neuvidí (zbytek
+   změn je na serveru a funguje i jim).
+
+Server přeložil a změny ve hře vyzkoušel Adam 2. 12. („funguje to“). Které z bodů níže přesně
+prošel, zapsané není.
+
+### Co ve hře zkoušet
+
+- Hrdina dostává XP i za nepřátele, které zabily jen jeho jednotky (stát stranou a nebít).
+- Nepřítel zabitý po opuštění arény nedá předmět; v aréně kořist padá jako dřív.
+- Uprchlík zabitý spoluhráčem: goldy celé majiteli arény (hláška po chvíli), zabiják jen XP.
+  Vlastní uprchlík zabitý u hradu: goldy jako v aréně.
+- Konec vlny: hrdina u hradu se přenese k východu své arény, hrdina ve své aréně zůstane stát.
+- Přestávka 60 s před první vlnou i mezi vlnami. Tlačítko READY je vidět jen při odpočtu, ukazuje
+  počet, druhý stisk ho vrátí; sólo spustí vlnu hned, ve dvou až po stisku obou.
+- Banner oznámení vlny se s tlačítkem READY nepřekrývá.
+
 ## 30. 11. 2026 (11) – František: balíček hry pro hráče
 
 ### Co se změnilo

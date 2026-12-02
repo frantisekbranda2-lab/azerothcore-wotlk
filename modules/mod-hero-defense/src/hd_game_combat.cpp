@@ -192,22 +192,25 @@ void HdGame::CreditKill(Unit* pKiller, Creature* pVictim, uint32 bounty, uint32 
         return;
     ++slot->kills;
 
-    // Uprchlik k hradu: polovina goldu hraci, jehoz arene utekl (zabije-li ho sam, dostane vse).
+    // Uprchlik k hradu, ktereho zabije spoluhrac (backlog 71): goldy dostane cele hrac, jehoz arene utekl,
+    // zabijak jen XP. Driv napul. Majiteli se pocitaji jeho bonusy goldu, ktere nezavisi na miste zabiti
+    // (talent, Zloduv mesec); Prosperity Spire a Hand of Midas ne. Kdo zabije sveho uprchlika sam, dostane
+    // vse jako v arene.
     if (fromArena != HD_ARENA_NONE && bounty && slot->arena != fromArena)
     {
-        uint32 const share = bounty / 2;
-        bounty -= share;
         for (HdPlayerSlot& owner : m_players)
             if (owner.arena == fromArena)
                 if (Player* pOwner = FindPlayer(owner.guid))
                 {
-                    uint32 const gold = HdGoldUp(share);
+                    uint32 const bonus = HdItems::Trinket(pOwner, HD_TR_POUCH) + HdTalents::Pct(owner.guid, HD_TE_GOLD);
+                    uint32 const gold = HdGoldUp(bounty + bounty * bonus / 100);
                     pOwner->ModifyMoney(int32(gold));
                     owner.goldEarned += gold;
                     std::pair<uint32, uint32>& acc = m_leakShare[owner.guid];
                     acc.first += gold;
                     ++acc.second;
                 }
+        bounty = 0;
     }
 
     // Odmena: goldy na stavbu vezi a XP (hrac leveluje jako ve WoW, kouzla uci Spell master).
@@ -216,8 +219,9 @@ void HdGame::CreditKill(Unit* pKiller, Creature* pVictim, uint32 bounty, uint32 
     if (!pPlayer)
         return;
     // Drop gearu do mrtvoly: sance podle XP za zabiti (pred bonusy vezi a talentu), hd_config.loot_xp.
-    // Boss ma vlastni loot s hodem mezi hraci (BossLoot, OnEnemyGone).
-    if (!pVictim || pVictim->GetGUID() != m_boss)
+    // Boss ma vlastni loot s hodem mezi hraci (BossLoot, OnEnemyGone). Z uprchlika k hradu nepadne nic,
+    // ani zeton prehozeni karet, at ho zabije kdokoli (backlog 67).
+    if (fromArena == HD_ARENA_NONE && (!pVictim || pVictim->GetGUID() != m_boss))
         RollLoot(pPlayer, pVictim, xp * m_config.xpPct / 100);
     // Trinkety (hd_items.h): Hand of Midas 10x goldy a XP, Presypaci hodiny (zabiti hrdinou) obnovi
     // cooldowny, Zloduv mesec goldy navic, Book of Knowledge XP navic.
@@ -260,8 +264,11 @@ void HdGame::CreditKill(Unit* pKiller, Creature* pVictim, uint32 bounty, uint32 
         }
         xp += xp * (std::min(pct, cap) + HdTalents::Pct(slot->guid, HD_TE_XP) + HdItems::Trinket(pPlayer, HD_TR_KNOWLEDGE)) / 100;
         xp = xp * m_config.xpPct / 100;     // hd_config.xp_pct
+        // Bez obeti (backlog 66): Player::GiveXP v AzerothCore s obeti nic neda, kdyz obet nema majitele
+        // koristi, tedy kdyz do ni zadny hrac nedal poskozeni. Nepritele, ktereho zabily jen jednotky,
+        // tak hrdina XP nedostaval (jadro 1.12 tu podminku nema). Hlaska o XP pak nepritele nejmenuje.
         if (xp)
-            pPlayer->GiveXP(xp, pVictim);
+            pPlayer->GiveXP(xp, nullptr);
     }
 }
 
@@ -385,7 +392,7 @@ void HdGame::FlushLeakShare()
     for (auto const& share : m_leakShare)
         if (Player* pPlayer = FindPlayer(share.first))
             HdNotice(pPlayer, "Spoluhraci zabili tvych uprchliku: " + std::to_string(share.second.second)
-                + ", tvuj podil +" + std::to_string(share.second.first / 10000) + " g");
+                + ", goldy za ne mas ty: +" + std::to_string(share.second.first / 10000) + " g");
     m_leakShare.clear();
 }
 

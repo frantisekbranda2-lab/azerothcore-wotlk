@@ -97,6 +97,12 @@ void HdGame::Update(uint32 const diff)
     // naprazdno).
     if (IsRunning() && !m_waveRunning && m_boss.IsEmpty() && m_nextWaveTimer >= 0 && AnyPlayerOnline())
     {
+        // Vsichni hraci online ve hre zmackli READY (backlog 69): dalsi vlna hned, bez oznameni 10 a 5 s.
+        if (AllReady())
+        {
+            StartWaveAt(m_nextWave);
+            return;
+        }
         int32 const before = m_nextWaveTimer;
         m_nextWaveTimer -= int32(diff);
         // Rychlost po konci vlny konci, kdyz odpocet ukaze 5 s.
@@ -149,6 +155,9 @@ void HdGame::Update(uint32 const diff)
     {
         // Stavebni faze do dalsi vlny a truhla (ne po zatezovem testu).
         m_nextWaveTimer = m_config.buildMs;
+        // Hrdinove, kteri dobijeli uprchliky u hradu, zpet do sve areny, at nemusi dobihat (backlog 68).
+        if (!m_stress.on)
+            ReturnHeroes(true);
         RefreshMarket(MarketWave());    // Cerny trh: nova nabidka na stavbu a dalsi vlnu
         WaveEndSpeed();                 // 3x rychlost vsem hrdinum do 5 s pred dalsi vlnou
         std::string const tail = " Stavba: dalsi vlna za " + std::to_string(m_config.buildMs / IN_MILLISECONDS) + " s";
@@ -383,6 +392,7 @@ char const* HdGame::StartGame()
     m_waves = 0;
     m_nextWave = 0;
     m_nextWaveTimer = m_config.firstBuildMs;   // prvni stavebni faze
+    m_ready.clear();
     WaveEndSpeed(true);     // 3x rychlost i pred prvni vlnou (k obchodnikovi a po arene), jako mezi vlnami
     InitCastle();
     Announce("Hra zacina! Hracu: " + std::to_string(m_players.size()) + ". Stavba: prvni vlna za "

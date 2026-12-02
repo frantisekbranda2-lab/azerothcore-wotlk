@@ -622,7 +622,7 @@ lines.leak:SetTextColor(1, 0.3, 0.3)
 
 -- Banner stoji pod nejnizsim videtelnym z: lista hradu, panel bosse, hlasovani o pauze. Mimo hru
 -- (nic z toho neni videt) nahore uprostred.
-local NOTICE_ANCHORS = { "HeroDefenseBar", "HeroDefenseBossBar", "HeroDefensePauseVote" }
+local NOTICE_ANCHORS = { "HeroDefenseBar", "HeroDefenseReady", "HeroDefenseBossBar", "HeroDefensePauseVote" }
 local function PlaceNotice()
     local anchor, bottom = nil, nil
     for _, name in pairs(NOTICE_ANCHORS) do

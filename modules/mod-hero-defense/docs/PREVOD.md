@@ -395,6 +395,9 @@ Sedm háčků událost nemá a volá je přímo jádro forku. Ukazatele jsou def
   `playercreateinfo_item` ji řádky s množstvím −1 vyřazuje a přidává výbavu hry
   (`hd_13_startovni_vybava.sql`). Modul bere startovní výbavu hrdiny z této tabulky; bez těch řádků
   hrdina po startu hry neměl nic. Startovní kouzlo class je v `playercreateinfo_spell_custom`.
+- **XP za zabití:** `Player::GiveXP` s obětí nedá nic, když oběť nemá majitele kořisti (žádný hráč do
+  ní nedal poškození); vmangos tu podmínku nemá. Nepřátele často zabijí jen jednotky, hra proto volá
+  `GiveXP(xp, nullptr)` (changelog 12).
 - **Dosah kořisti:** ve vmangos měl hráč o 4 yardy delší dosah na mrtvolu (klient a server ji
   měřily jinak). Tady se nepřeváděl; AzerothCore počítá dosah i s velikostí obou jednotek. Když
   hrdina u mrtvoly jen poklekne bez okna, je potřeba dosah přidat.

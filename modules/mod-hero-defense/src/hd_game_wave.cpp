@@ -119,7 +119,8 @@ void HdGame::StartWaveAt(size_t index)
         return;
     HdWaveInfo const& wave = m_waveTable[index];
     m_nextWaveTimer = -1;
-    StopWaveEndSpeed();     // vlna spustena driv nez odpocet dobehl na 5 s (Tester, hlasovani)
+    m_ready.clear();        // READY plati jen pro jednu stavebni fazi
+    StopWaveEndSpeed();     // vlna spustena driv nez odpocet dobehl na 5 s (Tester, READY)
     HdLogEvent("Vlna %u%s: %s", uint32(index + 1), wave.boss ? " (boss)" : "", wave.name.c_str());
     DespawnLootCorpses();   // nevylootene mrtvoly z minule vlny pryc
     if (IsRunning())
@@ -465,7 +466,7 @@ void HdGame::LogWave()
     }
 }
 
-void HdGame::ReturnHeroes()
+void HdGame::ReturnHeroes(bool outsideOnly)
 {
     for (HdPlayerSlot const& slot : m_players)
     {
@@ -475,6 +476,8 @@ void HdGame::ReturnHeroes()
         if (!pPlayer || !pPlayer->IsAlive() || pPlayer->IsInFlight())
             continue;
         HdArena& arena = m_arenas[slot.arena];
+        if (outsideOnly && arena.InArea(pPlayer->GetPositionX(), pPlayer->GetPositionY()))
+            continue;
         HdPoint const p = arena.CellToWorld(HdGrid::ExitCell());
         pPlayer->NearTeleportTo(p.x, p.y, p.z + 0.5f, arena.GetDirection());
     }

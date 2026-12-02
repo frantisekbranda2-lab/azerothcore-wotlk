@@ -17,6 +17,7 @@ Spellbook.lua
 Unit.lua
 Blizzard.lua
 Pause.lua
+Ready.lua
 Meter.lua
 Procs.lua
 Sounds.lua

@@ -288,15 +288,17 @@ void HdBossMechanics::Finish()
         m_game->ClearTelegraph(m_shapeId);
     m_shapeId = 0;
 
-    // Zpet do boje a po ceste k hradu (dalsi cil si boss najde sam).
+    // Zpet do boje: cil bossovi zustava (backlog 70, driv ho po kazde mechanice pustil a hrdinu dal nez
+    // 15 yd uz nenasel), pohyb za nim znovu posle UpdateFight. Bez cile dal po ceste k hradu.
     Creature* me = Boss();
     if (a.kind == HD_BA_CHARGE || a.kind == HD_BA_DEEP)
         me->SetSpeed(MOVE_RUN, m_savedSpeed);
     if (me->IsAlive())
     {
-        m_ai->m_fightTarget.Clear();
         m_ai->m_chasing = false;
-        m_ai->ResumePath();
+        m_ai->m_chaseTimer = 0;
+        if (m_ai->m_fightTarget.IsEmpty())
+            m_ai->ResumePath();
     }
 }
 

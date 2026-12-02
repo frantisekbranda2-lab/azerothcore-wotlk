@@ -547,8 +547,8 @@ namespace HeroDefense
     {
         // Stavebni faze: cas na stavbu pred prvni vlnou a mezi vlnami (po zabiti posledniho
         // nepritele ve vsech arenach). Zadne tlacitko "ready", jen cas.
-        uint32 firstBuildMs = 45000;
-        uint32 buildMs = 30000;
+        uint32 firstBuildMs = 60000;
+        uint32 buildMs = 60000;
         // Goldy, se kterymi hrac zacina hru (copper, 10000 = 1 gold). Ve hre se z nich stavi veze.
         uint32 startMoney = 300000;
         // false = veze se stavi jen ve stavebni fazi, ne behem vlny.
@@ -952,9 +952,14 @@ namespace HeroDefense
     // Frost Trap: zamrzla zem (Frost Trap Aura) pod nejblizsiho nepritele do HD_EXPLOSIVE_TRAP_RANGE yd.
     static uint32 const HD_SPELL_FROST_TRAP = 13809;
     static uint32 const HD_SPELL_FROST_TRAP_EFFECT = 13810;
-    static float const  HD_BOSS_REACH            = 7.0f;  // boss je velky: dosah rany a aggro vetsi
-    static float const  HD_BOSS_AGGRO            = 15.0f;
-    static float const  HD_BOSS_LEASH            = 30.0f;
+    static float const  HD_BOSS_REACH            = 7.0f;  // boss je velky: dosah rany vetsi
+    // Boss jde vzdy po nejblizsim hrdinovi do HD_BOSS_AGGRO (stejne daleko jako mechaniky), jednotek si
+    // nevsima a voditko nema (backlog 70). Na jineho hrdinu prejde, az kdyz je aspon o HD_BOSS_SWITCH bliz
+    // (dva hrdinove u sebe by si ho jinak prehazovali kazdym krokem). Provokace hrdiny (Challenging Shout)
+    // ho drzi HD_BOSS_TAUNT_MS, s vylepsenim Trvani dele; pak zas nejblizsi hrdina.
+    static float const  HD_BOSS_AGGRO            = 60.0f;
+    static float const  HD_BOSS_SWITCH           = 3.0f;
+    static uint32 const HD_BOSS_TAUNT_MS         = 12000;
     static float const  HD_BOSS_MECH_RANGE       = 60.0f; // mechaniky bossu jen na hrdiny do teto vzdalenosti
     static float const  HD_BOSS_ROCK_SPREAD      = 25.0f; // nahodne kameny do teto vzdalenosti od bosse
     static uint32 const HD_HERO_RESPAWN_MS       = 10000; // padly hrdina ozije u vychodu sve areny na konci kola (ve stavebni fazi po tomto case)

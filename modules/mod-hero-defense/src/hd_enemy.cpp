@@ -126,14 +126,16 @@ Unit* hd_enemyAI::FindTarget(float maxDist) const
     HdGame* pGame = GetGame();
     if (!pGame)
         return nullptr;
-    bool const lane = m_arenaIndex == HD_ARENA_BOSS;   // boss a jeho pomocnici
-    bool const boss = IsBoss();
+    // Boss: jen hrdinove (backlog 70). Jeho pomocnici hledaji cil jako nepritel z vlny.
+    if (IsBoss())
+        return BossTarget(nullptr, maxDist);
+    bool const lane = m_arenaIndex == HD_ARENA_BOSS;   // pomocnici bosse
     // V arene hleda nejblizsi cil v cele arene (jednotky a hrdinu, ktery v ni je), k hradu jde, az
     // kdyz v arene nikdo nezbyl. Mimo arenu (finalni cesta) jen do HD_ENEMY_AGGRO.
     bool const hunt = Hunting();
     HdArena* pOwnArena = lane ? nullptr : pGame->GetArena(m_arenaIndex);
     Unit* pBest = nullptr;
-    float best = boss ? HD_BOSS_AGGRO : (hunt ? 100000.0f : HD_ENEMY_AGGRO);
+    float best = hunt ? 100000.0f : HD_ENEMY_AGGRO;
     if (maxDist > 0.0f)
         best = std::min(best, maxDist);
     // Assassin: hrdina pred vsim (v arene kdekoli v ni, jinak do HD_ASSASSIN_AGGRO), jednotky az bez nej.
@@ -185,7 +187,7 @@ Unit* hd_enemyAI::FindTarget(float maxDist) const
                 if (pMinion->IsAlive())
                     consider(pMinion);
     };
-    // Jednotky: boss (i pomocnici) vsech aren (boss kolo je ma na sve lince), ostatni jen sve areny.
+    // Jednotky: pomocnici bosse vsech aren, ostatni jen sve areny.
     if (lane)
     {
         for (uint8 i = 0; i < HD_ARENA_COUNT; ++i)
@@ -194,8 +196,8 @@ Unit* hd_enemyAI::FindTarget(float maxDist) const
     }
     else
         scan(pGame->GetArena(m_arenaIndex));
-    // Hrdinove: boss vsech, v arene jen jeji hrdina, na finalni ceste kazdy (do HD_ENEMY_AGGRO, pak
-    // dal k hradu, backlog 37).
+    // Hrdinove: pomocnici bosse vsech, v arene jen jeji hrdina, na finalni ceste kazdy (do
+    // HD_ENEMY_AGGRO, pak dal k hradu, backlog 37).
     for (auto const& ref : me->GetMap()->GetPlayers())
     {
         Player* pPlayer = ref.GetSource();
@@ -204,6 +206,51 @@ Unit* hd_enemyAI::FindTarget(float maxDist) const
             && (!hunt || HeroInArena(pOwnArena, pPlayer)))
             consider(pPlayer);
     }
+    return pBest;
+}
+
+// Boss (backlog 70): jde vzdy po nejblizsim zivem hrdinovi do HD_BOSS_AGGRO, jednotek si nevsima.
+// Hrdinu v arene (plosina, rampa) necha byt: boss patri na plan u hradu a na svou cestu, do areny by
+// sel skalou. Provokace hrdiny (m_bossTauntMs) ma pred vzdalenosti prednost. Soucasny cil pusti, az
+// kdyz je jiny hrdina aspon o HD_BOSS_SWITCH bliz.
+Unit* hd_enemyAI::BossTarget(Unit* pCurrent, float maxDist) const
+{
+    HdGame* pGame = GetGame();
+    if (!pGame)
+        return nullptr;
+    float const range = maxDist > 0.0f ? std::min(HD_BOSS_AGGRO, maxDist) : HD_BOSS_AGGRO;
+    auto fights = [&](Unit* pUnit)
+    {
+        Player* pPlayer = pUnit ? pUnit->ToPlayer() : nullptr;
+        if (!pPlayer || !pPlayer->IsInWorld() || !pPlayer->IsAlive() || pPlayer->IsGameMaster()
+            || !pGame->CanEnemyAttackPlayer(m_arenaIndex, pPlayer, false) || me->GetDistance2d(pPlayer) > range)
+            return false;
+        for (uint8 i = 0; i < HD_ARENA_COUNT; ++i)
+            if (HeroInArena(pGame->GetArena(i), pPlayer))
+                return false;
+        return true;
+    };
+    if (m_bossTauntMs)
+        if (Unit* pTank = HdMapUnit(me->GetMap(), m_bossTaunter))
+            if (fights(pTank))
+                return pTank;
+    Unit* pBest = nullptr;
+    float best = range;
+    for (auto const& ref : me->GetMap()->GetPlayers())
+    {
+        Player* pPlayer = ref.GetSource();
+        if (!fights(pPlayer))
+            continue;
+        float const d = me->GetDistance2d(pPlayer);
+        if (d <= best)
+        {
+            best = d;
+            pBest = pPlayer;
+        }
+    }
+    if (pBest && pCurrent && pBest != pCurrent && fights(pCurrent)
+        && me->GetDistance2d(pCurrent) - best < HD_BOSS_SWITCH)
+        return pCurrent;
     return pBest;
 }
 
@@ -247,17 +294,21 @@ bool hd_enemyAI::UpdateFight(uint32 diff)
     m_swingTimer = m_swingTimer > diff ? m_swingTimer - diff : 0;
     bool const boss = IsBoss();
     float const reach = boss ? HD_BOSS_REACH : HD_ENEMY_ENGAGE;
-    float const leash = boss ? HD_BOSS_LEASH : HD_ENEMY_LEASH;
 
     // V arene to nevzda (zadne voditko), jen kdyz cil padne nebo hrdina arenu opusti.
     bool const hunt = Hunting();
     HdGame* pGame = hunt ? GetGame() : nullptr;
     Unit* pTarget = m_fightTarget.IsEmpty() ? nullptr : HdMapUnit(me->GetMap(), m_fightTarget);
-    // Boss hrdinu nepusti (zadne voditko), dokud zije; jednotky az do HD_BOSS_LEASH.
-    bool const bossOnHero = boss && pTarget && pTarget->IsPlayer();
-    if (pTarget && (!pTarget->IsAlive() || !pTarget->IsInWorld()
+    if (boss)
+    {
+        // Boss (backlog 70): voditko nema, cil urcuje jen BossTarget (nejblizsi hrdina, provokace).
+        // Ma byt na jinem hrdinovi nebo na nikom: stary cil pusti a dal jako po boji (noveho da FindTarget).
+        if (pTarget && pTarget != BossTarget(pTarget))
+            pTarget = nullptr;
+    }
+    else if (pTarget && (!pTarget->IsAlive() || !pTarget->IsInWorld()
         || (pTarget->IsCreature() && HdUnitIsDown(pTarget->ToCreature()))
-        || (!hunt && !bossOnHero && me->GetExactDist2d(m_leashX, m_leashY) > leash)
+        || (!hunt && me->GetExactDist2d(m_leashX, m_leashY) > HD_ENEMY_LEASH)
         || (hunt && pTarget->IsPlayer() && !HeroInArena(pGame ? pGame->GetArena(m_arenaIndex) : nullptr, pTarget))))
         pTarget = nullptr;
 
@@ -293,7 +344,7 @@ bool hd_enemyAI::UpdateFight(uint32 diff)
         bool const wasFighting = !m_fightTarget.IsEmpty();
         m_fightTarget.Clear();
         m_taunted = false;
-        if (wasFighting && !hunt && me->GetExactDist2d(m_leashX, m_leashY) > leash)
+        if (wasFighting && !hunt && !boss && me->GetExactDist2d(m_leashX, m_leashY) > HD_ENEMY_LEASH)
             m_scanTimer = 2000;     // honicku vzdal: chvili si nikoho nevsima, at se hned nevraci
         else if (wasFighting || m_scanTimer <= diff)    // po boji hned dalsi cil (v arene nejblizsi)
         {
@@ -614,8 +665,8 @@ void hd_enemyAI::JustDied(Unit* pKiller)
     {
         if (HdGame* pGame = GetGame())
         {
-            // Nepritel, ktery uz opustil arenu (finalni cesta u hradu): goldy napul se zabijakem
-            // dostane hrac areny, ze ktere utekl (HERO_DEFENSE_BALANCE.md, krok 1).
+            // Nepritel, ktery uz opustil arenu (finalni cesta u hradu): goldy dostane hrac areny, ze
+            // ktere utekl, zabijak jen XP, a nepadne z nej predmet (CreditKill, backlog 67 a 71).
             bool const leaking = m_arenaIndex != HD_ARENA_BOSS && !IsInArena();
             pGame->CreditKill(pKiller, me, m_bounty, m_xp, leaking ? m_arenaIndex : uint8(HD_ARENA_NONE));
             // Rozpad: mensi nepratele na jeho miste, jdou dal po jeho ceste.
@@ -702,6 +753,8 @@ void hd_enemyAI::UpdateAI(uint32 const uiDiff)
     if (!me->IsAlive())
         return;
     ReportAuraTimes(uiDiff);
+    // Provokace bosse hrdinou (backlog 70) bezi i behem jeho mechanik.
+    m_bossTauntMs = m_bossTauntMs > uiDiff ? m_bossTauntMs - uiDiff : 0;
     // Boss: probihajici mechanika (charge, slam, kameny), behem ni nejde ani nebije.
     if (m_mechanics && me->IsAlive() && !m_atCastle && m_mechanics->Update(uiDiff))
         return;

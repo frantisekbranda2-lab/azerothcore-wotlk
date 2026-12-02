@@ -180,8 +180,8 @@ namespace HeroDefense
         // Statistiky: kdo zabil nepritele (hrac, jeho mazlicek nebo vez) a z ci areny dosel
         // nepritel k hradu.
         // Zabiti take vyplati odmenu nepritele: goldy (copper) a XP.
-        // fromArena: nepritel uz utekl z te areny k hradu (HERO_DEFENSE_BALANCE.md, krok 1): zabijak
-        // dostane polovinu goldu, hrac te areny druhou polovinu (zabije-li ho sam, cele). XP jen zabijak.
+        // fromArena: nepritel uz utekl z te areny k hradu: goldy dostane cele hrac te areny, zabijak
+        // jen XP (backlog 71; driv napul), a nepadne z nej zadny predmet (backlog 67).
         void CreditKill(Unit* pKiller, Creature* pVictim, uint32 bounty, uint32 xp, uint8 fromArena = HD_ARENA_NONE);
         // Poskozeni nepritele (uz po pravidlech aren), do statistik hrace: hrdina nebo veze.
         void CreditDamage(Unit* pAttacker, uint32 damage);
@@ -363,7 +363,9 @@ namespace HeroDefense
         std::map<ObjectGuid, std::map<uint32, std::pair<std::string, uint32>>> m_spellDamageSent;
         std::map<ObjectGuid, std::pair<std::string, uint32>> m_heroBonusSent;  // radek, cas odeslani
         // Po bossovi uprostred hry: zivi hrdinove k vychodu sve areny (jednotky ResetUnits).
-        void ReturnHeroes();
+        // outsideOnly: po obycejne vlne jen ti, kteri ve sve arene nejsou (dobijeli uprchliky u hradu,
+        // backlog 68); padly hrdina ozije ve sve arene sam (UpdateDeadHeroes).
+        void ReturnHeroes(bool outsideOnly = false);
         void FlushRoles();
         void ResendRoles(uint32 diff);
         std::string m_roles;
@@ -528,10 +530,18 @@ namespace HeroDefense
         void UpdateWaveEndSpeed();
         void StopWaveEndSpeed();
         bool m_waveEndSpeed = false;
-        // Podil z uprchliku zabitych spoluhraci (CreditKill), hlaska se posila souhrnne se SendHud:
+        // Goldy za uprchliky zabite spoluhraci (CreditKill), hlaska se posila souhrnne se SendHud:
         // hrac -> (goldy copper, pocet).
         std::map<ObjectGuid, std::pair<uint32, uint32>> m_leakShare;
         void FlushLeakShare();
+        // READY (backlog 69): hraci, kteri ve stavebni fazi zmackli tlacitko READY (addon "RD", druhy stisk
+        // to vezme zpet). Kdyz jsou pripraveni vsichni hraci online ve hre, dalsi vlna zacne hned (Update).
+        // Stav posila addonu SendReady ("RD;ukazat;pripraveno;hracu;ja"), se zacatkem vlny se nuluje.
+        std::set<ObjectGuid> m_ready;
+        bool Counting() const { return IsRunning() && !m_waveRunning && m_boss.IsEmpty() && m_nextWaveTimer >= 0; }
+        void ToggleReady(Player* pPlayer);
+        bool AllReady() const;
+        void SendReady(Player* pPlayer) const;
 
         Creature* m_castle;
     public:

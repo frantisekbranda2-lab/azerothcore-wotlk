@@ -275,7 +275,19 @@ void hd_enemyAI::ApplyHeroEffect(Unit* pHero, uint32 spellId, HdHeroSpellEffect 
                 Hold(ms(e.a), nullptr, HD_VISUAL_STUN);
             break;
         case HD_HE_TAUNT:
-            if (!boss)
+            // Na bosse plati taky (backlog 70): drzi ho HD_BOSS_TAUNT_MS, s vylepsenim Trvani dele.
+            // Stejne dlouho na nem zustane i ikona kouzla (aura kouzla sama trva jen 6 s).
+            if (boss)
+            {
+                uint32 const bossMs = ms(HD_BOSS_TAUNT_MS);
+                Taunt(pHero, bossMs);
+                if (Aura* holder = me->GetAura(spellId, pHero->GetGUID()))
+                {
+                    holder->SetMaxDuration(int32(bossMs));
+                    holder->SetDuration(int32(bossMs));
+                }
+            }
+            else
                 Taunt(pHero);
             break;
         case HD_HE_ENVENOM:
@@ -649,10 +661,21 @@ void hd_enemyAI::KnockBack(float dist)
     me->GetMotionMaster()->MoveJump(x, y, z, 20.0f, 3.0f);
 }
 
-void hd_enemyAI::Taunt(Unit* pTank)
+void hd_enemyAI::Taunt(Unit* pTank, uint32 bossMs)
 {
     if (!pTank || !me->IsAlive() || m_atCastle || !m_damage)
         return;
+    if (IsBoss())
+    {
+        // Boss (backlog 70): provokuje ho jen hrdina a jen na bossMs, cil pak prepne UpdateFight
+        // (BossTarget). Jednotky a vojaci ho neprovokuji: do boje s bossem chodi jen hrdinove.
+        if (pTank->IsPlayer() && bossMs)
+        {
+            m_bossTaunter = pTank->GetGUID();
+            m_bossTauntMs = bossMs;
+        }
+        return;
+    }
     m_fightTarget = pTank->GetGUID();
     m_leashX = me->GetPositionX();
     m_leashY = me->GetPositionY();

@@ -207,8 +207,9 @@ struct hd_enemyAI : public ScriptedAI
     // Vizualni aura podle skoly kouzla (HdDotVisual).
     // rolling: novy DoT od stejneho zdroje se stejnym kouzlem se secte se zbytkem stareho (jinak ho nahradi).
     void ApplyDot(Unit* pSource, uint32 spell, uint32 total, uint32 ms, Dot const* venom = nullptr, bool rolling = false);
-    // Provokace: od ted bojuje s timto (tank), dokud nepadne nebo neutece.
-    void Taunt(Unit* pTank);
+    // Provokace: od ted bojuje s timto (tank), dokud nepadne nebo neutece. Bosse provokuje jen hrdina
+    // a jen na bossMs (backlog 70); jednotky a vojaci (bossMs 0) ho neprovokuji.
+    void Taunt(Unit* pTank, uint32 bossMs = 0);
     bool IsHeld() const { return m_holdMs > 0; }
     bool IsNetted() const { return m_netMs > 0; }
     uint32 GetVulnPct() const;
@@ -297,12 +298,18 @@ private:
     // Je zasah kouzlem kopie ze SpreadDots? Znacku spotrebuje.
     bool TakeSpreadMark(ObjectGuid caster, uint32 spell);
     // Boj (aggro): v arene nejblizsi jednotka sve areny nebo jeji hrdina (je-li v arene) kdekoli
-    // v arene; na finalni ceste do HD_ENEMY_AGGRO (boss: vsechny jednotky a hrdinove do
-    // HD_BOSS_AGGRO) -> jde na nej a bije ho. true = boji se (dal po ceste nejde). V arene nikdo,
-    // nebo (mimo arenu) moc daleko od mista, kde zacal honit: dal k hradu.
+    // v arene; na finalni ceste do HD_ENEMY_AGGRO (boss: jen hrdinove, BossTarget) -> jde na nej
+    // a bije ho. true = boji se (dal po ceste nejde). V arene nikdo, nebo (mimo arenu) moc daleko
+    // od mista, kde zacal honit: dal k hradu.
     bool UpdateFight(uint32 diff);
     // maxDist > 0: jen cile do teto vzdalenosti (v siti: na dosah rany).
     Unit* FindTarget(float maxDist = 0.0f) const;
+    // Boss (backlog 70): hrdina, se kterym ma ted bojovat. Hrdina, ktery ho vyprovokoval (m_bossTauntMs),
+    // jinak nejblizsi do HD_BOSS_AGGRO; soucasny cil pCurrent pusti, az kdyz je jiny aspon
+    // o HD_BOSS_SWITCH bliz. Hrdinu v arene (plosina, rampa) necha byt. nullptr = nikdo, dal k hradu.
+    Unit* BossTarget(Unit* pCurrent, float maxDist = 0.0f) const;
+    ObjectGuid m_bossTaunter;
+    uint32 m_bossTauntMs = 0;
     // Rana na cil, ktery je na dosah (kdyz dobehl casovac rany): zpomaleni utoku, kletba, oslabeni.
     void SwingAt(Unit* pTarget);
     // V siti: bije soucasny cil nebo nejblizsiho na dosah rany, z mista se nehne.

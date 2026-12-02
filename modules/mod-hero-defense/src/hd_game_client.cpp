@@ -90,6 +90,74 @@ void HdGame::TellPlayers(std::string const& text)
             HdSysText(pPlayer, ("|cffffd100Pauza:|r " + text).c_str());
 }
 
+// ---- READY: dalsi vlna hned, kdyz jsou pripraveni vsichni (backlog 69) ---------------------------
+
+void HdGame::ToggleReady(Player* pPlayer)
+{
+    ObjectGuid const guid = pPlayer->GetGUID();
+    if (!FindSlot(guid) || !Counting())
+    {
+        Notify(pPlayer, "READY jde zmacknout jen ve hre ve stavebni fazi.", 'X');
+        SendReady(pPlayer);
+        return;
+    }
+    bool const ready = !m_ready.count(guid);
+    if (ready)
+        m_ready.insert(guid);
+    else
+        m_ready.erase(guid);
+    uint32 count = 0, online = 0;
+    for (HdPlayerSlot const& slot : m_players)
+        if (FindPlayer(slot.guid))
+        {
+            ++online;
+            count += uint32(m_ready.count(slot.guid));
+        }
+    // Ostatnim do chatu, kdo je pripraven; tlacitko s poctem hned vsem (jinak az s HUD za sekundu).
+    for (HdPlayerSlot const& slot : m_players)
+        if (Player* pOther = FindPlayer(slot.guid))
+        {
+            if (ready && pOther != pPlayer)
+                HdSysText(pOther, "|cffffd100READY:|r " + std::string(pPlayer->GetName().c_str()) + " je pripraven ("
+                    + std::to_string(count) + "/" + std::to_string(online) + ").");
+            SendReady(pOther);
+        }
+}
+
+bool HdGame::AllReady() const
+{
+    bool any = false;
+    for (HdPlayerSlot const& slot : m_players)
+        if (FindPlayer(slot.guid))
+        {
+            if (!m_ready.count(slot.guid))
+                return false;
+            any = true;
+        }
+    return any;
+}
+
+void HdGame::SendReady(Player* pPlayer) const
+{
+    // RD;ukazat 0/1;pripraveno;hracu online ve hre;ja 0/1. Ukazat = hrac je ve hre a bezi odpocet stavby.
+    ObjectGuid const guid = pPlayer->GetGUID();
+    bool joined = false;
+    uint32 count = 0, online = 0;
+    for (HdPlayerSlot const& slot : m_players)
+    {
+        joined = joined || slot.guid == guid;
+        if (FindPlayer(slot.guid))
+        {
+            ++online;
+            count += uint32(m_ready.count(slot.guid));
+        }
+    }
+    char buf[64];
+    snprintf(buf, sizeof(buf), "RD;%u;%u;%u;%u", joined && Counting() ? 1u : 0u, count, online,
+        m_ready.count(guid) ? 1u : 0u);
+    HdSendAddon(pPlayer, buf);
+}
+
 // ---- HUD a prikazy z addonu ---------------------------------------------------------------------
 
 // Zpravy (pole oddelena strednikem, cte je addon/HeroDefense/HeroDefense.lua):
@@ -107,7 +175,7 @@ void HdGame::TellPlayers(std::string const& text)
 void HdGame::SendHud(char const* result)
 {
     Map* map = m_castle->GetMap();
-    bool const counting = IsRunning() && !m_waveRunning && m_boss.IsEmpty() && m_nextWaveTimer >= 0;
+    bool const counting = Counting();
     int32 const timer = counting ? (m_nextWaveTimer + 999) / 1000 : -1;
     char const phase = result ? 'E' : (IsRunning() ? 'R' : 'L');
 
@@ -170,6 +238,7 @@ void HdGame::SendHud(char const* result)
         }
         else
             HdSendAddon(pPlayer, "F;0");
+        SendReady(pPlayer);                 // tlacitko READY (Ready.lua)
 
         SendBuildList(pPlayer);
 
@@ -342,6 +411,13 @@ void HdGame::HandleAddon(Player* pPlayer, std::string const& message)
         if (!m_vote.active)
             Notify(pPlayer, "Zadne hlasovani nebezi.", 'X');
         CastPauseVote(pPlayer, message[3] == '1');
+        return;
+    }
+
+    // READY: hrac je pripraven na dalsi vlnu (Ready.lua), druhy stisk to vezme zpet.
+    if (message == "RD")
+    {
+        ToggleReady(pPlayer);
         return;
     }
 
