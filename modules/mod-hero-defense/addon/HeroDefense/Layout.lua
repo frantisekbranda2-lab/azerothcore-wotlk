@@ -1,6 +1,6 @@
 -- Hero Defense: zjednodusene rozhrani WoW.
 --   - spodni lista: kompaktni panel (ram dialogu jako ostatni okna) s 5 sloty na kouzla,
---     tlacitky Postava, Kniha kouzel a Menu, jednim batohem a pruhem XP,
+--     tlacitky Postava, Kniha kouzel a Menu, jednim batohem, truhlou spolecne banky a pruhem XP,
 --   - pryc: talenty WoW (misto nich nase okno talentu), quest log, socialni, mapa, napoveda,
 --     uspechy, PvP a hledani skupiny,
 --     4 dalsi sloty na tasky a klicenka, sloty kouzel 6 az 12, strankovani, postoje,
@@ -27,7 +27,8 @@ end
 local MICRO = { "CharacterMicroButton", "SpellbookMicroButton", "HeroDefenseTalentMicroButton", "MainMenuMicroButton" }
 -- Za sloty kouzel pevne tlacitko Auto boj (neda se odebrat ani prepsat).
 local AUTO_W = BUTTON + 8
-local width = 22 + ACTION_SLOTS * (BUTTON + GAP) + AUTO_W + 10 + table.getn(MICRO) * 28 + 10 + 37 + 22
+-- Za mikro tlacitky batoh (37 px) a truhla spolecne banky.
+local width = 22 + ACTION_SLOTS * (BUTTON + GAP) + AUTO_W + 10 + table.getn(MICRO) * 28 + 10 + 37 + GAP + BUTTON + 22
 
 local panel = CreateFrame("Frame", "HeroDefenseActionPanel", UIParent)
 panel:SetWidth(width)
@@ -103,6 +104,27 @@ autoEvents:SetScript("OnEvent", function()
     end
 end)
 
+-- ---- Spolecna banka --------------------------------------------------------------------------
+-- Truhla vedle batohu otevre okno spolecne banky (Bank.lua); cislo = kolik kusu v ni lezi.
+local bank = CreateFrame("Button", "HeroDefenseBankButton", panel)
+bank:SetWidth(BUTTON)
+bank:SetHeight(BUTTON)
+bank:SetNormalTexture("Interface\\Icons\\INV_Box_01")
+bank:SetPushedTexture("Interface\\Icons\\INV_Box_01")
+bank:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square")
+bank.count = bank:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
+bank.count:SetPoint("BOTTOMRIGHT", bank, "BOTTOMRIGHT", -2, 2)
+bank:SetScript("OnClick", function()
+    if HeroDefense_ToggleBank then HeroDefense_ToggleBank() end
+end)
+bank:SetScript("OnEnter", function()
+    GameTooltip:SetOwner(this, "ANCHOR_TOP")
+    GameTooltip:SetText("Spolecna banka")
+    GameTooltip:AddLine("Truhla spolecna vsem hracum hry. Vybavu, kterou nepotrebujes, do ni odloz a spoluhrac si ji vezme, i kdyz hraje za druhou frakci.", 1, 0.82, 0, 1)
+    GameTooltip:Show()
+end)
+bank:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
 local function Layout()
     -- Puvodni grafika spodni listy pryc, tlacitka zustavaji (jsou v ni zavesena).
     for _, name in pairs({ "MainMenuBarTexture0", "MainMenuBarTexture1", "MainMenuBarTexture2", "MainMenuBarTexture3",
@@ -158,6 +180,12 @@ local function Layout()
         x = x + 28
     end
     Place(MainMenuBarBackpackButton, x + 10, 0)
+    -- Truhla banky stejne jako Auto boj: rodic MainMenuBar, jinak jde klikat jen na horni pulku.
+    if MainMenuBar and ActionButton1 and HeroDefenseBankButton:GetParent() ~= MainMenuBar then
+        HeroDefenseBankButton:SetParent(MainMenuBar)
+        HeroDefenseBankButton:SetFrameLevel(ActionButton1:GetFrameLevel())
+    end
+    Place(HeroDefenseBankButton, x + 10 + 37 + GAP, 0)
 
     -- Pruh XP v mezere nad panelem (level = body talentu).
     if MainMenuExpBar then

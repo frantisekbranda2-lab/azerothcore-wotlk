@@ -24,5 +24,7 @@ Sounds.lua
 Compare.lua
 Dev.lua
 ItemAffixes.lua
+Links.lua
 Loot.lua
+Bank.lua
 Frames.lua

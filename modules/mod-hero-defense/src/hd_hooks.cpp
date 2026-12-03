@@ -320,6 +320,8 @@ void HdAddonCommand(Player* pPlayer, std::string const& text)
         error = pGame->Invest(pPlayer);     // Pokladnice: dalsi uroven prijmu (tlacitko pod goldy)
     else if (text == "MF")
         error = pGame->MarketRefresh(pPlayer);  // Cerny trh: nova nabidka za goldy (tlacitko v okne obchodu)
+    else if (text == "BK" || text.compare(0, 3, "BD;") == 0 || text.compare(0, 3, "BW;") == 0)
+        error = pGame->BankCommand(pPlayer, text);  // spolecna banka (Bank.lua)
     else
         pGame->HandleAddon(pPlayer, text); // panel veze: I, U;entry, X (HERO_DEFENSE_TOWERS.md)
     if (error)

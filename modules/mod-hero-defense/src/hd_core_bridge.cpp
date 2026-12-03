@@ -313,6 +313,13 @@ namespace
             // Uvodni film rasy (prulet startovni oblasti WoW) nova postava nevidi: zacina u hradu
             // a film by ji na pul minuty vzal ovladani i rozhrani.
             sWorld->setIntConfig(CONFIG_SKIP_CINEMATICS, 2);
+            // Hrdinove Aliance a Hordy hraji spolu, bez ohledu na worldserver.conf (vychozi stav
+            // AzerothCore frakce oddeluje): say, yell, septani i chat skupiny jdou v jazyce, kteremu
+            // rozumi kazdy, a kanaly jsou spolecne. Jinak klient rec druhe frakce zkomoli a septani
+            // server odmitne.
+            sWorld->setBoolConfig(CONFIG_ALLOW_TWO_SIDE_INTERACTION_CHAT, true);
+            sWorld->setBoolConfig(CONFIG_ALLOW_TWO_SIDE_INTERACTION_CHANNEL, true);
+            sWorld->setBoolConfig(CONFIG_ALLOW_TWO_SIDE_INTERACTION_GROUP, true);
         }
 
         // Okoli hradu se nahraje hned po startu serveru: hrad (aktivni objekt) pak mapu drzi

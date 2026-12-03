@@ -62,6 +62,7 @@ void HdGame::BeginWaveStats()
     m_waveStartedAt = getMSTime();
     m_waveLogged = false;
     m_waveTicks = WaveTicks();
+    m_waveCasts = WaveCasts();
     // Okno Poskozeni: za vlnu od nuly (za hru dal), hned poslat (i bez poskozeni v nove vlne).
     for (HdPlayerSlot& slot : m_players)
     {
@@ -416,6 +417,28 @@ void HdGame::SendWaveSummary()
     }
 }
 
+void HdGame::NoteEnemyCast(uint32 trait, uint32 units, uint32 heroes)
+{
+    WaveCasts& c = m_waveCasts;
+    if (trait == HD_TRAIT_STUN)
+    {
+        ++c.stuns;
+        c.stunUnits += units;
+        c.stunHeroes += heroes;
+    }
+    else if (trait == HD_TRAIT_BLAST)
+    {
+        ++c.blasts;
+        c.blastUnits += units;
+        c.blastHeroes += heroes;
+    }
+    else
+    {
+        ++c.weakens;
+        c.weakenUnits += units;
+    }
+}
+
 void HdGame::LogWave()
 {
     // Jednou za vlnu: konec vlny, porazeny boss i konec hry uprostred vlny (prohra).
@@ -428,6 +451,12 @@ void HdGame::LogWave()
         HdLogEvent("Vlna %u hotova: %u s, hracu %u, nepratel nejvic %u, tick mapy prumer %u ms, max %u ms",
             m_current.wave, seconds, uint32(m_players.size()), m_waveTicks.peakEnemies,
             m_waveTicks.sum / m_waveTicks.ticks, m_waveTicks.max);
+    // Schopnosti nepratel za vlnu: kolikrat je seslali a kolik cilu zasahli.
+    WaveCasts const& c = m_waveCasts;
+    if (c.stuns || c.blasts || c.weakens)
+        HdLogEvent("Vlna %u schopnosti nepratel: omraceni %ux (jednotek %u, hrdinu %u), vybuch %ux (jednotek %u, "
+            "hrdinu %u), oslabeni %ux (jednotek %u)", m_current.wave, c.stuns, c.stunUnits, c.stunHeroes, c.blasts,
+            c.blastUnits, c.blastHeroes, c.weakens, c.weakenUnits);
     for (HdPlayerSlot& slot : m_players)
     {
         Player* pPlayer = FindPlayer(slot.guid);

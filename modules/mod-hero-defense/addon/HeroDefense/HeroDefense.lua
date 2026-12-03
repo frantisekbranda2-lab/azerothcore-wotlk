@@ -510,6 +510,9 @@ local ROLES = {
     D = { icon = "Interface\\Icons\\INV_Shield_06", label = "Tanci" },
     H = { icon = "Interface\\Icons\\Spell_ChargePositive", label = "Lecitele" },
     A = { icon = "Interface\\Icons\\Ability_BackStab", label = "Assassini" },
+    -- Strelci utoci z dalky, oslabovaci snizuji poskozeni jednotek kolem sebe (changelog 25).
+    R = { icon = "Interface\\Icons\\INV_Weapon_Bow_07", label = "Strelci" },
+    W = { icon = "Interface\\Icons\\Spell_Shadow_Cripple", label = "Oslabovaci" },
     B = { icon = "Interface\\TargetingFrame\\UI-TargetingFrame-Skull", label = "Boss" },
     -- Miniboss (vlastnost elite ve vlne): u ukazatele zivotu ma lebku jako boss, v banneru vlastni popisek.
     M = { icon = "Interface\\TargetingFrame\\UI-TargetingFrame-Skull", label = "Minibossove" },
@@ -1325,7 +1328,7 @@ infoTimer:SetScript("OnUpdate", function()
 end)
 
 -- Notifikace (server: N;druh;text, u vlny NW;druh;display;role;text). Druhy v NOTICE_KINDS,
--- X chyba jen radkem pod bannerem. display = model nepritele, roles = znaky roli (S D H A B M).
+-- X chyba jen radkem pod bannerem. display = model nepritele, roles = znaky roli (S D H A R W B M).
 function HD.Notify(kind, text, display, roles)
     local now = GetTime()
     if kind == "X" then

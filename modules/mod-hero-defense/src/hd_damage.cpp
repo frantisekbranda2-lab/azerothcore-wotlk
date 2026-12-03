@@ -108,7 +108,7 @@ void HdHeroRage(Player* pHero, uint32 rage)
         pHero->ModifyPower(POWER_RAGE, int32(rage * 10));
 }
 
-uint32 HdDealMelee(Unit* pSource, Unit* pVictim, uint32 damage)
+uint32 HdDealMelee(Unit* pSource, Unit* pVictim, uint32 damage, uint32 shotSpell)
 {
     if (!pSource || !pVictim || !pVictim->IsAlive() || !damage)
         return 0;
@@ -189,8 +189,11 @@ uint32 HdDealMelee(Unit* pSource, Unit* pVictim, uint32 damage)
         hitInfo |= damage ? HITINFO_PARTIAL_ABSORB : HITINFO_FULL_ABSORB;
     if (!damage && !absorb && !blocked)
         return 0;
-    HdSendAttackState(pSource, hitInfo, pVictim, SPELL_SCHOOL_MASK_NORMAL, damage, absorb, 0,
-        blocked ? VICTIMSTATE_BLOCKS : VICTIMSTATE_HIT, blocked);
+    if (shotSpell)
+        HdSendSpellDamageLog(pSource, pVictim, shotSpell, damage, SPELL_SCHOOL_MASK_NORMAL, absorb, 0, false, blocked);
+    else
+        HdSendAttackState(pSource, hitInfo, pVictim, SPELL_SCHOOL_MASK_NORMAL, damage, absorb, 0,
+            blocked ? VICTIMSTATE_BLOCKS : VICTIMSTATE_HIT, blocked);
     if (damage)
         Unit::DealDamage(pSource, pVictim, damage, nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
     // Trnity idol (trinket): cast rany zpet na utocnika.

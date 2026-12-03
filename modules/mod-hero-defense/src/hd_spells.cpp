@@ -62,6 +62,7 @@ namespace
         { HD_VISUAL_BLEED,         true  },
         { HD_VISUAL_FREEZE,        true  },
         { HD_VISUAL_STUN,          true  },
+        { HD_VISUAL_UNIT_STUN,     true  },
         { HD_VISUAL_FEAR,          true  },
         { HD_VISUAL_HASTE,         false },
         { HD_VISUAL_OVERCHARGE,    false },
@@ -70,6 +71,7 @@ namespace
         { HD_VISUAL_ENEMY_SHIELD,  false },
         { HD_VISUAL_ENEMY_ENRAGE,  false },
         { HD_VISUAL_ENEMY_REGEN,   false },
+        { HD_SPELL_ENEMY_WEAKEN,   true  },   // oslabeni jednotky hrace od nepritele (HD_TRAIT_WEAKEN)
         { 6982,                    false },   // Gust of Wind: plocha jedovy vir (Whirlwind Wyvern)
         { 3742,                    false },   // Static Electricity: plocha bourka (Stormy Wyvern)
         { 10092,                   false },   // Sand Storm: plocha hurikan (Stormcaller)

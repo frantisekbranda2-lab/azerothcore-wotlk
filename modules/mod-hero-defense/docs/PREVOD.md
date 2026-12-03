@@ -280,7 +280,8 @@ Co modul řeší bez úpravy jádra, i když to ve vmangos úprava jádra byla:
 
 - **Nastavení serveru** (`HdWorldBridge::OnAfterConfigLoad`), bez ohledu na `worldserver.conf`: Warden
   vypnutý (kontroluje původního klienta a jeho kontrola Lua v našem klientovi končila chybou), rage
-  jen ze hry (příjem i úbytek z jádra na nule), bez úvodního filmu rasy.
+  jen ze hry (příjem i úbytek z jádra na nule), bez úvodního filmu rasy, chat, kanály a skupina
+  společné pro obě frakce (changelog 21).
 - **Střelba bez munice:** Ranged hrdina má pasivní auru „Requires No Ammo“ (46699), kterou jádro
   3.3.5a zná (`HdEnsureClassSkills`).
 - **Střely hned:** jádro kouzlům ze slotu zbraně na dálku přidává 0,5 s natažení; šest střel hrdiny

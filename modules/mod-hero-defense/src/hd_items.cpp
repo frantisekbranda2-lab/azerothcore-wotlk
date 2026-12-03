@@ -11,6 +11,9 @@
 #include "hd_enemy.h"
 #include "hd_game.h"
 #include "hd_shaman.h"
+#include <algorithm>
+#include <cstdlib>
+#include <iterator>
 
 using namespace HeroDefense;
 
@@ -484,6 +487,18 @@ namespace
         return true;
     }
 
+    // Kazdy kus v inventari hrdiny (vybava, batoh i tasky), prazdne sloty jako nullptr.
+    template <typename Visit>
+    void EachItem(Player* pPlayer, Visit&& visit)
+    {
+        for (uint8 slot = EQUIPMENT_SLOT_START; slot < INVENTORY_SLOT_ITEM_END; ++slot)
+            visit(pPlayer->GetItemByPos(INVENTORY_SLOT_BAG_0, slot));
+        for (uint8 bagSlot = INVENTORY_SLOT_BAG_START; bagSlot < INVENTORY_SLOT_BAG_END; ++bagSlot)
+            if (Bag* pBag = dynamic_cast<Bag*>(pPlayer->GetItemByPos(INVENTORY_SLOT_BAG_0, bagSlot)))
+                for (uint32 j = 0; j < pBag->GetBagSize(); ++j)
+                    visit(pBag->GetItemByPos(uint8(j)));
+    }
+
     // Novy kus v inventari (bez urovne): modifikatory (hozene pri vzniku koristi, jinak ted).
     void RollNew(Player* pPlayer, Item* pItem, uint32 wave)
     {
@@ -829,12 +844,7 @@ void HdItems::Update(Player* pPlayer, uint32 wave, HdGame* pGame)
     }
 
     // Nove kusy (bez urovne) kdekoli v inventari: modifikatory.
-    for (uint8 slot = EQUIPMENT_SLOT_START; slot < INVENTORY_SLOT_ITEM_END; ++slot)
-        RollNew(pPlayer, pPlayer->GetItemByPos(INVENTORY_SLOT_BAG_0, slot), wave);
-    for (uint8 bagSlot = INVENTORY_SLOT_BAG_START; bagSlot < INVENTORY_SLOT_BAG_END; ++bagSlot)
-        if (Bag* pBag = dynamic_cast<Bag*>(pPlayer->GetItemByPos(INVENTORY_SLOT_BAG_0, bagSlot)))
-            for (uint32 j = 0; j < pBag->GetBagSize(); ++j)
-                RollNew(pPlayer, pBag->GetItemByPos(uint8(j)), wave);
+    EachItem(pPlayer, [&](Item* pItem) { RollNew(pPlayer, pItem, wave); });
 
     // Soucet nasazenych kusu a podpis (zmena vybaveni = znovu nastavit staty).
     HdHeroItems items;
@@ -921,6 +931,114 @@ void HdItems::SendLootAffixes(Player* pTo, uint32 entry, std::vector<uint32> con
     for (size_t i = 0; i < ids.size(); ++i)
         line += (i ? "," : "") + std::to_string(ids[i]);
     HdSendAddonTo(pTo, line);
+}
+
+// Sloty enchantu, ktere nese odkaz predmetu v chatu: trvaly enchant a tri "drahokamy".
+static uint8 const HD_LINK_SLOTS[] = { 0, 2, 3, 4 };
+
+std::vector<uint32> HdItems::IdsOf(Item const* pItem)
+{
+    std::vector<uint32> ids;
+    uint32 const tier = pItem ? pItem->GetEnchantmentId(EnchantmentSlot(HD_ENCHANT_SLOT_TIER)) : 0;
+    if (tier <= HD_ENCHANT_TIER || tier >= HD_ENCHANT_AFFIX)
+        return ids;
+
+    ids.push_back(tier);
+    for (uint8 slot : HD_AFFIX_SLOTS)
+    {
+        uint32 const id = pItem->GetEnchantmentId(EnchantmentSlot(slot));
+        if (id > HD_ENCHANT_AFFIX)
+            ids.push_back(id);
+    }
+    return ids;
+}
+
+std::string HdItems::LinkInfo(uint32 entry, std::vector<uint32> const& ids)
+{
+    // Kde ktery modifikator na kusu sedi (jako ApplyIds).
+    uint32 bySlot[HD_ENCHANT_SLOTS] = {};
+    for (size_t i = 0; i < ids.size() && i <= HD_MAX_AFFIXES; ++i)
+        bySlot[i == 0 ? HD_ENCHANT_SLOT_TIER : HD_AFFIX_SLOTS[i - 1]] = ids[i];
+
+    std::string info = std::to_string(entry);
+    for (uint8 slot : HD_LINK_SLOTS)
+        info += ":" + std::to_string(bySlot[slot]);
+    // Popisek kusu jde po slotech.
+    char const* sep = ";";
+    for (uint32 id : bySlot)
+        if (id)
+        {
+            info += sep + std::to_string(id);
+            sep = ",";
+        }
+    if (*sep == ';')
+        info += sep;    // kus bez modifikatoru: seznam prazdny, strednik zustava
+    return info;
+}
+
+std::string HdItems::ChatLink(uint32 entry, std::vector<uint32> const& ids)
+{
+    ItemTemplate const* proto = sObjectMgr->GetItemTemplate(entry);
+    if (!proto)
+        return "";
+
+    std::string const info = LinkInfo(entry, ids);
+    uint32 const quality = proto->Quality < MAX_ITEM_QUALITY ? proto->Quality : uint32(ITEM_QUALITY_NORMAL);
+    char color[12];
+    snprintf(color, sizeof(color), "%08x", ItemQualityColors[quality]);
+    // Za enchanty ctvrty drahokam, nahodna vlastnost, jeji zaklad a level: kus hry je nema.
+    return std::string("|c") + color + "|Hitem:" + info.substr(0, info.find(';')) + ":0:0:0:0|h[" + proto->Name1
+        + "]|h|r";
+}
+
+void HdItems::ShareLinks(Player* pPlayer, std::string const& text)
+{
+    static char const TAG[] = "|Hitem:";
+    static uint32 const HD_LINKS_PER_MESSAGE = 4;
+    std::vector<std::string> sent;
+    for (size_t pos = text.find(TAG); pos != std::string::npos && sent.size() < HD_LINKS_PER_MESSAGE;
+         pos = text.find(TAG, pos + 1))
+    {
+        // Zacatek odkazu: entry a enchanty slotu HD_LINK_SLOTS.
+        char const* p = text.c_str() + pos + sizeof(TAG) - 1;
+        char* end = nullptr;
+        uint32 const entry = uint32(std::strtoul(p, &end, 10));
+        uint32 linked[std::size(HD_LINK_SLOTS)] = {};
+        for (uint32& id : linked)
+        {
+            if (end == p || *end != ':')
+                break;
+
+            p = end + 1;
+            id = uint32(std::strtoul(p, &end, 10));
+        }
+        if (!Find(entry))
+            continue;
+
+        // Kus, ze ktereho odkaz vznikl: v inventari pisatele se stejnymi enchanty v techto slotech.
+        std::vector<uint32> ids;
+        EachItem(pPlayer, [&](Item* pItem)
+        {
+            if (!ids.empty() || !pItem || pItem->GetEntry() != entry)
+                return;
+
+            for (size_t i = 0; i < std::size(HD_LINK_SLOTS); ++i)
+                if (pItem->GetEnchantmentId(EnchantmentSlot(HD_LINK_SLOTS[i])) != linked[i])
+                    return;
+
+            ids = IdsOf(pItem);
+        });
+        if (ids.empty())
+            continue;
+
+        std::string const line = "IL;" + LinkInfo(entry, ids);
+        if (std::find(sent.begin(), sent.end(), line) != sent.end())
+            continue;
+
+        sent.push_back(line);
+        for (auto const& ref : pPlayer->GetMap()->GetPlayers())
+            HdSendAddonTo(ref.GetSource(), line);
+    }
 }
 
 void HdItems::Reset(Player* pPlayer)

@@ -201,14 +201,18 @@ void HdSpellCastAt(Player* pPlayer, SpellInfo const* pSpell, Unit* pTarget, bool
     HdTalents::OnCastAt(pPlayer, pSpell, hasDest, x, y, z);
 }
 
-// Slovo "chicken" v chatu (kdekoli v textu, bez ohledu na velikost pismen) zahraje vsem hracum na
-// mape zvuk Chicken (addon Sounds.lua). Prikazy (.neco) ne; nejvys jednou za HD_CHICKEN_GAP_S.
+// Zprava hrace v chatu (prikazy .neco ne). Odkaz na predmet v ni: ostatnim cely seznam jeho
+// modifikatoru (HdItems::ShareLinks). Slovo "chicken" (kdekoli v textu, bez ohledu na velikost
+// pismen) zahraje vsem hracum na mape zvuk Chicken (addon Sounds.lua), nejvys jednou za
+// HD_CHICKEN_GAP_S.
 void HdChat(Player* pPlayer, std::string const& text)
 {
     static time_t last = 0;
     static const time_t HD_CHICKEN_GAP_S = 3;
     if (text.empty() || text[0] == '.' || !pPlayer->IsInWorld())
         return;
+
+    HdItems::ShareLinks(pPlayer, text);
     std::string lower = text;
     for (char& c : lower)
         c = char(tolower(static_cast<unsigned char>(c)));

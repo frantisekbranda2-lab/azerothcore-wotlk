@@ -390,6 +390,7 @@ char const* HdGame::StartGame()
     m_phase = HD_PHASE_RUNNING;
     SpawnMerchants();   // Cerny trh v kazde arene, nabidka na prvni vlnu
     RefreshMarket(MarketWave());
+    ClearBank();        // spolecna banka zacina prazdna
     m_startedAt = time(nullptr);
     m_waves = 0;
     m_nextWave = 0;
@@ -429,6 +430,7 @@ void HdGame::EndGame(char const* result, bool save)
     DespawnChests();
     DespawnLootCorpses();
     DespawnMerchants();
+    ClearBank();
     // Hracum doprostred obrazovky jeste pred vymazanim seznamu (yell hradu do vzdalenych
     // aren nedoleti).
     Announce(std::string("Konec hry (") + result + "), vln: " + std::to_string(m_waves) + ". Vysledek je v zebricku u Game mastera.", 'E');

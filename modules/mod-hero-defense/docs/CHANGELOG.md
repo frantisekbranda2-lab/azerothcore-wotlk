@@ -3,6 +3,284 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 3. 12. 2026 (25) – Adam: nepřátelé střelci a oslabovači, schopnosti minibossů
+
+### Co se změnilo
+
+Bod 75 společného backlogu: vlny měly jen útok zblízka do jednoho cíle. Přibyly čtyři vlastnosti
+nepřátel a vlny, které je používají. Které vlny a jaká čísla, jsem zvolil sám; všechno je v jednom
+souboru SQL a jde přepsat bez překladu.
+
+- **Střelci (ikona luku).** Střílí na 18 yd a blíž k cíli nejdou. Lovci u gnollů ve vlně 6 (4 kusy,
+  luk a šípy), celá vlna impů (16, Firebolt) a gargoyl (27, Gargoyle Strike). Střelci bijí všichni
+  naráz, ne jen ti, kteří se k jednotce vejdou, proto obě hejna dávají ranou o čtvrtinu méně (impové
+  15 → 11, gargoyly 33 → 25; assassini u gargoyl mají ránu jako dřív).
+- **Oslabovači (ikona Cripple).** Každých 6 s sešlou na jednotky hráčů do 30 yd Cripple: 5 s dávají
+  o 30 % menší poškození. Oslabená jednotka má na sobě po tu dobu fialový efekt Cripple a nad
+  ukazatelem života jeho ikonu. Hrdinu a vyvolané vojáky neoslabují, víc oslabovačů se nesčítá.
+  Po dvou ve vlnách 12 a 19 (Succubus Temptress) a 23 a 25 (Wailing Wraith).
+- **Minibossové omračují.** Doomguardi (vlna 14), San'layn (28) a kolos vlny 29: jednou za 10 s
+  kolem sebe na zemi červený kruh (8 yd), po 1,2 s omráčí na 1 s jednotky i hrdinu, kteří v něm stojí.
+  Omráčená jednotka má nad hlavou hvězdičky a nad ukazatelem života ikonu War Stomp. Zasáhne jen
+  jednotky do 8 yd od minibosse, tedy první řadu; střelci stojí dál. Po omráčení má jednotka i hrdina
+  4 s imunitu, i proti jinému minibossovi (jinak by jednotky u tří minibossů stály skoro pořád).
+- **Minibossové vybuchují.** Abyssalové (18), Mraziví přízraci (24) a kolos vlny 29: jednou za 8 s
+  stejný kruh, po 1,2 s dá každému v něm 60 % své rány (oheň, u nemrtvých led). Menší kusy po
+  rozpadu už nevybuchují.
+- **Ohlášení vlny** má dvě nové ikony s popisky (Střelci, Oslabovači) a jména vln o schopnostech
+  mluví („Impove (hejno, strili)“, „Doomguardi (minibossove, odolni magii, omracuji)“).
+
+### Jak to funguje
+
+- **Vlastnosti** `ranged`, `weaken`, `stun` a `blast` (`HdEnemyTrait`, `hd_defs.h`) jsou další hodnoty
+  sloupce `trait` v `hd_wave` a `hd_wave_group`. Čísla (dostřel, poloměry, časy, procenta) jsou
+  konstanty `HD_RANGED_*`, `HD_WEAKEN_*`, `HD_ELITE_*` a `HD_STUN_GRACE_MS` tamtéž.
+- **Střelec** (`hd_enemyAI::UpdateFight`, `Shoot`, `LandShot`): nemá místo u cíle (`HdClaimSlot`),
+  zastaví se, jakmile je cíl na dostřel. Střela je kouzlo jen pro vizuál, podle nepřítele z nové
+  tabulky `hd_enemy_shot`, jinak šíp; rána přijde, až střela doletí, a počítá se stejně jako rána
+  zblízka (`HdDealMelee` se zásahem kouzlem v logu).
+- **Oslabení a omráčení jednotky** drží `hd_towerAI` (`m_weakPct`, `m_stunMs`; `HdUnitWeaken`,
+  `HdUnitStun`). Oslabení se uplatní v `hd_enemyAI::DamageTaken` po všech bonusech. Omráčená jednotka
+  stojí a nebojuje, střely v letu a plochy na zemi doběhnou. Hrdina dostane skutečné omráčení
+  (War Stomp zkrácený na 1 s).
+- **Schopnosti minibossů** (`UpdateCasts`, `EliteCast`): časovače běží jen v boji a kruh se začne
+  plnit, jen když v něm někdo stojí. Kruh je obrazec jako u bossů (`HdGame::Telegraph`), zůstává na
+  místě, kde miniboss začal; když miniboss padne dřív, kruh zmizí bez účinku.
+- **Ikony rolí** R a W: server `HdEnemyRole`, klient `hero_defense/bars.rs` (`ROLE_ICONS`), addon
+  `ROLES` v `HeroDefense.lua`.
+- **Debuffy na vlastních jednotkách.** Klient kreslil nad ukazatelem života spojence jen buffy
+  (`bars.rs`); teď i debuffy, jinak by oslabení a omráčení jednotky nebylo vidět. Oslabení je Cripple
+  v podobě pro NPC (11443, má vizuál po celou dobu aury), omráčení jednotky War Stomp 46026; obě aury
+  jsou neškodné nosiče (`HD_VISUAL_AURAS`), účinek počítá server.
+- **Log:** za každou vlnu, ve které nepřátelé schopnost použili, je v `HeroDefense.log` řádek
+  „Vlna N schopnosti nepratel: omraceni 3x (jednotek 5, hrdinu 1), …“ (`HdGame::NoteEnemyCast`).
+- **Data:** `data/sql/db-world/hd_25_nepratele_wotlk_25.sql` (jde spustit opakovaně). Nové šablony
+  90067 Gnoll Hunter, 90068 Succubus Temptress a 90069 Wailing Wraith používají vzhledy, které hra už
+  má, a luk Sentinelu: zmenšený klient se nemění (`pouziva_hra.json` má jen nové šablony a kouzla).
+- Cíle nepřítele (jednotky, vojáci, hrdinové) prochází jedna funkce `hd_enemyAI::EachFoe`; používá ji
+  hledání cíle (`FindTarget`, chování stejné jako dřív) i plošné schopnosti (`FoesAround`).
+
+### Co udělat po stažení
+
+1. Přeložit a nainstalovat server. Databázi si server upraví při startu sám
+   (`hd_25_nepratele_wotlk_25.sql`).
+2. Přeložit klienta (`benilla-wotlk`, ikony rolí) a zkopírovat addon; obojí dělá
+   `Aktualizovat WotLK.bat`.
+
+Změněné zdrojáky prošly kontrolou překladačem (clang, jen syntaxe; klient `cargo check`), SQL prošlo
+dvakrát po sobě na zkušební databázi. Adam prošel 3. 12. vlny 1 až 20; oslabení ani omráčení nebylo
+na jednotkách vidět (klient debuffy spojenců nekreslil a oslabení dosáhlo jen 15 yd). Tento záznam
+už popisuje stav po opravě. **Opravy ve hře neověřeny**, balance nových vln je odhad.
+
+### Co ve hře zkoušet
+
+- Vlna 6: lovci s lukem zůstanou stát na dostřel a střílí šípy, u ukazatele života mají luk.
+- Vlna 16 a 27: celé hejno střílí z dálky (Firebolt, zelené střely gargoyl); jestli se dá ubránit.
+- Vlna 12 nebo 19: po seslání mají jednotky do 30 yd od sukuby fialový efekt a ikonu nad ukazatelem
+  života a dávají méně; po zabití obou sukub oslabení do 5 s zmizí.
+- Vlna 14: kruh kolem Doomguarda, jednotky v něm se na vteřinu zastaví (hvězdičky a ikona), hrdina
+  také, když z kruhu neuteče. Dvě omráčení téže jednotky nejdou dřív než po 5 s.
+- Po hře řádky „schopnosti nepratel“ v `server\HeroDefense.log`: kolik jednotek schopnosti zasáhly.
+- Vlna 18 a 24: kruh s ohněm nebo ledem, zásah všem v něm; menší kusy po rozpadu kruhy nedělají.
+- Jestli jsou kruhy minibossů dost vidět a 1,2 s na útěk hrdiny stačí.
+
+## 3. 12. 2026 (24) – Adam: společná banka hráčů
+
+### Co se změnilo
+
+Bod 73 společného backlogu: předat spoluhráči předmět šlo jen obchodem (`/trade`), ke kterému musel
+hráč doběhnout až k druhému hrdinovi.
+
+- **Truhla na spodní liště** vedle batohu otevře okno Společná banka (40 míst). Číslo na truhle říká,
+  kolik kusů v bance leží.
+- **Vložit:** pravý klik na výbavu v batohu, dokud je okno banky otevřené, nebo kus z batohu
+  přetáhnout do okna. **Vzít:** klik na kus v bance, objeví se v batohu.
+- Banku mají všichni hráči hry společnou, funguje odkudkoli a kdykoli během hry a nezáleží na frakci
+  postavy. Kus si drží své modifikátory. Popisek kusu v bance ukazuje, kdo ho vložil, a vedle něj
+  porovnání s nasazeným kusem.
+- Do chatu všem přijde „Banka: Adam vlozil [predmet]“ a „… si vzal …“, odkaz jde rozkliknout.
+- Do banky jde jen výbava hry (zbraně, zbroj, prsteny, trinkety), ne knížky kouzel ani jiné
+  předměty. Banka žije s hrou: start i konec hry ji vyprázdní, stejně jako se maže výbava hrdinů.
+- `/trade` zůstává, jak byl.
+
+### Jak to funguje
+
+- Kus v bance není předmět WoW, jen záznam (šablona, modifikátory, kdo ho vložil) v `HdGame::m_bank`
+  (`hd_game_bank.cpp`). Při vložení se kus v batohu zničí, při výběru vznikne nový se stejnými
+  modifikátory (`HdItems::GiveRolled`). Banka je jen v paměti serveru: pád nebo restart serveru
+  uprostřed hry ji smaže.
+- Addon (`Bank.lua`) posílá `BK` (celý seznam), `BD;taška;slot` a `BW;id`; server posílá `BK;0;počet`,
+  `BK;A;id;popis kusu;kdo` a `BK;R;id` všem hráčům hry. Popis kusu je `HdItems::LinkInfo`, stejný jako
+  u odkazů v chatu (changelog 23), popisek v okně banky je popisek z odkazu.
+- Pravý klik v batohu přebírá obal `UseContainerItem`: s otevřenou bankou jde výbava do banky, ostatní
+  předměty se použijí jako vždy a u obchodníka se prodává. Přetažení pozná addon podle zamčeného slotu
+  batohu (obal `PickupContainerItem`).
+- Tlačítko je v `Layout.lua` (spodní lišta je o něj širší), okno je v rozložení oken (`Frames.lua`)
+  vlevo vedle batohu a jde přesunout.
+
+### Co udělat po stažení
+
+1. Přeložit a nainstalovat server (nový soubor `hd_game_bank.cpp`; `Sestavit server.bat` si ho najde
+   sám).
+2. Zkopírovat addon (`Aktualizovat WotLK.bat`).
+
+Zdrojáky prošly kontrolou překladačem (clang, jen syntaxe), soubory addonu kontrolou syntaxe Lua.
+**Ve hře neověřeno**; okno banky jsem neměl jak spustit.
+
+### Co ve hře zkoušet
+
+- Truhla na liště: okno se otevře vedle batohu, bez chyby Lua (`server\HeroDefense.log`).
+- Vložit kus pravým klikem i přetažením; zmizí z batohu, objeví se v bance u všech hráčů a v chatu.
+- Vzít kus druhým hráčem, i postavou druhé frakce: má stejné modifikátory jako před vložením.
+- Plný batoh při výběru: chyba WoW, kus zůstane v bance. Plná banka (40 kusů): hláška.
+- Knížka kouzel s otevřenou bankou jde pravým klikem použít; u obchodníka pravý klik prodává.
+- Po konci hry a startu další je banka prázdná.
+
+## 3. 12. 2026 (23) – Adam: porovnání předmětů a modifikátory u předmětu z chatu
+
+### Co se změnilo
+
+Bod 77 společného backlogu.
+
+- **Porovnání s nasazeným kusem (chyba).** Po najetí na předmět v batohu, v kořisti, u obchodníka
+  nebo při hodu o kořist se vedle popisku zase ukáže, co má hrdina v tom slotu nasazené (s řádkem
+  „Nasazeno“). Na WotLK se neukazovalo nikdy.
+- **Předmět poslaný odkazem do chatu (chyba)** ukáže po kliknutí všechny své modifikátory. Dřív
+  chyběly: odkaz sám jich umí nést jen část, třetí a čtvrtý nikdy.
+
+### Jak to funguje
+
+- `Compare.lua` bral slot předmětu z osmé hodnoty `GetItemInfo`, jak ji vrací 1.12. Ve 3.3.5a je slot
+  devátá hodnota (osmá je velikost stacku), slot se tedy nenašel a porovnání skončilo dřív, než začalo.
+- Odkaz předmětu nese jen enchanty slotů 0 a 2 až 4, modifikátory hry jsou ve slotech 2 až 6 a 0.
+  Třetí a čtvrtý (sloty 5 a 6) se do odkazu nedostanou. Když hráč napíše zprávu s odkazem, server najde
+  ten kus v jeho inventáři a pošle hráčům celý seznam: `IL;předmět:s0:s2:s3:s4;id,id…`
+  (`HdItems::ShareLinks`, volá `HdChat`). Addon (`Links.lua`) si seznam pamatuje podle začátku odkazu
+  a do popisku z odkazu doplní řádky, které v něm chybí (obal `SetHyperlink` a `OnTooltipSetItem`
+  u `ItemRefTooltip` a `GameTooltip`).
+- Odkaz ze systémové zprávy o kořisti („You receive loot“) modifikátory nenese a nedoplní se.
+
+### Co udělat po stažení
+
+1. Přeložit a nainstalovat server.
+2. Zkopírovat addon (`Aktualizovat WotLK.bat`).
+
+Zdrojáky prošly kontrolou překladačem (clang, jen syntaxe), soubory addonu kontrolou syntaxe Lua.
+**Ve hře neověřeno.**
+
+### Co ve hře zkoušet
+
+- Najet na zbraň v batohu: vedle popisku je nasazená zbraň s řádkem „Nasazeno“; u prstenu a trinketu
+  také.
+- Shift + klik na kus se třemi a více modifikátory do chatu, druhý hráč na odkaz klikne: vidí úroveň
+  i všechny modifikátory, žádný dvakrát. Druhý klik na stejný odkaz popisek zavře.
+
+## 3. 12. 2026 (22) – Adam: nepřátelé nepustí hrdinu u skály vedle rampy
+
+### Co se změnilo
+
+Bod 72 společného backlogu: hrdina, který doběhl až ke skále, pro nepřátele „opustil arénu“, ztratili
+o něj zájem a šli k hradu.
+
+- Oblast arény, ve které nepřátelé hrdinu honí, teď začíná 10 yd před hranou plošiny (směrem k hradu)
+  a do stran sahá o 4 yd dál. Pokrývá všechno, kam se z arény dá dojít, s rezervou aspoň 2,6 yd.
+
+### Jak to funguje
+
+- Oblast (`HdArenaInArea`, `hd_defs.h`) byla výseč mezi osami k sousedním arénám, ale až od hrany
+  plošiny. Klient má přitom plochu ve výšce plošiny i před tou hranou: lem mřížky (4,2 yd od mřížky,
+  hrana plošiny je 3 yd) po celé šířce vedle rampy a výklenek Černého trhu (9 yd před obchodníka).
+  Hrdina, který tam stál, byl pro server mimo arénu.
+- Spočítal jsem to na síti terénu klienta (`hd_terrain.rs`) pro všech 8 arén: jediná místa, kam se
+  dalo dojít a která ležela mimo oblast, byla právě tahle před hranou plošiny. Po stranách a vzadu
+  oblast pochozí zem pokrývala už dřív, s rezervou kolem 2 yd; přidal jsem tam 4 yd navíc.
+- Přesah oblastí sousedních arén leží ve skále a ničemu nevadí: nepřítel v aréně bije jen jejího
+  hrdinu (`CanEnemyAttackPlayer`).
+
+### Co udělat po stažení
+
+1. Přeložit a nainstalovat server (`hd_defs.h`). Klient ani databáze se nemění.
+
+Zdrojáky prošly kontrolou překladačem (clang, jen syntaxe), nová oblast výpočtem na terénu klienta.
+**Ve hře neověřeno.**
+
+### Co ve hře zkoušet
+
+- Ve vlně oběhnout arénu těsně u skal, hlavně u vchodu vedle rampy a u Černého trhu: nepřátelé jdou
+  pořád za hrdinou. Sejít po rampě na nádvoří: pustí ho, jako dřív.
+- Kdyby hrdinu u skály pustili i teď, potřebuju vědět, ve které aréně a u které strany.
+
+## 3. 12. 2026 (21) – Adam: hráči obou frakcí si rozumí v chatu
+
+### Co se změnilo
+
+Bod 76 společného backlogu: hráč s postavou Hordy a hráč s postavou Aliance si nepřečetli chat.
+
+- Say, yell, šeptání, chat skupiny i kanály jsou společné pro obě frakce. Text druhé frakce už není
+  zkomolený a šeptání neskončí hláškou o špatné frakci.
+- Společná banka mezi frakcemi je changelog 24. Obchod (`/trade`) mezi frakcemi dál nejde, jádro ho
+  řídí oprávněním účtu; k výměně předmětů je banka.
+
+### Jak to funguje
+
+- Modul při startu serveru zapne nastavení jádra `AllowTwoSide.Interaction.Chat`, `Channel` a `Group`
+  (`HdWorldBridge::OnAfterConfigLoad`, `hd_core_bridge.cpp`), bez ohledu na `worldserver.conf`. Jádro
+  pak posílá chat v jazyce, kterému rozumí každý, a kanály vede jedny pro obě frakce.
+
+### Co udělat po stažení
+
+1. Přeložit a nainstalovat server. Do `worldserver.conf` se nic nepíše.
+
+Zdroják prošel kontrolou překladačem (clang, jen syntaxe). **Ve hře neověřeno.**
+
+### Co ve hře zkoušet
+
+- Dva hráči s postavami různých frakcí: say, chat skupiny (`/p`) a šeptání jsou čitelné oběma směry.
+
+## 3. 12. 2026 (20) – Adam: bossové mají větší plochy schopností a používají je častěji
+
+### Co se změnilo
+
+Bod 74 společného backlogu: schopnostem bossů se dalo moc snadno vyhnout.
+
+- **Plochy o 20 % větší** v každém rozměru, kterému hrdina uhýbá: poloměr kruhu, dosah a úhel výseče,
+  šířka pruhu. Délka pruhu zůstává (je to dráha, kterou boss proběhne nebo přeletí). Velký Slam
+  Velkého koda má plochu jako dřív (30 yd).
+- **Schopnosti o 20 % častěji** (pauza mezi použitími dělená 1,2). Přehřátí Fel Reavera ne, to bossovi
+  škodí. První použití v boji přichází stejně jako dřív.
+- **Fel Reaver pokládá 14 min** místo 7.
+
+| Boss | Schopnost | Plocha | Pauza |
+|---|---|---|---|
+| Velký kodo | Charge | šířka pruhu 7 → 8,4 yd | 16 → 13,3 s |
+| | Slam | 30 yd, beze změny | 20 → 16,7 s |
+| | Boulder Shower | poloměr 5 → 6 yd | 24 → 20 s |
+| Fel Reaver | Pekelná salva | poloměr 6 → 7,2 yd | 18 → 15 s |
+| | Pekelný plamen | dosah 25 → 30 yd, úhel 60 → 72° | 22 → 18,3 s |
+| | Pekelné miny | 7 → 14 min, výbuch 5 → 6 yd, spoušť 2,5 → 3 yd | 26 → 21,7 s |
+| | Přehřátí | – | 45 s, beze změny |
+| Sindragosa | Mrazivý dech | dosah 30 → 36 yd, úhel 60 → 72°, zmrzlá zem 4 → 4,8 yd | 14 → 11,7 s |
+| | Hluboký dech | šířka pruhu 16 → 19,2 yd, zmrzlá zem 4 → 4,8 yd | 40 → 33,3 s |
+| | Mláďata | – | 50 → 41,7 s |
+
+### Jak to funguje
+
+- Jen data: `data/sql/db-world/hd_24_bossove_wotlk_20.sql` přepíše hodnoty v `hd_boss_ability` (jde
+  spustit opakovaně, hodnoty jsou celé, ne násobky). Kód bossů se nemění.
+- „+20 %“ beru na rozměr, ne na obsah: kruh s poloměrem o 20 % větším má plochu o 44 % větší.
+- Miny leží 30 s a nová dávka přijde za 21,7 s, na zemi jich tedy krátce může být až 28.
+
+### Co udělat po stažení
+
+1. Spustit server: databázi si upraví při startu sám. Překlad kvůli této změně není potřeba.
+
+SQL prošlo dvakrát po sobě na zkušební databázi. **Ve hře neověřeno.**
+
+### Co ve hře zkoušet
+
+- Boss kolo nebo skok na vlnu 10, 20 a 30: jestli je uhýbání těžší tak akorát, hlavně miny
+  Fel Reavera (14 kusů) a dech Sindragosy.
+
 ## 2. 12. 2026 (19) – Adam: kořist z nepřítele zabitého jednotkami jde vylootovat, Boss kolo bojuje
 
 ### Co se změnilo

@@ -44,6 +44,15 @@ namespace HeroDefense
         HD_PHASE_RUNNING    = 1     // hra bezi: plati pravidla aren a pocitaji se vysledky
     };
 
+    // Kus ve spolecne bance (hd_game_bank.cpp): sablona, modifikatory (jako HdItems::IdsOf) a kdo ho vlozil.
+    struct HdBankItem
+    {
+        uint32 id;
+        uint32 entry;
+        std::vector<uint32> ids;
+        std::string from;
+    };
+
     // Hrac ve hre. Statistiky jsou za aktualni hru a na konci se zapisou do zebricku.
     struct HdPlayerSlot
     {
@@ -91,7 +100,8 @@ namespace HeroDefense
         static struct { uint32 bit; char const* name; } const names[] = {
             { HD_TRAIT_SPLIT, "rozpad" }, { HD_TRAIT_REGEN, "regenerace" }, { HD_TRAIT_ENRAGE, "zurivost" },
             { HD_TRAIT_HEALER, "lecitele" }, { HD_TRAIT_SHIELD, "stitonosi" }, { HD_TRAIT_ASSASSIN, "assassini" },
-            { HD_TRAIT_ELITE, "minibossove" } };
+            { HD_TRAIT_ELITE, "minibossove" }, { HD_TRAIT_RANGED, "strelci" }, { HD_TRAIT_WEAKEN, "oslabovaci" },
+            { HD_TRAIT_STUN, "omraceni" }, { HD_TRAIT_BLAST, "vybuchy" } };
         std::string text;
         for (auto const& n : names)
             if (traits & n.bit)
@@ -208,6 +218,12 @@ namespace HeroDefense
         // Nepratele kolem nepritele (sireni DoTu, vybuch jedu): v arene jen z te areny, na finalni
         // ceste nepratele vsech aren na finalni ceste, na lince bosse jeji. Nejblizsi prvni.
         std::vector<Creature*> EnemiesAroundEnemy(uint8 arena, bool inArena, float x, float y, float r);
+        // Strela strelce (HD_TRAIT_RANGED): kouzlo pro vizual podle nepritele (tabulka hd_enemy_shot),
+        // jinak sip HD_SPELL_ENEMY_SHOT.
+        uint32 EnemyShot(uint32 entry) const;
+        // Schopnost nepritele (HD_TRAIT_STUN, HD_TRAIT_BLAST, HD_TRAIT_WEAKEN) zasahla tolik jednotek
+        // a hrdinu: soucet za vlnu jde do centralniho logu (LogWave), at je videt, co schopnosti delaji.
+        void NoteEnemyCast(uint32 trait, uint32 units, uint32 heroes);
         // Vsichni zivi nepratele do r od bodu (vsechny areny, finalni cesty i linka bosse), nejblizsi prvni.
         std::vector<Creature*> EnemiesNear(float x, float y, float r);
         // Hrac, ktery jednotku postavil (verejne pro hd_enemy: trinket Kamen strazce).
@@ -475,7 +491,19 @@ namespace HeroDefense
         // Nova nabidka obchodnika hracovy areny za HD_MARKET_REFRESH_GOLD (addon "MF", tlacitko v okne
         // obchodu). Vraci chybu pro hrace, nullptr = hotovo (okno obchodu dostane novy seznam).
         char const* MarketRefresh(Player* pPlayer);
+        // Spolecna banka (backlog 73, hd_game_bank.cpp): prikazy addonu BK (cely seznam), BD;taska;slot
+        // (vlozit kus z batohu) a BW;id (vybrat). Vraci chybu pro hrace, nullptr = hotovo.
+        char const* BankCommand(Player* pPlayer, std::string const& text);
     private:
+        char const* BankDeposit(Player* pPlayer, uint8 bag, uint8 slot);
+        char const* BankWithdraw(Player* pPlayer, uint32 id);
+        void SendBank(Player* pPlayer) const;
+        // Radek addonu a (kdyz neni prazdna) zprava do chatu vsem hracum hry.
+        void BankTell(std::string const& line, std::string const& chat = "") const;
+        // Start a konec hry: banka prazdna.
+        void ClearBank();
+        std::vector<HdBankItem> m_bank;
+        uint32 m_bankNextId = 1;
 
         // ---- drop z nepratel (hero_defense_loot.sql, hd_loot_item) ----------
         // Zabiti nepritele (hrdinou i vezi) muze dat kus gearu do mrtvoly: sance je XP za zabiti /
@@ -559,6 +587,7 @@ namespace HeroDefense
         time_t m_startedAt;
         uint32 m_waves;                         // spustene vlny v aktualni hre
         std::vector<HdWaveInfo> m_waveTable;    // z hd_wave, nacteno pri spusteni hry
+        std::map<uint32, uint32> m_enemyShots;  // nepritel -> strela, z hd_enemy_shot (s vlnami)
         size_t m_nextWave;                      // index dalsi vlny do m_waveTable
         int32 m_nextWaveTimer;                  // ms do dalsi vlny; -1 = neodpocitava se
         HdWaveInfo m_current;                   // prave bezici vlna
@@ -596,6 +625,13 @@ namespace HeroDefense
         {
             uint32 ticks = 0, sum = 0, max = 0, peakEnemies = 0;
         } m_waveTicks;
+        // Schopnosti nepratel za vlnu (NoteEnemyCast): kolikrat je seslali a kolik cilu zasahli.
+        struct WaveCasts
+        {
+            uint32 stuns = 0, stunUnits = 0, stunHeroes = 0;
+            uint32 blasts = 0, blastUnits = 0, blastHeroes = 0;
+            uint32 weakens = 0, weakenUnits = 0;
+        } m_waveCasts;
         uint32 m_waveGone = 0;          // nepratel, kteri ve vlne zmizeli (zabiti i pruniky)
         uint32 m_waveLeaks = 0;
         void SendWaveSummary();

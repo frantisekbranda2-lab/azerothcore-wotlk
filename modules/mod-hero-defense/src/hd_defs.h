@@ -174,19 +174,32 @@ namespace HeroDefense
         return 0.0f;
     }
 
-    // Oblast areny pro boj: plosina s okolnimi skalami (vysec mezi osami k sousednim arenam, od
-    // horni hrany rampy az za vnejsi okraj skal) a rampa s uzkym okrajem. Hrdina v ni je pro
-    // nepratele sve areny cil, i kdyz nestoji na mrizce (backlog 51). Nadvori u hradu k ni nepatri.
+    // Oblast areny pro boj: plosina s okolnimi skalami (vysec mezi osami k sousednim arenam, az za
+    // vnejsi okraj skal) a rampa s uzkym okrajem. Hrdina v ni je pro nepratele sve areny cil, i kdyz
+    // nestoji na mrizce (backlog 51). Nadvori u hradu k ni nepatri.
+    //
+    // Vysec zacina HD_AREA_FRONT pred hranou plosiny: klient tam ma ve vysce plosiny rovny lem mrizky
+    // (4,2 yd od ni) a vyklenek Cerneho trhu (9 yd pred obchodnika, tedy do 89,5 yd od hradu), viz
+    // benilla-assets hd_terrain.rs, GRID_APRON a MARKET_PAD. Driv zacinala az na hrane plosiny a
+    // hrdinu, ktery dobehl ke skale vedle rampy, nepratele pustili (backlog 72). Do stran presahuje
+    // osu o HD_AREA_SIDE_MARGIN: pochozi zem u bocnich skal konci asi 2 yd pred osou, at o cili
+    // nerozhoduje krok. Presah lezi ve skale a oblasti sousednich aren se smi prekryvat (nepritel
+    // v arene bije jen jejiho hrdinu, CanEnemyAttackPlayer).
     static float const HD_AREA_FAR         = 260.0f;    // skaly konci do 252 yd od hradu
     static float const HD_AREA_TAN         = 0.36397f;  // tan 20 st.: areny jsou po 40 st., osa mezi nimi v pulce
+    static float const HD_AREA_FRONT       = 10.0f;     // pred hranou plosiny smerem k hradu
+    static float const HD_AREA_SIDE_MARGIN = 4.0f;      // presah pres osu k sousedni arene
     static float const HD_AREA_RAMP_MARGIN = 2.0f;      // okraj kolem rampy
 
     // Lezi bod v oblasti areny? Mistni souradnice areny (od hradu, doleva).
     inline bool HdArenaInArea(float forward, float left)
     {
         float const side = left < 0.0f ? -left : left;
-        if (forward >= HD_RAMP_TOP)
-            return forward <= HD_AREA_FAR && side <= forward * HD_AREA_TAN;
+        // Pred hranou plosiny je vysec stejne siroka jako na ni.
+        if (forward >= HD_RAMP_TOP - HD_AREA_FRONT)
+            return forward <= HD_AREA_FAR
+                && side <= (forward > HD_RAMP_TOP ? forward : HD_RAMP_TOP) * HD_AREA_TAN + HD_AREA_SIDE_MARGIN;
+
         return forward >= HD_RAMP_BOTTOM && side <= HD_RAMP_HALF + HD_AREA_RAMP_MARGIN;
     }
 
@@ -265,6 +278,11 @@ namespace HeroDefense
         HD_TRAIT_ENRAGE   = 0x20,   // zurivost: pod polovinou zivotu rychlejsi a silnejsi
         HD_TRAIT_CHILD    = 0x40,   // vznikl rozpadem (dal se nerozpada), jen v kodu
         HD_TRAIT_ELITE    = 0x80,   // miniboss: lebka u ukazatele zivotu, kontrola na nem trva kratsi dobu (HD_ELITE_CC_PCT)
+        // Backlog 75 (changelog 25): utok na dalku, oslabeni jednotek a schopnosti minibossu.
+        HD_TRAIT_RANGED   = 0x100,  // strelec: strili na dostrel (HD_RANGED_REACH), k cili bliz nejde
+        HD_TRAIT_WEAKEN   = 0x200,  // oslabovac: jednotky hracu kolem nej davaji mene poskozeni (HD_WEAKEN_*)
+        HD_TRAIT_STUN     = 0x400,  // plosne omraceni jednotek a hrdiny kolem sebe (HD_ELITE_STUN_*)
+        HD_TRAIT_BLAST    = 0x800,  // plosny vybuch: poskozeni jednotkam a hrdinovi kolem sebe (HD_ELITE_BLAST_*)
     };
     // Bity z textu SET MySQL ("assassin,regen").
     inline uint32 HdParseTraits(std::string const& text)
@@ -272,7 +290,8 @@ namespace HeroDefense
         static struct { char const* name; uint32 bit; } const names[] = {
             { "assassin", HD_TRAIT_ASSASSIN }, { "healer", HD_TRAIT_HEALER }, { "shield", HD_TRAIT_SHIELD },
             { "split", HD_TRAIT_SPLIT }, { "regen", HD_TRAIT_REGEN }, { "enrage", HD_TRAIT_ENRAGE },
-            { "elite", HD_TRAIT_ELITE } };
+            { "elite", HD_TRAIT_ELITE }, { "ranged", HD_TRAIT_RANGED }, { "weaken", HD_TRAIT_WEAKEN },
+            { "stun", HD_TRAIT_STUN }, { "blast", HD_TRAIT_BLAST } };
         uint32 traits = 0;
         size_t start = 0;
         while (start <= text.size())
@@ -346,8 +365,9 @@ namespace HeroDefense
     };
 
     // Ikona role nepritele u ukazatele zivotu v klientu (benilla hero_defense/bars.rs, radek ER):
-    // A assassin (dyka), H lecitel (plus), D obrance (stit: stitonos, vlna s brnenim nebo odolnosti
-    // aspon HD_ROLE_DEFENSE_PCT), B boss a miniboss (lebka), S bezny utocnik (mec).
+    // A assassin (dyka), H lecitel (plus), W oslabovac (Cripple), R strelec (luk), D obrance (stit:
+    // stitonos, vlna s brnenim nebo odolnosti aspon HD_ROLE_DEFENSE_PCT), B boss a miniboss (lebka),
+    // S bezny utocnik (mec).
     static uint32 const HD_ROLE_DEFENSE_PCT = 25;
     inline char HdEnemyRole(uint32 traits, HdWaveInfo const& wave)
     {
@@ -357,6 +377,10 @@ namespace HeroDefense
             return 'A';
         if (traits & HD_TRAIT_HEALER)
             return 'H';
+        if (traits & HD_TRAIT_WEAKEN)
+            return 'W';
+        if (traits & HD_TRAIT_RANGED)
+            return 'R';
         if ((traits & HD_TRAIT_SHIELD) || wave.armorPct >= HD_ROLE_DEFENSE_PCT || wave.resistPct >= HD_ROLE_DEFENSE_PCT)
             return 'D';
         return 'S';
@@ -845,6 +869,9 @@ namespace HeroDefense
         HD_VISUAL_BLEED     = 3147,  // Rend Flesh: krvaceni od pily Skretiho trhace (DoT s timto kouzlem)
         HD_VISUAL_FREEZE    = 44572, // Deep Freeze: zamrznuti, ledovy blok z 3.3.5a (driv Frost Hold 10017)
         HD_VISUAL_STUN      = 18970, // Self Stun - (Visual only): omraceni
+        // War Stomp v jine podobe nez HD_SPELL_BOSS_SLAM (ta hrdinu omracuje doopravdy): omraceni jednotky
+        // hrace minibossem. Hvezdicky jako HD_VISUAL_STUN, navic ikona nad ukazatelem zivotu jednotky.
+        HD_VISUAL_UNIT_STUN = 46026,
         HD_VISUAL_HASTE     = 22751, // Fury of the Frostwolf: Bloodlust na vezi
         HD_VISUAL_OVERCHARGE = 22108, // Conjure Frostwolf Rank 1 Insignia DND: sila Arcane Overcharger (stacky)
         HD_VISUAL_HERO_DAMAGE = 22805, // r-h (aura bez ucinku): buff od hrdiny, jednotka dava vic (1.12: 2189, v 3.3.5a neni)
@@ -1003,6 +1030,34 @@ namespace HeroDefense
     // jen tolik % a odhozeni ho odhodi o tolik % (100 = jako bezny nepritel). Ve vlne se 3 nepratelskymi
     // kusy by je jinak kontrola jednotek a hrdiny drzela skoro porad.
     static uint32 const HD_ELITE_CC_PCT          = 50;
+    // Strelec (HD_TRAIT_RANGED): strili z teto vzdalenosti, bliz k cili nejde. Strela je kouzlo jen pro
+    // vizual, podle nepritele z tabulky hd_enemy_shot, jinak sip.
+    static float const  HD_RANGED_REACH          = 18.0f;
+    static uint32 const HD_SPELL_ENEMY_SHOT      = 2643;  // Multi-Shot: sip (jako Sentinel hracu)
+    // Oslabovac (HD_TRAIT_WEAKEN): kazdych HD_WEAKEN_INTERVAL_MS da jednotkam hracu do HD_WEAKEN_RADIUS
+    // na HD_WEAKEN_MS o HD_WEAKEN_PCT % mensi poskozeni. Hrdinu neoslabuje. Vic oslabovacu se nescita.
+    // Polomer 30 yd: oslabovac bojuje zblizka v prvni rade a strelci hracu stoji 24 az 26 yd za ni;
+    // s 15 yd dosahl jen na jednotky zblizka (zkouska 3. 12.).
+    static uint32 const HD_WEAKEN_INTERVAL_MS    = 6000;
+    static float const  HD_WEAKEN_RADIUS         = 30.0f;
+    static uint32 const HD_WEAKEN_PCT            = 30;
+    static uint32 const HD_WEAKEN_MS             = 5000;
+    // Cripple v podobe pro NPC: seslani, fialovy efekt na oslabene jednotce po celou dobu (kouzlo ma
+    // vizual stavu, Curse of Weakness ho nema) a ikona nad jejim ukazatelem zivotu. Aura je neskodny
+    // nosic (hd_spells.cpp, HD_VISUAL_AURAS).
+    static uint32 const HD_SPELL_ENEMY_WEAKEN    = 11443;
+    // Schopnosti minibossu: plosne omraceni (HD_TRAIT_STUN) a plosny vybuch (HD_TRAIT_BLAST) kolem sebe.
+    // Varovny kruh se HD_ELITE_CAST_WARN_MS plni na miste, kde miniboss zacal, pak zasahne jednotky
+    // a hrdinu v nem (hrdina stihne uhnout). Po omraceni je jednotka i hrdina HD_STUN_GRACE_MS imunni:
+    // vlna ma minibossu nekolik a bez toho by jednotky u nich staly omracene skoro porad.
+    static uint32 const HD_ELITE_CAST_WARN_MS    = 1200;
+    static uint32 const HD_ELITE_STUN_COOLDOWN_MS = 10000;
+    static uint32 const HD_ELITE_STUN_MS         = 1000;
+    static float const  HD_ELITE_STUN_RADIUS     = 8.0f;
+    static uint32 const HD_STUN_GRACE_MS         = 4000;
+    static uint32 const HD_ELITE_BLAST_COOLDOWN_MS = 8000;
+    static float const  HD_ELITE_BLAST_RADIUS    = 8.0f;
+    static uint32 const HD_ELITE_BLAST_PCT       = 60;    // % rany minibosse kazdemu v kruhu
     static uint32 const HD_REGEN_DELAY_MS        = 3000;  // regenerace: bez zasahu tak dlouho
     static uint32 const HD_REGEN_PCT             = 4;     // pak % maximalnich zivotu za sekundu
     static uint32 const HD_ENRAGE_HEALTH_PCT     = 50;    // zurivost pod timto % zivotu

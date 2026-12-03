@@ -159,6 +159,15 @@ local ENTRIES = {
           end
           return W - MARGIN - w, MARGIN + h
       end },
+    -- Spolecna banka (Bank.lua): vlevo vedle batohu, z jednoho do druheho se presouva.
+    { name = "HeroDefenseBankFrame",
+      def = function(W, H, w, h, R)
+          local o = R.ContainerFrame1
+          if o and ContainerFrame1 and ContainerFrame1:IsShown() then
+              return o.l - GAP - w, o.t
+          end
+          return W - MARGIN - w, (H + h) / 2
+      end },
     { name = "HeroDefenseResults", dialog = true,
       def = function(W, H, w, h) return (W - w) / 2, (H + h) / 2 + 60 end },
     { name = "HeroDefenseTalentFrame", dialog = true,

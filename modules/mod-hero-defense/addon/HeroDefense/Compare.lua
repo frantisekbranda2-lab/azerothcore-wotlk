@@ -1,6 +1,6 @@
 -- Porovnani predmetu: pri najeti na predmet v batohu, lootu, obchodu nebo pri hodu o loot se vedle
 -- tooltipu ukaze, co ma hrdina v tom slotu nasazene (ShoppingTooltip1/2, u prstenu, trinketu a zbrani
--- do jedne ruky az dva kusy). Klient 1.12 sam porovnava jen u obchodnika.
+-- do jedne ruky az dva kusy). Rozhrani WoW 3.3.5a samo porovnava jen se stisknutym Shiftem.
 
 local SLOTS = {
     INVTYPE_HEAD = { 1 }, INVTYPE_NECK = { 2 }, INVTYPE_SHOULDER = { 3 }, INVTYPE_BODY = { 4 },
@@ -22,7 +22,9 @@ local function ShowCompare(link)
     if not link or not ShoppingTooltip1 or not ShoppingTooltip2 then return end
     local _, _, item = string.find(link, "(item:%d+:%d+:%d+:%d+)")
     if not item then return end
-    local _, _, _, _, _, _, _, loc = GetItemInfo(item)
+    -- Slot predmetu (INVTYPE_...) je v 3.3.5a devata hodnota GetItemInfo. V 1.12 byla osma; tam je
+    -- ted velikost stacku, podle ni se slot nenasel a porovnani se neukazalo nikdy (backlog 77).
+    local _, _, _, _, _, _, _, _, loc = GetItemInfo(item)
     local slots = loc and SLOTS[loc]
     if not slots then return end
 
@@ -56,6 +58,9 @@ local function ShowCompare(link)
         end
     end
 end
+
+-- Pro popisky, ktere si okna addonu stavi sama z odkazu (spolecna banka, Bank.lua).
+HeroDefense_ShowCompare = ShowCompare
 
 -- Obal metody tooltipu: puvodni volani, pak porovnani s odkazem z linkFn(argumenty).
 local function Hook(name, linkFn)

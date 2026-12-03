@@ -121,57 +121,19 @@ HdGame* hd_enemyAI::GetGame() const
 
 // ---- hledani cile a boj -------------------------------------------------------------------------
 
-Unit* hd_enemyAI::FindTarget(float maxDist) const
+// Vsichni, na ktere nepritel smi utocit. Jednotky a jejich vojaci: pomocnici bosse vsech aren, ostatni
+// jen sve areny. Hrdinove: pomocnici bosse vsichni, v arene jen jeji hrdina, ktery v ni je, na finalni
+// ceste kazdy (backlog 37).
+template <typename Visit>
+void hd_enemyAI::EachFoe(Visit&& visit) const
 {
     HdGame* pGame = GetGame();
     if (!pGame)
-        return nullptr;
-    // Boss: jen hrdinove (backlog 70). Jeho pomocnici hledaji cil jako nepritel z vlny.
-    if (IsBoss())
-        return BossTarget(nullptr, maxDist);
+        return;
+
     bool const lane = m_arenaIndex == HD_ARENA_BOSS;   // pomocnici bosse
-    // V arene hleda nejblizsi cil v cele arene (jednotky a hrdinu, ktery v ni je), k hradu jde, az
-    // kdyz v arene nikdo nezbyl. Mimo arenu (finalni cesta) jen do HD_ENEMY_AGGRO.
     bool const hunt = Hunting();
     HdArena* pOwnArena = lane ? nullptr : pGame->GetArena(m_arenaIndex);
-    Unit* pBest = nullptr;
-    float best = hunt ? 100000.0f : HD_ENEMY_AGGRO;
-    if (maxDist > 0.0f)
-        best = std::min(best, maxDist);
-    // Assassin: hrdina pred vsim (v arene kdekoli v ni, jinak do HD_ASSASSIN_AGGRO), jednotky az bez nej.
-    if (m_traits & HD_TRAIT_ASSASSIN)
-    {
-        Player* pHero = nullptr;
-        float heroBest = hunt ? 100000.0f : HD_ASSASSIN_AGGRO;
-        if (maxDist > 0.0f)
-            heroBest = std::min(heroBest, maxDist);
-        for (auto const& ref : me->GetMap()->GetPlayers())
-        {
-            Player* pPlayer = ref.GetSource();
-            if (pPlayer && pPlayer->IsInWorld() && pPlayer->IsAlive() && !pPlayer->IsGameMaster()
-                && pGame->CanEnemyAttackPlayer(m_arenaIndex, pPlayer, IsInArena())
-                && (!hunt || HeroInArena(pOwnArena, pPlayer)))
-            {
-                float const d = me->GetDistance2d(pPlayer);
-                if (d <= heroBest)
-                {
-                    heroBest = d;
-                    pHero = pPlayer;
-                }
-            }
-        }
-        if (pHero)
-            return pHero;
-    }
-    auto consider = [&](Unit* pUnit)
-    {
-        float const d = me->GetDistance2d(pUnit);
-        if (d <= best)
-        {
-            pBest = pUnit;
-            best = d;
-        }
-    };
     auto scan = [&](HdArena* pArena)
     {
         if (!pArena)
@@ -180,14 +142,13 @@ Unit* hd_enemyAI::FindTarget(float maxDist) const
         {
             Creature* pUnit = me->GetMap()->GetCreature(tower.first);
             if (pUnit && pUnit->IsAlive() && !HdUnitIsDown(pUnit))
-                consider(pUnit);
+                visit(pUnit);
         }
         for (ObjectGuid const& guid : pArena->GetMinions())
             if (Creature* pMinion = me->GetMap()->GetCreature(guid))
                 if (pMinion->IsAlive())
-                    consider(pMinion);
+                    visit(pMinion);
     };
-    // Jednotky: pomocnici bosse vsech aren, ostatni jen sve areny.
     if (lane)
     {
         for (uint8 i = 0; i < HD_ARENA_COUNT; ++i)
@@ -195,18 +156,64 @@ Unit* hd_enemyAI::FindTarget(float maxDist) const
         scan(pGame->GetArena(HD_ARENA_BOSS));   // vojaci vyvolani na lince bosse
     }
     else
-        scan(pGame->GetArena(m_arenaIndex));
-    // Hrdinove: pomocnici bosse vsech, v arene jen jeji hrdina, na finalni ceste kazdy (do
-    // HD_ENEMY_AGGRO, pak dal k hradu, backlog 37).
+        scan(pOwnArena);
     for (auto const& ref : me->GetMap()->GetPlayers())
     {
         Player* pPlayer = ref.GetSource();
         if (pPlayer && pPlayer->IsInWorld() && pPlayer->IsAlive() && !pPlayer->IsGameMaster()
             && pGame->CanEnemyAttackPlayer(m_arenaIndex, pPlayer, IsInArena())
             && (!hunt || HeroInArena(pOwnArena, pPlayer)))
-            consider(pPlayer);
+            visit(pPlayer);
     }
-    return pBest;
+}
+
+std::vector<Unit*> hd_enemyAI::FoesAround(float x, float y, float radius) const
+{
+    std::vector<Unit*> foes;
+    EachFoe([&](Unit* pUnit)
+    {
+        if (pUnit->GetExactDist2d(x, y) <= radius + pUnit->GetObjectSize())
+            foes.push_back(pUnit);
+    });
+    return foes;
+}
+
+Unit* hd_enemyAI::FindTarget(float maxDist) const
+{
+    if (!GetGame())
+        return nullptr;
+    // Boss: jen hrdinove (backlog 70). Jeho pomocnici hledaji cil jako nepritel z vlny.
+    if (IsBoss())
+        return BossTarget(nullptr, maxDist);
+    // V arene hleda nejblizsi cil v cele arene (jednotky a hrdinu, ktery v ni je), k hradu jde, az
+    // kdyz v arene nikdo nezbyl. Mimo arenu (finalni cesta) jen do HD_ENEMY_AGGRO.
+    bool const hunt = Hunting();
+    Unit* pBest = nullptr;
+    float best = hunt ? 100000.0f : HD_ENEMY_AGGRO;
+    // Assassin: hrdina pred vsim (v arene kdekoli v ni, jinak do HD_ASSASSIN_AGGRO), jednotky az bez nej.
+    bool const assassin = m_traits & HD_TRAIT_ASSASSIN;
+    Unit* pHero = nullptr;
+    float heroBest = hunt ? 100000.0f : HD_ASSASSIN_AGGRO;
+    if (maxDist > 0.0f)
+    {
+        best = std::min(best, maxDist);
+        heroBest = std::min(heroBest, maxDist);
+    }
+    EachFoe([&](Unit* pUnit)
+    {
+        float const d = me->GetDistance2d(pUnit);
+        if (assassin && pUnit->IsPlayer() && d <= heroBest)
+        {
+            heroBest = d;
+            pHero = pUnit;
+        }
+        if (d <= best)
+        {
+            pBest = pUnit;
+            best = d;
+        }
+    });
+    return pHero ? pHero : pBest;
 }
 
 // Boss (backlog 70): jde vzdy po nejblizsim zivem hrdinovi do HD_BOSS_AGGRO, jednotek si nevsima.
@@ -293,7 +300,9 @@ bool hd_enemyAI::UpdateFight(uint32 diff)
 {
     m_swingTimer = m_swingTimer > diff ? m_swingTimer - diff : 0;
     bool const boss = IsBoss();
-    float const reach = boss ? HD_BOSS_REACH : HD_ENEMY_ENGAGE;
+    // Strelec nema misto u cile: stoji, jakmile je cil na dostrel.
+    bool const ranged = m_shotSpell != 0;
+    float const reach = Reach();
 
     // V arene to nevzda (zadne voditko), jen kdyz cil padne nebo hrdina arenu opusti.
     bool const hunt = Hunting();
@@ -391,8 +400,9 @@ bool hd_enemyAI::UpdateFight(uint32 diff)
         UpdateSpeed();
     }
     // Misto u cile (hd_slots.h): obnovuje se pri kazdem premysleni, jinak by ho zabral jiny.
-    HdPoint const slot = boss ? HdPoint(pTarget->GetPositionX(), pTarget->GetPositionY(), pTarget->GetPositionZ())
-                              : HdClaimSlot(pTarget, me, reach, true);
+    HdPoint const slot = boss || ranged
+        ? HdPoint(pTarget->GetPositionX(), pTarget->GetPositionY(), pTarget->GetPositionZ())
+        : HdClaimSlot(pTarget, me, reach, true);
     float const sx = slot.x;
     float const sy = slot.y;
     // Misto se pohnulo (cil se pohnul) od chvile, kdy na nem nepritel stanul: znovu na nej.
@@ -400,7 +410,7 @@ bool hd_enemyAI::UpdateFight(uint32 diff)
         m_inSlot = false;
     // Na miste, nebo na dosah a dobehl, kam to slo (misto muze byt ve skale za okrajem areny).
     if (!boss && !m_inSlot && dist <= reach
-        && (me->GetExactDist2d(sx, sy) <= HD_SLOT_ARRIVE || (m_chasing && me->movespline->Finalized())))
+        && (ranged || me->GetExactDist2d(sx, sy) <= HD_SLOT_ARRIVE || (m_chasing && me->movespline->Finalized())))
     {
         m_inSlot = true;
         m_slotX = sx;
@@ -457,7 +467,48 @@ void hd_enemyAI::SwingAt(Unit* pTarget)
     uint32 damage = m_damage * (100 - GetWeakenPct()) / 100;
     if (m_enraged)
         damage = damage * (100 + HD_ENRAGE_DAMAGE_PCT) / 100;
-    HdDealMelee(me, pTarget, std::max<uint32>(1, damage));
+    damage = std::max<uint32>(1, damage);
+    if (m_shotSpell)
+        Shoot(pTarget, damage);
+    else
+        HdDealMelee(me, pTarget, damage);
+}
+
+float hd_enemyAI::Reach() const
+{
+    if (IsBoss())
+        return HD_BOSS_REACH;
+
+    return m_shotSpell ? HD_RANGED_REACH : HD_ENEMY_ENGAGE;
+}
+
+// Strelec: animace vystrelu a strela (kouzlo jen pro vizual), rana prijde, az doleti. Jako strelci
+// hracu (hd_towerAI::Fire).
+void hd_enemyAI::Shoot(Unit* pTarget, uint32 damage)
+{
+    // Predchozi strela jeste leti (pomala strela, rychly utok): dopadne hned, rana se neztrati.
+    if (m_shotMs)
+        LandShot();
+
+    SpellInfo const* spell = sSpellMgr->GetSpellInfo(m_shotSpell);
+    bool const magic = spell && GetFirstSchoolInMask(spell->GetSchoolMask()) != SPELL_SCHOOL_NORMAL;
+    me->HandleEmoteCommand(magic ? EMOTE_ONESHOT_SPELL_CAST : EMOTE_ONESHOT_ATTACK_THROWN);
+    HdSendSpellGo(me, pTarget, m_shotSpell);
+    float const speed = spell ? spell->Speed : 0.0f;
+    m_shotTarget = pTarget->GetGUID();
+    m_shotDamage = damage;
+    m_shotMs = speed > 0.0f ? uint32(me->GetDistance2d(pTarget) / speed * 1000.0f) : 0;
+    if (!m_shotMs)
+        LandShot();
+}
+
+void hd_enemyAI::LandShot()
+{
+    Unit* pTarget = HdMapUnit(me->GetMap(), m_shotTarget);
+    m_shotTarget.Clear();
+    m_shotMs = 0;
+    if (pTarget && pTarget->IsAlive() && !(pTarget->IsCreature() && HdUnitIsDown(pTarget->ToCreature())))
+        HdDealMelee(me, pTarget, m_shotDamage, m_shotSpell);
 }
 
 // V siti (Murlok, HD_AB_NET): z mista se nehne. Bije soucasny cil, kdyz je na dosah rany, jinak
@@ -466,7 +517,7 @@ void hd_enemyAI::SwingAt(Unit* pTarget)
 void hd_enemyAI::FightNetted(uint32 diff)
 {
     m_swingTimer = m_swingTimer > diff ? m_swingTimer - diff : 0;
-    float const reach = IsBoss() ? HD_BOSS_REACH : HD_ENEMY_ENGAGE;
+    float const reach = Reach();
     Unit* pTarget = m_fightTarget.IsEmpty() ? nullptr : HdMapUnit(me->GetMap(), m_fightTarget);
     if (pTarget && (!pTarget->IsAlive() || !pTarget->IsInWorld()
         || (pTarget->IsCreature() && HdUnitIsDown(pTarget->ToCreature()))
@@ -496,7 +547,15 @@ void hd_enemyAI::InitTraits(uint32 traits, char role)
     m_waveSpeed = me->GetSpeedRate(MOVE_RUN);
     // Lecitel a stitonos zacnou chvili po vyvolani (az dojdou k ostatnim), ne vsichni naraz.
     m_traitTimer = urand(1500, 3000);
-    if (HdGame* pGame = GetGame())
+    // Oslabovac a schopnosti minibossu stejne: casovace bezi az v boji, kazdy zacina jinde.
+    m_weakenTimer = urand(1000, 3000);
+    m_stunTimer = urand(3000, 6000);
+    m_blastTimer = urand(4000, 8000);
+    HdGame* pGame = GetGame();
+    m_shotSpell = 0;
+    if (traits & HD_TRAIT_RANGED)
+        m_shotSpell = pGame ? pGame->EnemyShot(me->GetEntry()) : uint32(HD_SPELL_ENEMY_SHOT);
+    if (pGame)
         pGame->QueueRole(me->GetGUID(), role);
 }
 
@@ -575,6 +634,9 @@ void hd_enemyAI::UpdateTraits(uint32 diff)
             m_traitTimer -= diff;
     }
 
+    if (m_traits & (HD_TRAIT_WEAKEN | HD_TRAIT_STUN | HD_TRAIT_BLAST))
+        UpdateCasts(diff);
+
     // Regenerace: po HD_REGEN_DELAY_MS bez zasahu kazdou sekundu HD_REGEN_PCT % zivotu.
     if ((m_traits & HD_TRAIT_REGEN) && m_sinceHitMs >= HD_REGEN_DELAY_MS && me->GetHealth() < me->GetMaxHealth())
     {
@@ -600,6 +662,137 @@ void hd_enemyAI::UpdateTraits(uint32 diff)
     }
 }
 
+// Oslabovac a plosne schopnosti minibosse (backlog 75). Casovace bezi jen v boji (ma cil): cestou
+// arenou ani k hradu nic nesesila.
+void hd_enemyAI::UpdateCasts(uint32 diff)
+{
+    HdGame* pGame = GetGame();
+    if (!pGame)
+        return;
+
+    // Chystana schopnost dobehne, i kdyz cil mezitim padl: kruh uz hraci vidi.
+    if (m_castTrait)
+    {
+        if (m_castMs > diff)
+        {
+            m_castMs -= diff;
+            return;
+        }
+        uint32 const trait = m_castTrait;
+        m_castTrait = 0;
+        m_castId = 0;
+        EliteCast(trait);
+        return;
+    }
+    if (m_fightTarget.IsEmpty() || m_holdMs || IsFeared())
+        return;
+
+    // Oslabovac: jednotkam hracu kolem sebe mensi poskozeni (vyvolanym vojakum a hrdinovi ne).
+    if (m_traits & HD_TRAIT_WEAKEN)
+    {
+        if (m_weakenTimer <= diff)
+        {
+            m_weakenTimer = HD_WEAKEN_INTERVAL_MS;
+            std::vector<Creature*> hit;
+            for (Unit* pFoe : FoesAround(me->GetPositionX(), me->GetPositionY(), HD_WEAKEN_RADIUS))
+                if (Creature* pUnit = pFoe->ToCreature())
+                    if (HdIsTower(pUnit->GetEntry()))
+                    {
+                        HdUnitWeaken(pUnit, HD_WEAKEN_PCT, HD_WEAKEN_MS);
+                        hit.push_back(pUnit);
+                    }
+            if (!hit.empty())
+            {
+                me->HandleEmoteCommand(EMOTE_ONESHOT_SPELL_CAST);
+                HdSendSpellGoArea(me, HD_SPELL_ENEMY_WEAKEN, hit);
+                pGame->NoteEnemyCast(HD_TRAIT_WEAKEN, uint32(hit.size()), 0);
+            }
+        }
+        else
+            m_weakenTimer -= diff;
+    }
+
+    // Miniboss: omraceni a vybuch, kazde na svem casovaci, najednou jen jedno.
+    uint32 start = 0;
+    if (m_traits & HD_TRAIT_STUN)
+    {
+        m_stunTimer = m_stunTimer > diff ? m_stunTimer - diff : 0;
+        if (!m_stunTimer)
+            start = HD_TRAIT_STUN;
+    }
+    if (m_traits & HD_TRAIT_BLAST)
+    {
+        m_blastTimer = m_blastTimer > diff ? m_blastTimer - diff : 0;
+        if (!m_blastTimer && !start)
+            start = HD_TRAIT_BLAST;
+    }
+    if (!start)
+        return;
+
+    bool const stun = start == HD_TRAIT_STUN;
+    float const radius = stun ? HD_ELITE_STUN_RADIUS : HD_ELITE_BLAST_RADIUS;
+    // Bez cile v dosahu se ceka dal (casovac zustava na nule): strelba do prazdna nema smysl.
+    if (FoesAround(me->GetPositionX(), me->GetPositionY(), radius).empty())
+        return;
+
+    (stun ? m_stunTimer : m_blastTimer) = stun ? HD_ELITE_STUN_COOLDOWN_MS : HD_ELITE_BLAST_COOLDOWN_MS;
+    m_castTrait = start;
+    m_castMs = HD_ELITE_CAST_WARN_MS;
+    m_castX = me->GetPositionX();
+    m_castY = me->GetPositionY();
+    HdTelegraph circle;
+    circle.x = m_castX;
+    circle.y = m_castY;
+    circle.z = me->GetPositionZ();
+    circle.radius = radius;
+    circle.ms = HD_ELITE_CAST_WARN_MS;
+    circle.fill = true;
+    circle.color = 'R';
+    // Efekt klienta pri naplneni: omraceni uder do zeme, vybuch ohen (nemrtvi led).
+    circle.fx = stun ? 'S' : me->GetCreatureType() == CREATURE_TYPE_UNDEAD ? 'I' : 'D';
+    m_castId = pGame->Telegraph(circle);
+}
+
+// Kruh se naplnil: ucinek na jednotky hracu, jejich vojaky a hrdiny, kteri v nem stoji.
+void hd_enemyAI::EliteCast(uint32 trait)
+{
+    bool const stun = trait == HD_TRAIT_STUN;
+    HdSendSpellGo(me, me, HD_SPELL_BOSS_SLAM);
+    uint32 const damage = std::max<uint32>(1, m_damage * HD_ELITE_BLAST_PCT / 100);
+    uint32 units = 0, heroes = 0;   // kolik jich schopnost zasahla (do logu vlny)
+    for (Unit* pFoe : FoesAround(m_castX, m_castY, stun ? HD_ELITE_STUN_RADIUS : HD_ELITE_BLAST_RADIUS))
+    {
+        if (!stun)
+        {
+            HdDealMelee(me, pFoe, damage);
+            if (pFoe->IsPlayer())
+                ++heroes;
+            else
+                ++units;
+
+            continue;
+        }
+        // Po omraceni chvili imunita, i od jineho minibosse.
+        if (!HdAuraTick(pFoe->GetGUID(), HD_TICK_ELITE_STUN, HD_ELITE_STUN_MS + HD_STUN_GRACE_MS))
+            continue;
+
+        if (Creature* pUnit = pFoe->ToCreature())
+        {
+            if (HdUnitStun(pUnit, HD_ELITE_STUN_MS))
+                ++units;
+        }
+        else if (Aura* pAura = me->AddAura(HD_SPELL_BOSS_SLAM, pFoe))
+        {
+            // War Stomp omracuje 2 s, tady HD_ELITE_STUN_MS.
+            pAura->SetMaxDuration(int32(HD_ELITE_STUN_MS));
+            pAura->SetDuration(int32(HD_ELITE_STUN_MS));
+            ++heroes;
+        }
+    }
+    if (HdGame* pGame = GetGame())
+        pGame->NoteEnemyCast(trait, units, heroes);
+}
+
 // ---- poskozeni, smrt a hlavni smycka ------------------------------------------------------------
 
 void hd_enemyAI::DamageTaken(Unit* pDoneBy, uint32& damage, DamageEffectType, SpellSchoolMask)
@@ -619,6 +812,9 @@ void hd_enemyAI::DamageTaken(Unit* pDoneBy, uint32& damage, DamageEffectType, Sp
         uint32 const pct = 100 + GetVulnPct() + pGame->DamageBonusPct(pDoneBy) + HdItems::VulnPct(me) + m_trapVulnPct;
         if (pct != 100)
             damage = uint32(uint64(damage) * pct / 100);
+        // Jednotka oslabena nepritelem (HD_TRAIT_WEAKEN) dava mene, po vsech bonusech.
+        if (uint32 const weak = HdUnitWeakenPct(pDoneBy))
+            damage = uint32(uint64(damage) * (100 - std::min<uint32>(weak, 90)) / 100);
         // Stit od stitonose pohlti cast poskozeni (obou typu).
         if (m_shieldAbsorb && damage)
         {
@@ -660,6 +856,10 @@ void hd_enemyAI::DamageTaken(Unit* pDoneBy, uint32& damage, DamageEffectType, Sp
 void hd_enemyAI::JustDied(Unit* pKiller)
 {
     HdKeepDeathHeight(me);
+    // Miniboss padl driv, nez se jeho varovny kruh naplnil: kruh pryc, ucinek nebude.
+    if (m_castId)
+        if (HdGame* pGame = GetGame())
+            pGame->ClearTelegraph(m_castId);
     // Vybuch u hradu (zabije sam sebe) se nepocita.
     if (pKiller && pKiller != me)
     {
@@ -752,6 +952,14 @@ void hd_enemyAI::UpdateAI(uint32 const uiDiff)
     UpdateTraits(uiDiff);
     if (!me->IsAlive())
         return;
+    // Strela strelce v letu.
+    if (m_shotMs)
+    {
+        if (m_shotMs <= uiDiff)
+            LandShot();
+        else
+            m_shotMs -= uiDiff;
+    }
     ReportAuraTimes(uiDiff);
     // Provokace bosse hrdinou (backlog 70) bezi i behem jeho mechanik.
     m_bossTauntMs = m_bossTauntMs > uiDiff ? m_bossTauntMs - uiDiff : 0;

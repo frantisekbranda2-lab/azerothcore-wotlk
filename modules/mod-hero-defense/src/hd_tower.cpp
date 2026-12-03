@@ -193,8 +193,11 @@ void hd_towerAI::GoDown()
     me->SetStandState(UNIT_STAND_STATE_DEAD);
     // Talent Reincarnation (Shaman): prvni jednotka, ktera ve vlne padne u totemu, vstane.
     HdShamanUnitDown(me);
-    // Enrage s padem konci, i jeho vizual (Bloodlust od totemu bezi dal).
+    // Enrage s padem konci, i jeho vizual (Bloodlust od totemu bezi dal). Omraceni a oslabeni od
+    // nepratel take.
     m_enrageMs = 0;
+    m_stunMs = 0;
+    m_weakMs = 0;
     if (!m_hasteMs)
         me->RemoveAurasDueToSpell(HD_VISUAL_HASTE);
     HdTowerStats const* stats = CurrentStats();
@@ -241,6 +244,8 @@ void hd_towerAI::ResetToHome()
     m_revived = false;
     m_reviveTimer = 0;
     m_enrageMs = 0;
+    m_weakMs = 0;
+    m_stunMs = 0;
     if (!m_hasteMs)
         me->RemoveAurasDueToSpell(HD_VISUAL_HASTE);
     StopHere();
@@ -432,6 +437,7 @@ void hd_towerAI::UpdateAI(uint32 const uiDiff)
     for (uint32& ms : m_shamanMs)
         ms = ms > uiDiff ? ms - uiDiff : 0;
     m_shamanDamageMs = m_shamanDamageMs > uiDiff ? m_shamanDamageMs - uiDiff : 0;
+    m_weakMs = m_weakMs > uiDiff ? m_weakMs - uiDiff : 0;
 
     // Strely v letu.
     for (size_t i = 0; i < m_pending.size();)
@@ -449,6 +455,12 @@ void hd_towerAI::UpdateAI(uint32 const uiDiff)
 
     UpdateZones(*pArena, uiDiff);
     UpdateBarrels(*pArena, uiDiff);
+    // Omracena minibossem (HdUnitStun): stoji a nebojuje. Strely v letu, plochy a sudy dobihaji vyse.
+    if (m_stunMs)
+    {
+        m_stunMs = m_stunMs > uiDiff ? m_stunMs - uiDiff : 0;
+        return;
+    }
     if (pGame->IsFighting())
     {
         UpdateMovement(*stats, *pArena, boss, uiDiff);
@@ -478,6 +490,39 @@ uint32 HdUnitDamageBuff(Creature* pUnit)
         return 0;
     // + Bloodlust Shamana s Legendary kartou (scita se, je jen na jedne jednotce).
     return (pAI->m_buffDamageMs ? pAI->m_buffDamagePct : 0) + (pAI->m_shamanDamageMs ? pAI->m_shamanDamagePct : 0);
+}
+
+void HdUnitWeaken(Creature* pUnit, uint32 pct, uint32 ms)
+{
+    hd_towerAI* pAI = UnitAI(pUnit);
+    if (!pAI || pAI->m_down)
+        return;
+
+    // Plati nejsilnejsi: slabsi oslabeni bezici silnejsi neprepise ani neprodlouzi.
+    if (pAI->m_weakMs && pct < pAI->m_weakPct)
+        return;
+
+    pAI->m_weakPct = pct;
+    pAI->m_weakMs = ms;
+    HdShowAura(pUnit, HD_SPELL_ENEMY_WEAKEN, ms);
+}
+
+uint32 HdUnitWeakenPct(Unit* pAttacker)
+{
+    hd_towerAI* pAI = pAttacker ? UnitAI(pAttacker->ToCreature()) : nullptr;
+    return pAI && pAI->m_weakMs ? pAI->m_weakPct : 0;
+}
+
+bool HdUnitStun(Creature* pUnit, uint32 ms)
+{
+    hd_towerAI* pAI = UnitAI(pUnit);
+    if (!pAI || pAI->m_down)
+        return false;
+
+    pAI->m_stunMs = std::max(pAI->m_stunMs, ms);
+    pAI->StopHere();
+    HdShowAura(pUnit, HD_VISUAL_UNIT_STUN, ms);
+    return true;
 }
 
 void HdUnitShamanHaste(Creature* pUnit, uint8 slot, uint32 hastePct, uint32 cdPct, uint32 ms)

@@ -171,6 +171,10 @@ struct hd_towerAI : public ScriptedAI
     uint32 m_buffDamagePct = 0, m_buffDamageMs = 0;
     uint32 m_buffArmorPct = 0, m_buffArmorMs = 0;
     uint32 m_tauntTimer = 0;        // tank
+    // Od nepratel (backlog 75): oslabeni (dava o m_weakPct % mene, plati nejsilnejsi) a omraceni
+    // minibossem (stoji a nebojuje).
+    uint32 m_weakPct = 0, m_weakMs = 0;
+    uint32 m_stunMs = 0;
     // Nemrtvi (changelog 75): Skeletal resurrection (jednou za vlnu) a Enrage.
     bool m_revived = false;         // v teto vlne uz jednou vstal
     uint32 m_reviveTimer = 0;       // za jak dlouho vstane (0 = nevstava)

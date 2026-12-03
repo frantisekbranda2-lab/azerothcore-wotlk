@@ -19,6 +19,12 @@
 
 using namespace HeroDefense;
 
+uint32 HdGame::EnemyShot(uint32 entry) const
+{
+    auto itr = m_enemyShots.find(entry);
+    return itr != m_enemyShots.end() ? itr->second : uint32(HD_SPELL_ENEMY_SHOT);
+}
+
 bool HdGame::LoadWaves()
 {
     m_waveTable.clear();
@@ -82,6 +88,19 @@ bool HdGame::LoadWaves()
                 if (w.wave == waveNo)
                     w.groups.push_back(g);
         } while (groups->NextRow());
+
+    // Strely strelcu (HD_TRAIT_RANGED): kouzlo musi klient i server znat, jinak plati vychozi sip.
+    m_enemyShots.clear();
+    if (QueryResult shots = HdWorldPQuery("SELECT `creature_entry`, `spell` FROM `hd_enemy_shot`"))
+        do
+        {
+            Field* f = shots->Fetch();
+            uint32 const spell = f[1].Get<uint32>();
+            if (sSpellMgr->GetSpellInfo(spell))
+                m_enemyShots[f[0].Get<uint32>()] = spell;
+            else
+                HdLogErr("HeroDefense: hd_enemy_shot: kouzlo %u nepritele %u neexistuje", spell, f[0].Get<uint32>());
+        } while (shots->NextRow());
     return true;
 }
 

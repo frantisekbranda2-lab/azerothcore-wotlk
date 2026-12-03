@@ -21,8 +21,9 @@ namespace HeroDefense { class HdBossMechanics; }
 uint32 HdDealDamage(Unit* pSource, Creature* pVictim, uint32 damage, uint32 spellId, bool crit = false, bool periodic = false,
     HeroDefense::HdDamageType type = HeroDefense::HD_DMG_AUTO);
 // Jako HdDealDamage, ale jako uder zblizka (SMSG_ATTACKERSTATEUPDATE): klient prehraje animaci
-// utoku utocnika (vez Ironhoof, vojaci, Kodo, Enti).
-uint32 HdDealMelee(Unit* pSource, Unit* pVictim, uint32 damage);
+// utoku utocnika (vez Ironhoof, vojaci, Kodo, Enti). shotSpell = zasah strelou nepritele (strelec,
+// HD_TRAIT_RANGED): stejny vypocet, ale do logu jde jako zasah timto kouzlem, bez animace uderu.
+uint32 HdDealMelee(Unit* pSource, Unit* pVictim, uint32 damage, uint32 shotSpell = 0);
 // Rage hrdinovi s rage (Warrior), v celych bodech (plna je 100). Jediny zdroj rage v Hero Defense:
 // utoky nepratel (HdDealMelee) a mechaniky bosse (HdBossMechanics::HitHero).
 void HdHeroRage(Player* pHero, uint32 rage);
@@ -34,7 +35,7 @@ float HdEnemyDamageTaken(Unit const* pVictim, Unit* pSource, uint32 spellId,
 // Aura, ktera se nestackuje (Rot, Immolation, regenerace Commandera): true = cil ji od kind jeste
 // nedostal v poslednich gapMs (a ted se zapise), false = uz ji dostal od jineho zdroje.
 bool HdAuraTick(ObjectGuid target, uint8 kind, uint32 gapMs);
-enum HdAuraTickKind : uint8 { HD_TICK_ROT = 1, HD_TICK_IMMOLATION = 2, HD_TICK_REGEN = 3 };
+enum HdAuraTickKind : uint8 { HD_TICK_ROT = 1, HD_TICK_IMMOLATION = 2, HD_TICK_REGEN = 3, HD_TICK_ELITE_STUN = 4 };
 // Lifesteal (Undead Bishop): spojenec (jednotka nebo hrdina) si ms vyleci pct % poskozeni, ktere da
 // nepratelum (hd_enemyAI::DamageTaken). Plati nejsilnejsi.
 void HdGiveLifesteal(Unit* pAlly, uint32 pct, uint32 ms);
@@ -72,6 +73,13 @@ void HdUnitResetToHome(Creature* pUnit);
 void HdUnitSendTo(Creature* pUnit, float x, float y, float z, float o, float left);
 // Aura Svetice na jednotce: o kolik % vic poskozeni dava (0 = zadna).
 uint32 HdUnitDamageBuff(Creature* pUnit);
+// Oslabeni od nepritele (HD_TRAIT_WEAKEN): jednotka dava o pct % mene poskozeni po ms; plati nejsilnejsi.
+// HdUnitWeakenPct: o kolik % mene ted jednotka dava (0 = neni oslabena, nebo to jednotka neni).
+void HdUnitWeaken(Creature* pUnit, uint32 pct, uint32 ms);
+uint32 HdUnitWeakenPct(Unit* pAttacker);
+// Omraceni od minibosse (HD_TRAIT_STUN): jednotka ms stoji a nebojuje. false = neni to jednotka
+// hrace (vyvolany vojak) nebo uz lezi.
+bool HdUnitStun(Creature* pUnit, uint32 ms);
 // Kouzlo podpory hrdiny (knizky): jednotka dava o pct % vic poskozeni (armor = false) nebo dostava
 // o pct % mene (armor = true) po ms. Plati nejsilnejsi aura, jako aury jednotek.
 void HdUnitHeroBuff(Creature* pUnit, bool armor, uint32 pct, uint32 ms);
@@ -228,6 +236,9 @@ struct hd_enemyAI : public ScriptedAI
 
     bool IsInArena() const { return !m_atCastle && m_next < m_arenaPoints; }
 
+    // Strela strelce (HD_TRAIT_RANGED): kouzlo jen pro vizual, 0 = bije zblizka. Nastavi InitTraits.
+    uint32 m_shotSpell = 0;
+
     // start = index bodu, ke kteremu jde (rozpad: mensi pokracuji po ceste padleho).
     void SetPath(ObjectGuid castleGuid, uint8 arenaIndex, std::vector<HeroDefense::HdPoint> const& path, size_t arenaPoints, size_t start = 0);
 
@@ -312,6 +323,25 @@ private:
     uint32 m_bossTauntMs = 0;
     // Rana na cil, ktery je na dosah (kdyz dobehl casovac rany): zpomaleni utoku, kletba, oslabeni.
     void SwingAt(Unit* pTarget);
+    // Dosah utoku: boss, strelec (HD_RANGED_REACH), jinak rana zblizka.
+    float Reach() const;
+    // Strelec: vystreli (rana prijde, az strela doleti) a dopad strely.
+    void Shoot(Unit* pTarget, uint32 damage);
+    void LandShot();
+    ObjectGuid m_shotTarget;
+    uint32 m_shotMs = 0, m_shotDamage = 0;
+    // Vsichni, na ktere smi utocit (jednotky hracu, jejich vojaci a hrdinove), a ti z nich do radius od bodu.
+    template <typename Visit>
+    void EachFoe(Visit&& visit) const;
+    std::vector<Unit*> FoesAround(float x, float y, float radius) const;
+    // Oslabovac (HD_TRAIT_WEAKEN) a plosne schopnosti minibosse (HD_TRAIT_STUN, HD_TRAIT_BLAST): varovny
+    // kruh na miste, kde zacal (m_castX, m_castY), po m_castMs ucinek. m_castTrait = co prave chysta.
+    void UpdateCasts(uint32 diff);
+    void EliteCast(uint32 trait);
+    uint32 m_weakenTimer = 0;
+    uint32 m_stunTimer = 0, m_blastTimer = 0;
+    uint32 m_castTrait = 0, m_castMs = 0, m_castId = 0;
+    float m_castX = 0.0f, m_castY = 0.0f;
     // V siti: bije soucasny cil nebo nejblizsiho na dosah rany, z mista se nehne.
     void FightNetted(uint32 diff);
     // V arene (ne boss): nejblizsi cil v cele arene a bez voditka; k hradu, az kdyz nikdo nezbyl.

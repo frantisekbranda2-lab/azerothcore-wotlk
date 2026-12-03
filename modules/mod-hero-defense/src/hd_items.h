@@ -27,6 +27,7 @@
 
 #include "hd_defs.h"
 #include "hd_hero_spells.h"
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -223,6 +224,18 @@ namespace HeroDefense
         void MarkPlain(Player* pPlayer, Item* pItem, uint8 tier = 1);
         // Hraci do addonu (Loot.lua): LR;nazev itemu;id,id... (popisek v okne lootu a hodu).
         void SendLootAffixes(Player* pTo, uint32 entry, std::vector<uint32> const& ids);
+        // Modifikatory kusu, jak je bere GiveRolled: [0] uroven, dal modifikatory v poradi hodu. Prazdny
+        // seznam = kus je jeste nema (Update mu je hodi) nebo to neni kus hry.
+        std::vector<uint32> IdsOf(Item const* pItem);
+        // Popis kusu pro addon (Links.lua): "entry:s0:s2:s3:s4;id,id...". Pred strednikem zacatek odkazu
+        // predmetu (enchanty slotu 0 a 2 az 4; treti a ctvrty modifikator ve slotech 5 a 6 odkaz nenese),
+        // za nim vsechny modifikatory v poradi popisku.
+        std::string LinkInfo(uint32 entry, std::vector<uint32> const& ids);
+        // Odkaz na kus do chatu (text s barvou rarity), s enchanty, ktere odkaz unese.
+        std::string ChatLink(uint32 entry, std::vector<uint32> const& ids);
+        // Zprava chatu s odkazem na kus z inventare pisatele: vsem hracum na mape cely seznam jeho
+        // modifikatoru (IL;LinkInfo), at je popisek z odkazu ukaze vsechny (backlog 77).
+        void ShareLinks(Player* pPlayer, std::string const& text);
         // Kazdou sekundu ve hre (HdGame): novym kusum v inventari modifikatory, staty z nasazenych
         // kusu (pri zmene vybaveni), regenerace.
         void Update(Player* pPlayer, uint32 wave, HdGame* pGame);

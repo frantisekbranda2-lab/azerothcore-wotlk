@@ -182,8 +182,10 @@ void HdArena::SpawnSplit(Creature* pParent)
         pAI->m_resistPct = pParentAI->m_resistPct;
         pAI->SetPath(m_castle->GetGUID(), m_index, pParentAI->m_path, pParentAI->m_arenaPoints,
                      std::min(pParentAI->m_next, pParentAI->m_path.size() - 1));
-        // Dal se nerozpada, ostatni vlastnosti (regenerace, zurivost) si nechava.
-        pAI->InitTraits((pParentAI->m_traits & ~HD_TRAIT_SPLIT) | HD_TRAIT_CHILD, pParentAI->m_role);
+        // Dal se nerozpada a plosne schopnosti minibosse (omraceni, vybuch) nema; ostatni vlastnosti
+        // (regenerace, zurivost) si nechava.
+        uint32 const lost = HD_TRAIT_SPLIT | HD_TRAIT_STUN | HD_TRAIT_BLAST;
+        pAI->InitTraits((pParentAI->m_traits & ~lost) | HD_TRAIT_CHILD, pParentAI->m_role);
         m_enemies.push_back(pChild->GetGUID());
     }
 }

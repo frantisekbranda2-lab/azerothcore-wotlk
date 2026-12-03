@@ -53,6 +53,7 @@ for (const [list] of sql("SELECT spells FROM hd_talent")) (list || "").split(/[^
 nums("SELECT projectile_spell FROM hd_tower UNION SELECT dot_spell FROM hd_tower UNION SELECT impact_spell FROM hd_tower").forEach(addSpell);
 nums("SELECT spell FROM hd_tower_ability UNION SELECT visual_spell FROM hd_tower_ability").forEach(addSpell);
 nums("SELECT Spell FROM creature_template_spell WHERE CreatureID BETWEEN 90000 AND 99999").forEach(addSpell);
+nums("SELECT spell FROM hd_enemy_shot").forEach(addSpell);     // strely nepratel strelcu
 nums(`SELECT spellid_1 FROM item_template WHERE entry >= 90000 UNION SELECT spellid_2 FROM item_template WHERE entry >= 90000
       UNION SELECT spellid_3 FROM item_template WHERE entry >= 90000 UNION SELECT spellid_4 FROM item_template WHERE entry >= 90000
       UNION SELECT spellid_5 FROM item_template WHERE entry >= 90000`).forEach(addSpell);
