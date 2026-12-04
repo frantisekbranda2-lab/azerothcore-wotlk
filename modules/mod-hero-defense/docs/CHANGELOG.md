@@ -3,6 +3,42 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 4. 12. 2026 (26) – František: klient v prohlížeči, přihlašovací obrazovka (větev `web_client`)
+
+### Co se změnilo
+
+Klient jde přeložit do WebAssembly a pustit v záložce Chromu nebo Edge, grafika jde přes WebGPU.
+Hotová je první ze čtyř fází: ukáže se přihlašovací obrazovka Hero Defense a jde do ní psát
+a klikat. Přihlásit se a hrát zatím nejde: síť, zvuk a addon ve hře jsou další fáze.
+
+- Práce je ve forku klienta na větvi `web_client` (pracovní kopie `<kořen>\benilla-wotlk-web`).
+  Větev `hero-defense` a hratelný klient se nemění. Jak se stránka sestaví, jak funguje a co
+  zbývá, je v `benilla-wotlk-web\docs\WEB_KLIENT.md`. Vzor je wenilla, Benilla pro 1.12 převedená
+  do prohlížeče.
+- **`Spustit web.bat`** (`tools/prostredi`, kopíruje se do kořene pracovní složky jako ostatní)
+  pustí místní server stránky a otevře `http://127.0.0.1:8090/` v Chromu. Server stránky běží
+  ve vlastním okně „HD WotLK - web“, zavřením okna se vypne. Stránku a server je potřeba předem
+  sestavit, soubor řekne čím.
+- Server stránky (`benilla-web-host`) vydává klienta, soubory hry z archivů instalace a modely,
+  menu a addon Hero Defense z modulu. Jsou v tom data Blizzardu: poslouchá jen na tomto počítači
+  a jinou adresu odmítne. Hraní pro kamarády přes internet bude chtít přihlášení (fáze 3).
+
+**Vyzkoušeno:** skrytý Chrome s WebGPU proti serveru stránky na tomtéž počítači: přihlašovací
+obrazovka Hero Defense vypadá stejně jako v `benilla.exe`, jméno jde napsat a tlačítko Nastavení
+otevře okno voleb; od otevření stránky asi 6 s, při první návštěvě se stáhne 190 MB klienta
+(vývojové sestavení) a 38 MB dat. `Spustit web.bat` bez otevření prohlížeče: server naběhl
+a stránka se načetla. Klient pro Windows sestavený z větve `web_client` (skryté okno, čisté
+nastavení): přihlašovací obrazovka stejná jako z větve `hero-defense`, bez chyb v logu.
+Nevyzkoušené: stránka v běžném okně prohlížeče, jiný prohlížeč než Chrome, jiný počítač.
+
+### Co udělat po stažení
+
+1. Nic povinného, server ani hratelný klient se nemění.
+2. Kdo chce klienta v prohlížeči zkusit: větev `web_client` klienta jako další pracovní kopii
+   `<kořen>\benilla-wotlk-web`, podle `docs\WEB_KLIENT.md` nástroje a sestavení (`web/build.sh`
+   a `cargo build -p benilla-web-host`), zkopírovat `tools\prostredi\Spustit web.bat` do kořene
+   pracovní složky a spustit ho.
+
 ## 3. 12. 2026 (25) – Adam: nepřátelé střelci a oslabovači, schopnosti minibossů
 
 ### Co se změnilo
