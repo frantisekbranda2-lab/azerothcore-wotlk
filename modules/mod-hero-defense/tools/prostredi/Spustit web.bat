@@ -31,9 +31,19 @@ if not exist "%HDW_WEB%\web\dist\benilla_web_bg.wasm" (
 )
 set "HDW_MODUL=%HDW%azerothcore\modules\mod-hero-defense"
 set "HDW_ADRESA=http://127.0.0.1:8090/"
+rem Slozka stavu: server si do ni pise soubory, ktere klient chtel a v zasobe je nemel
+rem (hd-web-nauceno.txt); do seznamu stranky je prenese web\zasoba_pridej.sh. Je to stejna slozka,
+rem jakou pouziva server pro kamarady.
+set "HDW_STAV=%HDW%web_kamaradi"
+rem Stranka se k hernimu serveru pripojuje pres server stranky. Ten vytoci stejny pocitac jako
+rem klient pro Windows: adresu z WOW_HOST v nastaveni.bat (bez portu), jinak tento pocitac.
+set "HDW_SERVER=127.0.0.1"
+if defined WOW_HOST for /f "tokens=1 delims=:" %%h in ("%WOW_HOST%") do set "HDW_SERVER=%%h"
+if /i "%HDW_SERVER%"=="localhost" set "HDW_SERVER=127.0.0.1"
 echo Instalace hry: %WOW_INSTALL%
+echo Herni server:  %HDW_SERVER%
 echo Stranka:       %HDW_ADRESA%
-start "HD WotLK - web" /min "%HDW_HOST%" --www "%HDW_WEB%\web\dist" --data "%WOW_INSTALL%\Data" --hd-assets "%HDW_MODUL%\assets" --hd-glue "%HDW_MODUL%\glue" --addons "%HDW_MODUL%\addon"
+start "HD WotLK - web" /min "%HDW_HOST%" --state "%HDW_STAV%" --www "%HDW_WEB%\web\dist" --data "%WOW_INSTALL%\Data" --upstream "%HDW_SERVER%" --hd-assets "%HDW_MODUL%\assets" --hd-glue "%HDW_MODUL%\glue" --addons "%HDW_MODUL%\addon"
 ping -n 3 127.0.0.1 >nul
 if defined HDW_BEZ_PROHLIZECE exit /b 0
 rem Klient potrebuje WebGPU: Chrome nebo Edge. Kdyz Chrome neni, otevre se vychozi prohlizec.

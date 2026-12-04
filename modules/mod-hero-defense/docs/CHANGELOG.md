@@ -3,6 +3,190 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 4. 12. 2026 (29) – František: klient v prohlížeči, rychlé načítání, výkon a příprava na hosting (větev `web_client`)
+
+### Co se změnilo
+
+Čtvrtá, poslední fáze klienta v prohlížeči. Kamarádovi se hra přes internet načte za minutu a půl
+místo šesti minut, při dalším spuštění už skoro nic nestahuje a server stránky je připravený na
+hosting. Vyzkoušené je to pořád jen na počítači, kde server běží.
+
+- **Zásoba souborů.** Klient dřív četl každý soubor hry zvlášť, asi 4 600 dotazů do vstupu do
+  světa. Teď si stránka před startem stáhne všechny potřebné soubory jedním zabaleným proudem
+  (120 MB) a uloží je v prohlížeči; dalších asi 50 MB (modely a zvuky jednotek a vln) stahuje na
+  pozadí za hry. Příště stahuje jen to, co se na serveru změnilo. Platí to i pro kamaráda, který
+  jen potvrdil varování prohlížeče a dřív stahoval při každém spuštění všechno.
+- **Uložený klient.** Stejně se v prohlížeči ukládá i klient sám.
+- **Seznam souborů se doplňuje sám.** Na co se klient zeptá jednotlivě, to si server stránky
+  zapíše (`web_kamaradi\hd-web-nauceno.txt`) a dalším hráčům to pošle předem. Do seznamu stránky
+  (`web/zasoba.txt`) to přenese `web/zasoba_pridej.sh`.
+- **Výkon při velkých bitvách.** Při zátěžové zkoušce (8 arén, 896 věží, 280 nepřátel) brala
+  čtvrtinu času klienta příprava materiálů: efekty kouzel s animovaným odstínem přepisovaly svůj
+  materiál každý snímek. Odstín teď jde přes sdílenou tabulku animací a materiál se nepřepisuje,
+  odstín modelů s částicemi se zapisuje jen při změně a `RenderDevice` si pamatuje funkce
+  grafické karty (čtvrtá úprava ve `third_party/bevy_render`). Snímek je při zátěži o čtvrtinu
+  kratší.
+- **Hosting.** Server stránky umí certifikát, kterému prohlížeče věří (`--tls-cert`,
+  `--tls-key`); kamarádi pak nevidí varování. `Spustit web pro kamarady.bat` bere z `nastaveni.bat`
+  volitelně port (`HDW_WEB_PORT`), certifikát (`HDW_WEB_CERT`, `HDW_WEB_KEY`) a seznam adres, odkud
+  smí přijít klient (`HDW_WEB_ALLOW`). `Spustit web.bat` dává serveru složku stavu, aby se seznam
+  souborů doplňoval i při zkouškách. Návod je ve `WEB_KLIENT.md`, část Na hostingu.
+- **Zkoušky.** `web/zkouska.mjs` umí zaznamenat profil procesoru stránky (`--cpu od,do`) a měřit
+  snímky (`--fps od,do`).
+
+**Vyzkoušeno** (skrytý Chrome proti serveru pro kamarády na tomto počítači, hráčské sestavení,
+stahování omezené na 20 Mbit/s a 30 ms na dotaz):
+
+| | Dřív | Teď |
+|---|---|---|
+| nový hráč: od otevření stránky do hry | 5 min 45 s | 1 min 29 s |
+| další spuštění: do hry | jako poprvé | 28 s |
+| další spuštění: staženo | 229 MB | 0,1 MB |
+
+Zátěžová zkouška, staré a nové sestavení hned po sobě: příprava materiálů klesla z 25 % času
+hlavního vlákna na 2,6 % a jeden snímek ze 111 ms na 83 ms (z 8,7 na 12,1 snímku za sekundu).
+Na počítači při tom běžela jiná hra, na volném budou obě čísla lepší; podíly z profilu platí.
+Běžná hra jednoho hráče (vlny 15 a 25) vytíží hlavní vlákno z poloviny, stejně jako dřív. Barvy
+efektů jsou na srovnávacích snímcích starého a nového sestavení stejné.
+
+53 zkoušek serveru stránky a 3 nové zkoušky klienta prochází. Spouštěče jsou vyzkoušené naprázdno
+(s certifikátem i bez, se seznamem adres, s chybějícím klíčem). Server stránky s certifikátem
+dodaným zvenku nastartoval a bez přihlášení vydal jen přihlašovací stránku.
+
+**Nevyzkoušeno:** připojení z jiného počítače a provoz na hostingu, certifikát od skutečné
+autority, Edge a jiné grafické karty než NVIDIA, výkon nového sestavení na volném počítači
+a hra osmi hráčů s plnými arénami.
+
+**Co zůstává:** zásoba zabere v prohlížeči asi 600 MB. Zmenšený klient z balíčku (`klient\WoW`)
+jako zdroj dat pro server stránky nestačí, dokud se nezmenší znovu: chybí mu 321 souborů jednotek
+přidaných od změny 12. Velká bitva zůstává těžká: zátěžová zkouška, čtyřnásobek nejtěžší skutečné
+hry, běží i na rychlém procesoru na 12 snímků za sekundu, protože klient v prohlížeči má jedno
+vlákno. Zbylý čas je rozložený rovnoměrně, další zrychlení už není jedna oprava.
+
+### Co udělat po stažení
+
+1. Nic povinného, herní server, databáze ani hratelný klient se nemění.
+2. Kdo pouští klienta v prohlížeči: ve `<kořen>\benilla-wotlk-web` stáhnout větev `web_client`,
+   přeložit server stránky (`cargo build -p benilla-web-host`), v Git Bash sestavit stránku
+   (`web/build.sh` a `web/build.sh play web/dist-hraci`) a zkopírovat `Spustit web.bat`
+   a `Spustit web pro kamarady.bat` z `tools\prostredi` do kořene pracovní složky.
+3. Hráči nedělají nic: stránka si při prvním otevření stáhne asi 190 MB a příště už jen změny.
+
+## 4. 12. 2026 (28) – František: klient v prohlížeči, server pro kamarády s přihlášením (větev `web_client`)
+
+### Co se změnilo
+
+Server stránky, který klientovi v prohlížeči vydává hru, umí běžet i pro kamarády v domácí síti
+a v Radmin VPN. Je to třetí ze čtyř fází. Kamarád nic neinstaluje: otevře adresu v Chromu nebo
+Edge, přihlásí se herním účtem a hraje. Zatím je to vyzkoušené jen na počítači, kde server běží;
+z jiného počítače ne.
+
+- **Spouštěč `Spustit web pro kamarady.bat`** (v `tools\prostredi`, kopie v pracovní složce).
+  Pustí server stránky na portu 8443 a vypíše adresy, které poslat kamarádům. Herní server bere
+  z `WOW_HOST` v `nastaveni.bat` jako klient pro Windows. `Spustit web.bat` zůstává pro zkoušky
+  na vlastním počítači.
+- **Přihlášení herním účtem.** Bez přihlášení server nevydá nic než přihlašovací stránku: žádná
+  data hry, žádné soubory Hero Defense, žádné spojení na herní server. Jméno a heslo ověří
+  u přihlašovacího serveru hry a hráč je pak do hry nepíše podruhé.
+- **Zamykání.** Po pátém špatném hesle z jedné adresy server adresu na 30 s zamkne a každý další
+  špatný pokus dobu zdvojnásobí, nejvýš na 15 minut.
+- **HTTPS.** Bez něj v prohlížeči mimo vlastní počítač neběží WebGPU. Server si certifikát
+  vystaví sám a uloží do složky `web_kamaradi`; prohlížeč se proto kamaráda poprvé zeptá, jestli
+  stránce věří. Soubor `hd-web.key` v té složce je soukromý klíč a nesmí k nikomu ani do gitu.
+- **Jen domácí sítě a Radmin VPN.** Spojení odjinud server zavře hned. Veřejně na internet
+  nepatří, protože vydává data hry.
+- **Menší stahování.** Klient jde po síti zabalený: kolem 20 MB místo 190 MB. `web/build.sh`
+  zabalené kopie dělá sám a umí sestavit hráčskou verzi do vlastní složky
+  (`web/build.sh play web/dist-hraci`), kterou server pro kamarády použije, když existuje.
+  Pomáhá to i při zkouškách na vlastním počítači: opakované spuštění stáhne 23 MB místo 206 MB.
+- **Stránka.** Ukazuje přihlašovací formulář a průběh stahování klienta v procentech. Přihlášení
+  jménem a heslem v adrese (`?user=…&pass=…`) funguje už jen při zkouškách na vlastním počítači.
+- **Zkoušky.** `web/zkouska.mjs` umí předat přepínač Chromu (`--prepinac`), zpomalit síť
+  (`--rychlost`, `--odezva`) a na konci vypíše největší stažené soubory. Server stránky má
+  vlastní zkoušky (`cargo test -p benilla-web-host`).
+
+Návod pro toho, kdo server pouští, i pro kamaráda je v `benilla-wotlk-web\docs\WEB_KLIENT.md`,
+část Server pro kamarády.
+
+**Vyzkoušeno:** všechno na počítači, kde server běží, proti skutečnému přihlašovacímu a hernímu
+serveru. Bez přihlášení server vydá jen přihlašovací stránku, po přihlášení vše, po odhlášení
+zase nic. Skrytý Chrome jako nový kamarád: varování o certifikátu, přihlášení formulářem, výběr
+hrdiny, vstup do světa a hra od lobby po první vlnu. Zamykání po špatných heslech. 44 zkoušek
+serveru stránky prochází.
+
+**Nevyzkoušeno:** připojení z jiného počítače (domácí síť, Radmin VPN), pravidlo brány firewall,
+Edge a instalace certifikátu do Windows.
+
+**Co zůstává:** kamarád, který jen potvrdil varování prohlížeče, stahuje při každém spuštění
+všechno znovu (200 až 230 MB do vstupu do světa), protože takové stránce Chrome nic neukládá.
+Při zkoušce se stahováním omezeným na 20 Mbit/s trvala cesta od otevření stránky do hry necelých
+šest minut. Rychlejší načítání je fáze 4.
+
+### Co udělat po stažení
+
+1. Nic povinného, herní server, databáze ani hratelný klient se nemění.
+2. Kdo chce pustit server pro kamarády: ve `<kořen>\benilla-wotlk-web` stáhnout větev `web_client`,
+   přeložit server stránky (`cargo build -p benilla-web-host`) a v Git Bash sestavit stránku
+   (`web/build.sh play web/dist-hraci`), zkopírovat `tools\prostredi\Spustit web pro kamarady.bat`
+   do kořene pracovní složky, povolit port 8443 v bráně firewall (příkaz je ve `WEB_KLIENT.md`),
+   pustit herní server a potom spouštěč.
+3. Složka `<kořen>\web_kamaradi`, kterou si server vytvoří, obsahuje soukromý klíč: nikomu ji
+   nedávat a nedávat ji do gitu.
+
+## 4. 12. 2026 (27) – František: klient v prohlížeči, hra ve světě (větev `web_client`)
+
+### Co se změnilo
+
+V prohlížeči se dá přihlásit, vybrat hrdinu, vejít do světa a odehrát hru Hero Defense i se
+zvukem. Je to druhá ze čtyř fází. Funguje to zatím jen na počítači, kde běží server stránky:
+pro kamarády přes internet chybí přihlášení k serveru stránky (fáze 3) a rychlejší načítání
+(fáze 4).
+
+- **Síť.** Prohlížeč neumí TCP, proto se stránka k přihlašovacímu a hernímu serveru připojuje
+  přes server stránky, který spojení přeposílá. Herní server se nemění a o prohlížeči neví.
+  `Spustit web.bat` nově předá serveru stránky adresu herního serveru z `WOW_HOST`
+  v `nastaveni.bat`, takže stránka míří na stejný server jako klient pro Windows.
+- **Addon a hra.** Addon Hero Defense se na stránce načte ze serveru stránky stejně jako menu
+  a modely. Lobby, karty, stavba jednotek kliknutím do arény i vlny fungují jako v `benilla.exe`.
+- **Zvuk.** Hudba, zvuky světa i zvuky addonu hrají přes Web Audio. Prohlížeč zvuk pustí až po
+  prvním kliknutí nebo stisku klávesy na stránce.
+- **Nastavení.** Nastavení hry a uložené proměnné addonů se ukládají do úložiště prohlížeče
+  (nastavení 2 s po změně, proměnné addonů ve světě každých 30 s). Nový hráč dostane stejné
+  výchozí nastavení jako v balíčku pro Windows, jinak by po prvním přihlášení viděl výběr realmu
+  WoW.
+- **Skrytá záložka.** Záložce, která není vidět, prohlížeč zastaví vykreslování a herní server
+  by hráče po minutě odpojil. Klient proto na pozadí posílá serveru každých 20 s zprávu, že žije.
+- **Změny společné s klientem pro Windows** (jen ve větvi `web_client`): shader `static_gx.wgsl`
+  vzorkuje textury mimo podmínku (Chrome to vyžaduje, jinak zůstane obrazovka černá) a čekání na
+  data účtu po vstupu do světa se počítá po snímcích, ne podle hodin.
+- **Zkoušky.** `web/zkouska.mjs` umí podržet klávesu (`--drz`), vyhodnotit výraz na stránce
+  (`--js`) a skrýt záložku (`--skryj`); zkušební účet jde přihlásit adresou
+  `?user=…&pass=…&char=…`. Popis je v `benilla-wotlk-web\docs\WEB_KLIENT.md`.
+
+**Vyzkoušeno:** skrytý Chrome s WebGPU proti serveru stránky a hernímu serveru na tomtéž
+počítači, účet `hdtest`: přihlášení, výběr hrdiny, vstup do světa (načítací obrazovka 15 až
+22 s), chůze, chat a klikání; hra od lobby přes Připojit se, Start hry, karty rasy a stavbu dvou
+jednotek kliknutím do arény po první vlnu a konec hry; zvuk podle měření výstupu (bez poslechu);
+nastavení a `HeroDefense.lua` v úložišti prohlížeče.
+Skrytá záložka s účtem bez práv GM: bez udržování spojení server hráče po 52 s odpojil, s ním
+spojení vydrželo 75 s skryté záložky a hra pokračovala. Nový hráč (prázdný profil prohlížeče):
+po přihlášení se neukáže výběr realmu WoW, do vstupu do světa se stáhne celkem 333 MB, z toho
+190 MB je klient ve vývojovém sestavení.
+Klient pro Windows sestavený z větve `web_client` (skryté okno): přihlášení, vstup do světa,
+start hry a první vlna bez chyb v logu; kontrola překladu celého projektu a testy protokolu
+a sítě prošly. Čtyři testy nastavení selhávají kvůli dřívějším úpravám Hero Defense (uložené
+heslo, dosah kamery), ne kvůli této změně.
+Nevyzkoušené: víc hráčů, delší hra než první vlna, obchod, kořist a talenty v prohlížeči, běžné
+viditelné okno, jiný prohlížeč než Chrome, jiný počítač, hra přes internet.
+
+### Co udělat po stažení
+
+1. Nic povinného, server ani hratelný klient se nemění.
+2. Kdo chce klienta v prohlížeči zkusit: ve `<kořen>\benilla-wotlk-web` stáhnout větev
+   `web_client`, znovu sestavit stránku i server stránky (`web/build.sh` a
+   `cargo build -p benilla-web-host`), zkopírovat `tools\prostredi\Spustit web.bat` do kořene
+   pracovní složky, pustit herní server a potom `Spustit web.bat`.
+
 ## 4. 12. 2026 (26) – František: klient v prohlížeči, přihlašovací obrazovka (větev `web_client`)
 
 ### Co se změnilo
