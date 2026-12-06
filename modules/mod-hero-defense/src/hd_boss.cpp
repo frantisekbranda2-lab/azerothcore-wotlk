@@ -13,6 +13,12 @@
 
 using namespace HeroDefense;
 
+float HeroDefense::HdLoadBossReach(uint32 bossEntry)
+{
+    QueryResult result = HdWorldPQuery("SELECT `reach` FROM `hd_boss` WHERE `entry` = %u", bossEntry);
+    return result ? std::max(0.0f, result->Fetch()[0].Get<float>()) : 0.0f;
+}
+
 std::vector<HdBossAbility> HeroDefense::HdLoadBossAbilities(uint32 bossEntry)
 {
     std::vector<HdBossAbility> list;

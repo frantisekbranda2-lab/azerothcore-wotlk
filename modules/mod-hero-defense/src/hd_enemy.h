@@ -246,6 +246,9 @@ struct hd_enemyAI : public ScriptedAI
     uint32 m_traits = 0;
     char m_role = 'S';          // ikona u ukazatele zivotu v klientu (HdEnemyRole)
     bool m_add = false;         // pomocnik bosse na jeho lince (draceta): neni boss, ale lini se po ni
+    // Boss s radkem v tabulce hd_boss: dosah rany v yd od jeho stredu ke stredu cile. 0 = jako ostatni
+    // nepratele mezi okraji (HD_BOSS_REACH). Nastavuje HdGame::SpawnBoss.
+    float m_centerReach = 0.0f;
     float m_waveSpeed = 1.0f;   // rychlost z vlny pri vyvolani (rozpad ji preda mensim)
     // Po vyvolani a SetPath: vlastnosti a role, role jde hned klientum (HdGame::QueueRole).
     void InitTraits(uint32 traits, char role);
@@ -323,8 +326,10 @@ private:
     uint32 m_bossTauntMs = 0;
     // Rana na cil, ktery je na dosah (kdyz dobehl casovac rany): zpomaleni utoku, kletba, oslabeni.
     void SwingAt(Unit* pTarget);
-    // Dosah utoku: boss, strelec (HD_RANGED_REACH), jinak rana zblizka.
+    // Dosah utoku: boss, strelec (HD_RANGED_REACH), jinak rana zblizka. FightDist: vzdalenost k cili ve
+    // stejne mire, mezi okraji jako v jadru, u bosse s vlastnim dosahem mezi stredy.
     float Reach() const;
+    float FightDist(Unit* pTarget) const;
     // Strelec: vystreli (rana prijde, az strela doleti) a dopad strely.
     void Shoot(Unit* pTarget, uint32 damage);
     void LandShot();

@@ -391,7 +391,7 @@ bool hd_enemyAI::UpdateFight(uint32 diff)
 
     // Za cilem na sve misto u nej (rozestupy), dokud neni na dosah rany a na svem miste. Boss
     // je jediny, jde primo.
-    float const dist = me->GetDistance2d(pTarget);
+    float const dist = FightDist(pTarget);
     // Honi hrdinu (ne boss): aspon o kousek rychleji nez on, at mu hrdina neutika do nekonecna.
     bool const chaseHero = !boss && pTarget->IsPlayer() && dist > reach;
     if (chaseHero != m_chaseHero)
@@ -477,9 +477,16 @@ void hd_enemyAI::SwingAt(Unit* pTarget)
 float hd_enemyAI::Reach() const
 {
     if (IsBoss())
-        return HD_BOSS_REACH;
+        return m_centerReach > 0.0f ? m_centerReach : HD_BOSS_REACH;
 
     return m_shotSpell ? HD_RANGED_REACH : HD_ENEMY_ENGAGE;
+}
+
+float hd_enemyAI::FightDist(Unit* pTarget) const
+{
+    // Mezi okraji se odecita combat reach obou. Velky boss ho ma par yardu, takze by bil daleko od tela;
+    // s vlastnim dosahem (hd_boss) se proto meri od stredu ke stredu.
+    return IsBoss() && m_centerReach > 0.0f ? me->GetExactDist2d(pTarget) : me->GetDistance2d(pTarget);
 }
 
 // Strelec: animace vystrelu a strela (kouzlo jen pro vizual), rana prijde, az doleti. Jako strelci
@@ -521,7 +528,7 @@ void hd_enemyAI::FightNetted(uint32 diff)
     Unit* pTarget = m_fightTarget.IsEmpty() ? nullptr : HdMapUnit(me->GetMap(), m_fightTarget);
     if (pTarget && (!pTarget->IsAlive() || !pTarget->IsInWorld()
         || (pTarget->IsCreature() && HdUnitIsDown(pTarget->ToCreature()))
-        || me->GetDistance2d(pTarget) > reach))
+        || FightDist(pTarget) > reach))
         pTarget = nullptr;
     if (!pTarget)
     {
@@ -556,7 +563,7 @@ void hd_enemyAI::InitTraits(uint32 traits, char role)
     if (traits & HD_TRAIT_RANGED)
         m_shotSpell = pGame ? pGame->EnemyShot(me->GetEntry()) : uint32(HD_SPELL_ENEMY_SHOT);
     if (pGame)
-        pGame->QueueRole(me->GetGUID(), role);
+        pGame->QueueRole(me->GetGUID(), role, (traits & HD_TRAIT_CHAMPION) != 0);
 }
 
 // Stit se neobnovuje, dokud drzi, a po jeho konci (vyprsel nebo ho hraci rozbili) dalsi az za

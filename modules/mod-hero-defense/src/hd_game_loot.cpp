@@ -21,16 +21,27 @@ using namespace HeroDefense;
 
 // ---- loot z nepratel a bosse --------------------------------------------------------------------
 
-void HdGame::RollLoot(Player* pPlayer, Creature* pVictim, uint32 xp)
+void HdGame::RollLoot(Player* pPlayer, Creature* pVictim, uint32 xp, uint32 traits)
 {
-    // Stesti zvysuje sanci: XP x (1 + stesti / HD_LUCK_DROP_DIV).
-    uint32 const chance = xp + xp * HdSpellbook::Luck(pPlayer) / HD_LUCK_DROP_DIV;
-    if (!pVictim || !pVictim->IsSummon() || !m_config.lootXp || !xp || urand(1, m_config.lootXp) > chance)
+    if (!pVictim || !pVictim->IsSummon() || !m_config.lootXp)
         return;
+    // Elita na zavolani da kus vzdy; mensi kusy po jejim rozpadu uz hazi jako ostatni.
+    bool const champion = (traits & HD_TRAIT_CHAMPION) && !(traits & HD_TRAIT_CHILD);
+    if (!champion)
+    {
+        // Stesti zvysuje sanci: XP x (1 + stesti / HD_LUCK_DROP_DIV). Bezny nepritel ma jen
+        // loot_normal_pct % sance, miniboss vlny celou.
+        uint32 chance = xp + xp * HdSpellbook::Luck(pPlayer) / HD_LUCK_DROP_DIV;
+        if (!(traits & HD_TRAIT_ELITE))
+            chance = chance * m_config.lootNormalPct / 100;
+        if (!chance || urand(1, m_config.lootXp) > chance)
+            return;
+    }
     // Zeton prehozeni karet pada jako dalsi slot vybavy (HdItems::DropsToken), jinak kus: slot, uroven
-    // a rarita podle hrdiny, vlny a stesti (HdItems::Pick).
-    bool const token = HdItems::DropsToken(pPlayer);
-    uint32 const item = token ? ITEM_HD_REROLL_TOKEN : HdItems::Pick(pPlayer, WaveNo(), false);
+    // a rarita podle hrdiny, vlny a stesti (HdItems::Pick). Z elity na zavolani je to vzdy kus vybavy.
+    bool const token = !champion && HdItems::DropsToken(pPlayer);
+    uint32 const item = token ? ITEM_HD_REROLL_TOKEN
+        : HdItems::Pick(pPlayer, WaveNo(), champion ? HD_DROP_CHAMPION : HD_DROP_ENEMY);
     if (!item)
         return;
 
@@ -49,7 +60,8 @@ void HdGame::RollLoot(Player* pPlayer, Creature* pVictim, uint32 xp)
         HdItems::SendLootAffixes(pPlayer, item, HdItems::PreRoll(pPlayer, item, WaveNo(), pPlayer));
     HdSendAddonTo(pPlayer, "SND;Cheer");        // zvuk koristi, jen tomuto hraci (addon Sounds.lua)
     if (ItemTemplate const* proto = sObjectMgr->GetItemTemplate(item))
-        HdSysMsg(pPlayer, "|cff1eff00Korist:|r %s lezi v mrtvole, vylootuj ji do zacatku dalsi vlny.", proto->Name1.c_str());
+        HdSysMsg(pPlayer, "%s %s lezi v mrtvole, vylootuj ji do zacatku dalsi vlny.",
+            champion ? "|cffffd100Korist z elity:|r" : "|cff1eff00Korist:|r", proto->Name1.c_str());
 }
 
 void HdGame::UpdateLootCorpses()
@@ -105,7 +117,7 @@ void HdGame::BossLoot(Creature* pBoss)
         for (uint32 n = 0; n < drops; ++n)
         {
             Player* pFor = players[urand(0, uint32(players.size()) - 1)];
-            if (uint32 const item = HdItems::Pick(pFor, WaveNo(), true))
+            if (uint32 const item = HdItems::Pick(pFor, WaveNo(), HD_DROP_BOSS))
             {
                 HdLootAdd(pBoss->loot, pFor, pBoss, item);
                 rolled.emplace_back(item, HdItems::PreRoll(pFor, item, WaveNo(), nullptr));
@@ -148,7 +160,7 @@ void HdGame::BossLoot(Creature* pBoss)
     for (uint32 n = 0; n < drops; ++n)
     {
         Player* pFor = players[urand(0, uint32(players.size()) - 1)];
-        uint32 const item = HdItems::Pick(pFor, WaveNo(), true);
+        uint32 const item = HdItems::Pick(pFor, WaveNo(), HD_DROP_BOSS);
         HdItemDef const* def = HdItems::Find(item);
         ItemTemplate const* proto = sObjectMgr->GetItemTemplate(item);
         if (!def || !proto)
@@ -375,7 +387,7 @@ void HdGame::SpawnChests(HdWaveInfo const& wave, std::string const& tail)
         pChest->loot.clear();
         pChest->loot.FillLoot(pChest->GetGOInfo()->GetLootId(), LootTemplates_Gameobject, pPlayer, true, true);
         // Kus gearu pro tohoto hrdinu (sablona truhly ma jen svitek).
-        if (uint32 const item = HdItems::Pick(pPlayer, wave.wave, false))
+        if (uint32 const item = HdItems::Pick(pPlayer, wave.wave, HD_DROP_ENEMY))
         {
             HdLootAdd(pChest->loot, pPlayer, pChest, item);
             // Modifikatory hned, at je popisek v okne lootu ukaze (HdItems::PreRoll).
@@ -419,16 +431,31 @@ void HdGame::SpawnMerchants()
             return;
         }
         m_merchants[pMerchant->GetGUID()] = slot.guid;
+        // Vyvolavac elit vedle nej, dal od rampy.
+        HdPoint const c = arena.LocalToWorld(HD_CHAMPION_CALLER_FORWARD, HD_CHAMPION_CALLER_LEFT);
+        Creature* pCaller = m_castle->SummonCreature(NPC_HD_CHAMPION_CALLER, c.x, c.y, c.z, arena.GetDirection(),
+                                                     TEMPSUMMON_MANUAL_DESPAWN, 0);
+        if (!pCaller)
+        {
+            // Obchodnici dalsich aren vzniknou i bez nej.
+            HdLogErr("HeroDefense: Vyvolavac elit %u nejde vytvorit (chybi hd_26_elita_wotlk_30.sql?)",
+                NPC_HD_CHAMPION_CALLER);
+            continue;
+        }
+        m_championCallers[pCaller->GetGUID()] = slot.guid;
     }
 }
 
 void HdGame::DespawnMerchants()
 {
-    for (auto const& m : m_merchants)
-        if (Creature* pMerchant = FindCreature(m.first))
-            if (pMerchant->IsSummon())
-                pMerchant->ToTempSummon()->UnSummon();
+    for (auto const* npcs : { &m_merchants, &m_championCallers })
+        for (auto const& m : *npcs)
+            if (Creature* pNpc = FindCreature(m.first))
+                if (pNpc->IsSummon())
+                    pNpc->ToTempSummon()->UnSummon();
     m_merchants.clear();
+    m_championCallers.clear();
+    m_championCalls.clear();
     m_market.clear();
 }
 
@@ -437,12 +464,24 @@ uint32 HdGame::MarketWave() const
     return m_nextWave < m_waveTable.size() ? m_waveTable[m_nextWave].wave : WaveNo();
 }
 
+uint32 HdGame::MarketSlots(ObjectGuid player) const
+{
+    HdPlayerSlot const* slot = FindSlot(player);
+    return std::min<uint32>(HD_MARKET_SLOTS_MAX, HD_MARKET_SLOTS_START + (slot ? slot->marketSlots : 0));
+}
+
+uint32 HdGame::MarketSlotPrice(ObjectGuid player) const
+{
+    HdPlayerSlot const* slot = FindSlot(player);
+    return HD_MARKET_SLOT_GOLD * 10000 * ((slot ? slot->marketSlots : 0) + 1);
+}
+
 void HdGame::RefreshMarket(uint32 wave)
 {
     m_market.clear();
     for (HdPlayerSlot const& slot : m_players)
         if (Player* pPlayer = FindPlayer(slot.guid))
-            m_market[slot.guid] = HdItems::RollMarket(pPlayer, wave);
+            m_market[slot.guid] = HdItems::RollMarket(pPlayer, wave, MarketSlots(slot.guid));
 }
 
 void HdGame::MarketList(Player* pPlayer, Creature* pVendor)
@@ -457,7 +496,8 @@ void HdGame::MarketList(Player* pPlayer, Creature* pVendor)
     {
         auto itr = m_market.find(pPlayer->GetGUID());
         if (itr == m_market.end())  // hrac byl pri losovani offline
-            itr = m_market.emplace(pPlayer->GetGUID(), HdItems::RollMarket(pPlayer, MarketWave())).first;
+            itr = m_market.emplace(pPlayer->GetGUID(),
+                HdItems::RollMarket(pPlayer, MarketWave(), MarketSlots(pPlayer->GetGUID()))).first;
         offers = &itr->second;
     }
 
@@ -467,36 +507,74 @@ void HdGame::MarketList(Player* pPlayer, Creature* pVendor)
     if (offers)
         HdSendAddonTo(pPlayer, "MF;" + std::to_string(HD_MARKET_REFRESH_GOLD));
     // 3.3.5a: polozka ma oproti 1.12 navic ExtendedCost (osm cisel misto sedmi).
-    WorldPacket data(SMSG_LIST_INVENTORY, 8 + 1 + (HD_MARKET_OFFERS + 1) * 8 * 4);
+    WorldPacket data(SMSG_LIST_INVENTORY, 8 + 1 + (HD_MARKET_SLOTS_MAX + 2) * 8 * 4);
     data << pVendor->GetGUID();
     size_t const countPos = data.wpos();
     data << uint8(0);
     uint8 count = 0;
+    // Radek seznamu; stock = kolik kusu obchodnik ma (0xFFFFFFFF bez omezeni).
+    auto addRow = [&](uint32 item, uint32 price, uint32 stock, std::vector<uint32> const& ids)
+    {
+        ItemTemplate const* proto = sObjectMgr->GetItemTemplate(item);
+        if (!proto)
+            return;
+        ++count;
+        std::string line = "MR;" + std::to_string(count) + ";";
+        for (size_t i = 0; i < ids.size(); ++i)
+            line += (i ? "," : "") + std::to_string(ids[i]);
+        HdSendAddonTo(pPlayer, line);
+        data << uint32(count);
+        data << uint32(item);
+        data << uint32(proto->DisplayInfoID);
+        data << uint32(stock);
+        data << uint32(price);
+        data << uint32(proto->MaxDurability);
+        data << uint32(1);
+        data << uint32(0);                  // ExtendedCost
+    };
     if (offers)
+    {
         for (HdMarketOffer const& offer : *offers)
-        {
-            ItemTemplate const* proto = offer.sold ? nullptr : sObjectMgr->GetItemTemplate(offer.item);
-            if (!proto)
-                continue;
-            ++count;
-            std::string line = "MR;" + std::to_string(count) + ";";
-            for (size_t i = 0; i < offer.ids.size(); ++i)
-                line += (i ? "," : "") + std::to_string(offer.ids[i]);
-            HdSendAddonTo(pPlayer, line);
-            data << uint32(count);
-            data << uint32(offer.item);
-            data << uint32(proto->DisplayInfoID);
-            data << uint32(1);                  // kazdy kus jen jednou
-            data << uint32(offer.price);
-            data << uint32(proto->MaxDurability);
-            data << uint32(1);
-            data << uint32(0);                  // ExtendedCost
-        }
+            if (!offer.sold)
+                addRow(offer.item, offer.price, 1, offer.ids);  // kazdy kus jen jednou
+        // Posledni polozka: dalsi slot nabidky, dokud jich hrac nema plny pocet.
+        if (MarketSlots(pPlayer->GetGUID()) < HD_MARKET_SLOTS_MAX)
+            addRow(ITEM_HD_MARKET_SLOT, MarketSlotPrice(pPlayer->GetGUID()), 0xFFFFFFFF, {});
+    }
     if (!count)
         data << uint8(0);                       // "Vendor has no inventory"
     else
         data.put<uint8>(countPos, count);
     pPlayer->GetSession()->SendPacket(&data);
+}
+
+void HdGame::BuyMarketSlot(Player* pPlayer, Creature* pVendor)
+{
+    HdPlayerSlot* slot = FindSlot(pPlayer->GetGUID());
+    if (!slot || MarketSlots(slot->guid) >= HD_MARKET_SLOTS_MAX)
+    {
+        pPlayer->SendBuyError(BUY_ERR_ITEM_ALREADY_SOLD, pVendor, ITEM_HD_MARKET_SLOT, 0);
+        return;
+    }
+    uint32 const price = MarketSlotPrice(slot->guid);
+    if (pPlayer->GetMoney() < price)
+    {
+        pPlayer->SendBuyError(BUY_ERR_NOT_ENOUGHT_MONEY, pVendor, ITEM_HD_MARKET_SLOT, 0);
+        return;
+    }
+    pPlayer->ModifyMoney(-int32(price));
+    ++slot->marketSlots;
+    // Novy slot plati hned: kus navic do nabidky teto stavebni faze.
+    HdItems::AddMarketOffer(pPlayer, MarketWave(), m_market[slot->guid]);
+    uint32 const slots = MarketSlots(slot->guid);
+    HdLogEvent("Cerny trh: %s koupil slot nabidky za %ug, ma %u", slot->name.c_str(), price / 10000, slots);
+    if (slots < HD_MARKET_SLOTS_MAX)
+        HdSysMsg(pPlayer, "Cerny trh: dalsi slot za %ug, nabidka ma ted %u kusu na vlnu. Pristi slot stoji %ug.",
+            price / 10000, slots, MarketSlotPrice(slot->guid) / 10000);
+    else
+        HdSysMsg(pPlayer, "Cerny trh: dalsi slot za %ug, nabidka ma ted %u kusu na vlnu. Vic slotu uz neni.",
+            price / 10000, slots);
+    MarketList(pPlayer, pVendor);   // okno obchodu s novym kusem a novou cenou slotu
 }
 
 void HdGame::MarketBuy(Player* pPlayer, Creature* pVendor, uint32 item, uint8 bag, uint8 slot)
@@ -506,6 +584,12 @@ void HdGame::MarketBuy(Player* pPlayer, Creature* pVendor, uint32 item, uint8 ba
     if (!IsRunning() || owner == m_merchants.end() || owner->second != pPlayer->GetGUID() || itr == m_market.end())
     {
         pPlayer->SendBuyError(BUY_ERR_CANT_FIND_ITEM, pVendor, item, 0);
+        return;
+    }
+    // Dalsi slot nabidky neni kus: do batohu nejde, jen zvetsi nabidku.
+    if (item == ITEM_HD_MARKET_SLOT)
+    {
+        BuyMarketSlot(pPlayer, pVendor);
         return;
     }
     auto offer = std::find_if(itr->second.begin(), itr->second.end(),
@@ -547,7 +631,7 @@ char const* HdGame::MarketRefresh(Player* pPlayer)
     if (pPlayer->GetMoney() < price)
         return "Nemas dost goldu na novou nabidku.";
     pPlayer->ModifyMoney(-int32(price));
-    m_market[pPlayer->GetGUID()] = HdItems::RollMarket(pPlayer, MarketWave());
+    m_market[pPlayer->GetGUID()] = HdItems::RollMarket(pPlayer, MarketWave(), MarketSlots(pPlayer->GetGUID()));
     HdSysMsg(pPlayer, "Cerny trh: nova nabidka za %ug.", HD_MARKET_REFRESH_GOLD);
     MarketList(pPlayer, pVendor);
     return nullptr;

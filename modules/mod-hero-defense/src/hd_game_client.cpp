@@ -510,10 +510,10 @@ void HdGame::QueueAuraTime(ObjectGuid guid, uint8 slot, uint32 spellId, int32 re
         FlushAuraTimes();
 }
 
-void HdGame::QueueRole(ObjectGuid guid, char role)
+void HdGame::QueueRole(ObjectGuid guid, char role, bool champion)
 {
     char buf[48];
-    snprintf(buf, sizeof(buf), ";%llx,%c", (unsigned long long)guid.GetRawValue(), role);
+    snprintf(buf, sizeof(buf), ";%llx,%c%s", (unsigned long long)guid.GetRawValue(), role, champion ? "E" : "");
     m_roles += buf;
     if (m_roles.size() > 900)
         FlushRoles();
@@ -541,7 +541,7 @@ void HdGame::ResendRoles(uint32 diff)
         if (Creature* pEnemy = map->GetCreature(guid))
             if (pEnemy->IsAlive())
                 if (hd_enemyAI* pAI = dynamic_cast<hd_enemyAI*>(pEnemy->AI()))
-                    QueueRole(guid, pAI->m_role);
+                    QueueRole(guid, pAI->m_role, (pAI->m_traits & HD_TRAIT_CHAMPION) != 0);
     };
     for (HdArena const& arena : m_arenas)
         for (ObjectGuid const& guid : arena.GetEnemies())

@@ -461,6 +461,16 @@ void HdGame::LoadConfig()
             m_config.chests = value != 0;
         else if (name == "loot_xp")
             m_config.lootXp = value;
+        else if (name == "loot_normal_pct")
+            m_config.lootNormalPct = std::min<uint32>(100, value);
+        else if (name == "champion_health_pct")
+            m_config.championHealthPct = std::max<uint32>(1, value);
+        else if (name == "champion_damage_pct")
+            m_config.championDamagePct = std::max<uint32>(1, value);
+        else if (name == "champion_reward_pct")
+            m_config.championRewardPct = value;
+        else if (name == "champion_from_wave")
+            m_config.championFromWave = value;
         else if (name == "income_base")
             m_config.incomeBase = value * 10000;
         else if (name == "income_step_waves")

@@ -121,6 +121,10 @@ namespace HeroDefense
     // boss 0 / 50 / 40 / 10. Ted 80 / 17 / 2,5 / 0,5 % a stesti posouva raritu polovicne.
     static uint32 const HD_ITEM_RARITY_WEIGHTS[4] = { 160, 34, 5, 1 };
     static uint32 const HD_BOSS_RARITY_WEIGHTS[4] = { 0, 65, 30, 5 };
+    // Elita na zavolani (changelog 30): o neco lepsi rarita nez bezny drop, 65 / 28 / 6 / 1 %.
+    static uint32 const HD_CHAMPION_RARITY_WEIGHTS[4] = { 130, 56, 12, 2 };
+    // Odkud kus pada (HdItems::Pick): urcuje vahy rarity.
+    enum HdDropSource : uint8 { HD_DROP_ENEMY, HD_DROP_CHAMPION, HD_DROP_BOSS };
     static uint32 const HD_ITEM_RARITY_LUCK_DIV = 200;
     static uint32 const HD_ITEM_LUCK_PER_WAVE = 1;
     // Uroven itemu podle vlny a stesti: s = vlna + stesti / 5; vahy tier 1 = max(1, 20 - s),
@@ -139,12 +143,21 @@ namespace HeroDefense
     // Stesti z dropu: sance na drop x (1 + stesti / HD_LUCK_DROP_DIV).
     static uint32 const HD_LUCK_DROP_DIV = 100;   // stesti 30 = o 30 % vic dropu (changelog 76, driv 200)
 
-    // Cerny trh (obchodnik v kazde arene, HdGame::RefreshMarket, changelog 77): kazdou vlnu
-    // HD_MARKET_OFFERS nahodnych kusu z poolu (co hrdina unese), uroven podle vlny. Rarita podle vah
-    // (Uncommon, Rare, Epic, Legendary) x (1 + stesti / HD_MARKET_LUCK_DIV) ^ stupen, cena nahodne
+    // Cerny trh (obchodnik v kazde arene, HdGame::RefreshMarket, changelog 77): kazdou vlnu tolik
+    // nahodnych kusu z poolu (co hrdina unese), kolik ma hrac slotu nabidky, uroven podle vlny. Rarita
+    // podle vah (Uncommon, Rare, Epic, Legendary) x (1 + stesti / HD_MARKET_LUCK_DIV) ^ stupen, cena nahodne
     // v rozsahu rarity (goldy na vlne 1, kazda dalsi vlna rozsah zvetsi o HD_MARKET_PRICE_WAVE_PCT %,
     // changelog 78), stesti ji snizi o stesti / HD_MARKET_DISCOUNT_DIV %, nejvys o HD_MARKET_MAX_DISCOUNT_PCT %.
-    static uint32 const HD_MARKET_OFFERS = 3;
+    //
+    // Sloty nabidky (changelog 31, driv vzdy 3 kusy): hrac zacina hru s HD_MARKET_SLOTS_START a dalsi si
+    // kupuje u obchodnika jako polozku "Zakoupit dalsi slot" (ITEM_HD_MARKET_SLOT, do batohu nejde). Prvni
+    // stoji HD_MARKET_SLOT_GOLD a kazdy dalsi o tolik vic (30, 60, 90...), stesti cenu nesnizuje. Koupeny
+    // slot plati do konce hry a hned prida kus do nabidky. Strop HD_MARKET_SLOTS_MAX: nabidka s zetonem
+    // a s polozkou slotu se jeste vejde na jednu stranku okna obchodu (10 radku).
+    static uint32 const HD_MARKET_SLOTS_START = 1;
+    static uint32 const HD_MARKET_SLOTS_MAX = 8;
+    static uint32 const HD_MARKET_SLOT_GOLD = 30;
+    static uint32 const ITEM_HD_MARKET_SLOT = 90203;    // hd_27_trh_wotlk_31.sql
     static uint32 const HD_MARKET_RARITY_WEIGHTS[4] = { 160, 32, 6, 2 };   // 80 / 16 / 3 / 1 % (do 20. 11. 2026 75 / 15 / 7 / 3)
     static uint32 const HD_MARKET_LUCK_DIV = 400;                           // do 20. 11. 2026 200
     static uint32 const HD_MARKET_PRICE_GOLD[4][2] = { { 5, 30 }, { 10, 40 }, { 15, 50 }, { 25, 75 } };
@@ -203,17 +216,20 @@ namespace HeroDefense
         void Load();
         HdItemDef const* Find(uint32 entry);
 
-        // Sablona dropu pro hrdinu: slot podle classy, uroven podle vlny a stesti, rarita podle stesti
-        // a vlny (boss: aspon Rare). 0 = nic (tabulka chybi).
-        uint32 Pick(Player* pPlayer, uint32 wave, bool boss);
+        // Sablona dropu pro hrdinu: slot podle classy, uroven podle vlny a stesti, rarita podle stesti,
+        // vlny a zdroje (boss: aspon Rare, elita na zavolani: o neco lepsi nez bezny drop). 0 = nic
+        // (tabulka chybi).
+        uint32 Pick(Player* pPlayer, uint32 wave, HdDropSource source);
 
         // Modifikatory kusu hodit uz pri vzniku koristi (mrtvola, truhla, boss), aby je popisek ukazal
         // pred vylootovanim: kus je dostane pri prvnim objeveni v inventari (pOwner, nullptr = kdokoli,
         // hod skupiny). Vrati id enchantu ([0] uroven, dal modifikatory); pFor = stesti.
         std::vector<uint32> PreRoll(Player* pFor, uint32 entry, uint32 wave, Player* pOwner);
-        // Cerny trh: nabidka pro hrdinu na vlnu (ruzne sablony, hd_items.h HD_MARKET_*). Navic muze
-        // nabidnout zeton prehozeni karet (hd_spellbook.h HD_REROLL_MARKET_*, bez modifikatoru).
-        std::vector<HdMarketOffer> RollMarket(Player* pPlayer, uint32 wave);
+        // Cerny trh: nabidka pro hrdinu na vlnu, count kusu (ruzne sablony, hd_items.h HD_MARKET_*). Navic
+        // muze nabidnout zeton prehozeni karet (hd_spellbook.h HD_REROLL_MARKET_*, bez modifikatoru).
+        std::vector<HdMarketOffer> RollMarket(Player* pPlayer, uint32 wave, uint32 count);
+        // Jeden kus navic do hotove nabidky (koupeny slot): jina sablona nez vsechny v ni, pred zeton.
+        bool AddMarketOffer(Player* pPlayer, uint32 wave, std::vector<HdMarketOffer>& offers);
         // Drop z nepritele: misto kusu vybavy padne zeton prehozeni karet (vaha HD_REROLL_DROP_WEIGHT
         // mezi sloty, ktere classa nosi)?
         bool DropsToken(Player* pPlayer);

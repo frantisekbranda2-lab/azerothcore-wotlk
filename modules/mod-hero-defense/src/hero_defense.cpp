@@ -293,6 +293,13 @@ void AddSC_hero_defense()
     newscript->pGossipSelect = &GossipSelect_hd_tester;
     newscript->RegisterSelf();
 
+    // Vyvolavac elit v arene: jen rozhovor, vznika a mizi s Cernym trhem (HdGame::SpawnMerchants).
+    newscript = new Script;
+    newscript->Name = "hd_champion_caller";
+    newscript->pGossipHello = &GossipHello_hd_champion_caller;
+    newscript->pGossipSelect = &GossipSelect_hd_champion_caller;
+    newscript->RegisterSelf();
+
     // Obchodnici pro test itemu: jen obchod (bez rozhovoru), zmizi s hradem jako strazce.
     newscript = new Script;
     newscript->Name = "hd_test_vendor";

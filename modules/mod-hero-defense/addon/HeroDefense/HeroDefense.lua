@@ -518,10 +518,11 @@ local ROLES = {
     M = { icon = "Interface\\TargetingFrame\\UI-TargetingFrame-Skull", label = "Minibossove" },
 }
 -- Druh hlasky: barva textu a linek, jak dlouho visi (s). W vlna a info, A assassini, B boss,
--- E konec hry, X chyba (jen radek pod bannerem).
+-- E konec hry, L hrac si zavolal elitu (oranzove jako Legendary), X chyba (jen radek pod bannerem).
 local NOTICE_KINDS = {
     W = { color = { 1, 0.82, 0.25 }, time = 5 },
     A = { color = { 1, 0.2, 0.15 }, time = 8 },
+    L = { color = { 1, 0.5, 0 }, time = 7 },
     B = { color = { 1, 0.38, 0.3 }, time = 6 },
     E = { color = { 1, 1, 1 }, time = 9 },
 }

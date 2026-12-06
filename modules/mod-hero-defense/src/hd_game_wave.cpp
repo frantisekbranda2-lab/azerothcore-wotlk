@@ -137,6 +137,7 @@ void HdGame::StartWaveAt(size_t index)
     if (wave.boss)
     {
         // I bossova vlna je vlna: Export balancu (LogWave) a okno Poskozeni za vlnu.
+        m_championCalls.clear();    // k bossovi se elita nevola (zustala by jen po skoku Testera)
         m_current = wave;
         m_current.health = EnemyHealth(wave.health);
         BeginWaveStats();
@@ -147,6 +148,7 @@ void HdGame::StartWaveAt(size_t index)
     m_current = wave;
     m_current.health = EnemyHealth(wave.health);    // hd_config.enemy_health_pct a level hrdinu
     BuildSpawnList(m_current);
+    PickChampions();        // elity na zavolani: kteremu nepriteli v ktere arene patri
     BeginWaveStats();
     m_waveGone = 0;
     m_waveLeaks = 0;
@@ -178,6 +180,7 @@ void HdGame::StopWave()
 {
     m_waveRunning = false;
     m_toSpawn = 0;
+    m_championPick.clear();
     for (size_t i = 0; i < m_arenas.size(); ++i)
         m_arenas[i].DespawnEnemies();
 
@@ -599,6 +602,7 @@ void HdGame::StartBossRun(HdWaveInfo const* wave)
     pAI->m_resistPct = stats ? stats->resistPct : 0;
     pAI->SetPath(m_castle->GetGUID(), HD_ARENA_BOSS, path, 0); // 0 bodu v arene: cela trasa je mimo areny
     pAI->InitTraits(0, 'B');    // lebka u ukazatele zivotu
+    pAI->m_centerReach = HdLoadBossReach(entry);    // dosah rany od stredu (hd_boss), 0 = po staru
     // Mechaniky (hd_boss_ability), nactou se pri kazdem bossovi: ladi se bez restartu serveru.
     std::vector<HdBossAbility> abilities = HdLoadBossAbilities(entry);
     if (!abilities.empty())

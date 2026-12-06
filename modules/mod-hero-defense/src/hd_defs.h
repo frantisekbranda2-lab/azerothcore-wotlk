@@ -24,6 +24,7 @@ namespace HeroDefense
         NPC_HD_SPELL_MASTER     = 90007, // Spell master: uci kouzla vsech povolani, viz hero_defense_spell_master.sql
         NPC_HD_SPIRIT_HEALER    = 90008, // Spirit Healer u hrbitova za hradem, viz hero_defense_spirit.sql
         NPC_HD_BLACK_MARKET     = 90009, // Cerny trh: obchodnik v kazde arene (HdGame::SpawnMerchants), hero_defense_market.sql
+        NPC_HD_CHAMPION_CALLER  = 90010, // Vyvolavac elit vedle Cerneho trhu (HdGame::CallChampion)
         HD_SPELL_MASTER_TRAINER = 900,   // npc_trainer_template Spell mastera: tato kouzla se na zacatku hry odeberou
         HD_ENTRY_LAST           = 90999, // cisla 90000 az 90999 jsou vyhrazena pro Hero Defense
         // Veze: 90300 + linie * 10 + varianta (HD_LINES, hero_defense_towers.sql), 5 ras po 7
@@ -148,6 +149,13 @@ namespace HeroDefense
     // tam musi souhlasit. Drive stal 14 yd od osy a v nekterych arenach ve svahu skaly (backlog 15).
     static float const HD_MARKET_FORWARD        = 98.5f;    // od hradu (mrizka zacina na HD_FINAL_PATH 100)
     static float const HD_MARKET_LEFT           = 20.0f;    // stranou od rampy (polovina sirky 6 yd)
+    // Vyvolavac elit: vedle Cerneho trhu dal od rampy, jeste v jeho vyklenku. Klient tam ma sit terenu
+    // rovnou do 2 yd od nej ve vsech arenach (benilla-assets hd_mesh_check.rs, CHAMPION_CALLER; misto tam
+    // musi souhlasit); o yard dal od trhu uz by stal ve svahu skaly pred plosinou.
+    static float const HD_CHAMPION_CALLER_FORWARD = 99.0f;
+    static float const HD_CHAMPION_CALLER_LEFT    = 25.0f;
+    // Elita na zavolani je o tolik vetsi nez ostatni nepratele vlny.
+    static float const HD_CHAMPION_SCALE        = 1.3f;
 
     // Teren: arena lezi na plosine nad okolim hradu, z jejiho vychodu vede k hradu rampa.
     // Mezi arenami jsou skaly. Teren kresli nas klient (benilla-assets hd_terrain.rs) a cisla
@@ -283,6 +291,9 @@ namespace HeroDefense
         HD_TRAIT_WEAKEN   = 0x200,  // oslabovac: jednotky hracu kolem nej davaji mene poskozeni (HD_WEAKEN_*)
         HD_TRAIT_STUN     = 0x400,  // plosne omraceni jednotek a hrdiny kolem sebe (HD_ELITE_STUN_*)
         HD_TRAIT_BLAST    = 0x800,  // plosny vybuch: poskozeni jednotkam a hrdinovi kolem sebe (HD_ELITE_BLAST_*)
+        // Elita na zavolani (changelog 30), jen v kodu: ve hre "elita", tady "champion", protoze "elite"
+        // uz znamena minibosse vlny. Silnejsi nepritel s vetsi odmenou (HdGame::CallChampion).
+        HD_TRAIT_CHAMPION = 0x1000,
     };
     // Bity z textu SET MySQL ("assassin,regen").
     inline uint32 HdParseTraits(std::string const& text)
@@ -362,6 +373,9 @@ namespace HeroDefense
         uint32 damage = 0;
         float speed = 1.0f;
         char role = 'S';            // ikona u ukazatele zivotu (HdEnemyRole)
+        // Elita na zavolani (HdGame::SpawnSpecFor): goldy a XP v % vlny a nasobek velikosti modelu.
+        uint32 rewardPct = 100;
+        float scale = 1.0f;
     };
 
     // Ikona role nepritele u ukazatele zivotu v klientu (benilla hero_defense/bars.rs, radek ER):
@@ -595,9 +609,20 @@ namespace HeroDefense
         // Truhla po vlne (true), nebo goldy z truhly rovnou hracum bez pruniku (false).
         bool chests = true;
         // Drop gearu z nepratel: v prumeru jeden kus za tolik XP (po xp_pct, bez bonusu vezi
-        // a talentu). Sance za zabiti = XP / loot_xp. 0 = bez dropu. 3000 (changelog 76, driv 9200) = asi
-        // 4 kusy do vlny 10 a 13 do vlny 20 na hrace (bez stesti).
+        // a talentu). Sance za zabiti = XP / loot_xp, u bezneho nepritele jeste x loot_normal_pct.
+        // 0 = bez dropu. 6000 od 20. 11. 2026 (driv 3000); s loot_normal_pct 50 je to bez stesti asi
+        // 1 kus do vlny 10, 4,5 do vlny 20 a 10,5 za celou hru na hrace (changelog 30, driv 2, 7,5 a 17).
         uint32 lootXp = 6000;
+        // Bezny nepritel dropuje jen s tolika % te sance; miniboss vlny (HD_TRAIT_ELITE) s celou.
+        uint32 lootNormalPct = 50;
+        // Elita na zavolani (HD_TRAIT_CHAMPION): zivoty, rana (i schopnosti, ktere z ni vychazeji) a odmena
+        // (goldy a XP) v % hodnot bezneho nepritele vlny.
+        uint32 championHealthPct = 200;
+        uint32 championDamagePct = 200;
+        uint32 championRewardPct = 200;
+        // Elitu jde zavolat nejdriv do vlny s timto cislem. 11 = az po prvnim bossovi: v prvnich vlnach
+        // je dvakrat silnejsi nepritel skoro bez rizika a jisty kus vybavy by byl zadarmo.
+        uint32 championFromWave = 11;
         // Prijem (changelog 104): po kazde vlne dostane kazdy hrac ve hre zakladni prijem, i kdyz mu
         // nepritel prosel (odmena za vlnu hd_wave.chest_gold zustava jen za cistou vlnu). Zaklad po vlne 1
         // (copper) a po kolika vlnach roste o 1 gold (0 = neroste). K nemu Pokladnice (HdIncomeLevel).
@@ -990,7 +1015,10 @@ namespace HeroDefense
     // Frost Trap: zamrzla zem (Frost Trap Aura) pod nejblizsiho nepritele do HD_EXPLOSIVE_TRAP_RANGE yd.
     static uint32 const HD_SPELL_FROST_TRAP = 13809;
     static uint32 const HD_SPELL_FROST_TRAP_EFFECT = 13810;
-    static float const  HD_BOSS_REACH            = 7.0f;  // boss je velky: dosah rany vetsi
+    // Dosah rany bosse bez radku v tabulce hd_boss: tolik yd mezi okraji (jadro odecita combat reach
+    // obou). U velkeho modelu to vyjde daleko od tela (Fel Reaver 14,6 yd od stredu, changelog 32), proto
+    // ma boss v hd_boss vlastni dosah merny od stredu ke stredu (hd_enemyAI::m_centerReach).
+    static float const  HD_BOSS_REACH            = 7.0f;
     // Boss jde vzdy po nejblizsim hrdinovi do HD_BOSS_AGGRO (stejne daleko jako mechaniky), jednotek si
     // nevsima a voditko nema (backlog 70). Na jineho hrdinu prejde, az kdyz je aspon o HD_BOSS_SWITCH bliz
     // (dva hrdinove u sebe by si ho jinak prehazovali kazdym krokem). Provokace hrdiny (Challenging Shout)

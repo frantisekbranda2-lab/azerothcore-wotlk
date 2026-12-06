@@ -69,6 +69,7 @@ namespace HeroDefense
         uint8 incomeLevel = 0;
         uint32 incomeInvested = 0;
         uint32 incomeEarned = 0;
+        uint8 marketSlots = 0;  // koupene sloty nabidky Cerneho trhu, navic k HD_MARKET_SLOTS_START
         bool autoFight = false; // Auto boj (tlacitko na spodni liste, UpdateAutoFight)
         bool autoAttacking = false; // auto utok zapnul Auto boj (vypne ho, kdyz neni cil)
         // Mereni balancu (LogWave): hodnoty po minule vlne, do tabulky jde jen rozdil za vlnu.
@@ -339,7 +340,8 @@ namespace HeroDefense
         void QueueAuraTime(ObjectGuid guid, uint8 slot, uint32 spellId, int32 remainMs, int32 maxMs);
         // Role nepritele pro ikonu u ukazatele zivotu (radek ER;guid,role;..., HdEnemyRole). Posila
         // se pri vyvolani a kazdych HD_ROLE_RESEND_MS znovu pro vsechny zive (pozdni prihlaseni).
-        void QueueRole(ObjectGuid guid, char role);
+        // champion = elita na zavolani (HD_TRAIT_CHAMPION): za roli jde znak E, klient ji da zlaty ramecek.
+        void QueueRole(ObjectGuid guid, char role, bool champion = false);
         // Pomocnici bosse na jeho lince (draci: draceta assassin): count nepratel entry kolem bodu,
         // jdou po hrdinech (traits), pak dal k hradu. Konci se smrti bosse.
         void SpawnBossAdds(uint32 entry, uint32 count, uint32 traits, uint32 health, uint32 damage, float x, float y, float z);
@@ -478,10 +480,16 @@ namespace HeroDefense
         // Obchodnik v kazde arene hrace ve hre (od startu do konce hry), obchoduje jen s hracem sve
         // areny. Nabidka (HdItems::RollMarket) pro kazdeho hrace na kazdou stavebni fazi (start hry,
         // konec vlny i bosse), uroven podle nasledujici vlny (MarketWave). Koupene kusy z nabidky zmizi.
+        // Kusu je tolik, kolik ma hrac slotu nabidky (MarketSlots): dalsi slot si kupuje u obchodnika jako
+        // posledni polozku seznamu (ITEM_HD_MARKET_SLOT za MarketSlotPrice, hd_items.h HD_MARKET_SLOT*).
+        // Vedle nej stoji Vyvolavac elit (m_championCallers), vznika a mizi s nim.
         void SpawnMerchants();
         void DespawnMerchants();
         void RefreshMarket(uint32 wave);
         uint32 MarketWave() const;
+        uint32 MarketSlots(ObjectGuid player) const;
+        uint32 MarketSlotPrice(ObjectGuid player) const;    // dalsi slot v copperech
+        void BuyMarketSlot(Player* pPlayer, Creature* pVendor);
         std::map<ObjectGuid, ObjectGuid> m_merchants;                   // obchodnik -> hrac areny
         std::map<ObjectGuid, std::vector<HdMarketOffer>> m_market;      // hrac -> nabidka
     public:
@@ -505,14 +513,39 @@ namespace HeroDefense
         std::vector<HdBankItem> m_bank;
         uint32 m_bankNextId = 1;
 
+        // ---- elita na zavolani (changelog 30, hd_game_champion.cpp) ----------
+        // Vyvolavac elit stoji v kazde arene hrace vedle Cerneho trhu (SpawnMerchants). Hrac si u nej ve
+        // stavebni fazi zavola elitu do pristi vlny: jeden nahodny nepritel jeho areny (i miniboss vlny,
+        // boss ne) ma hd_config champion_health_pct zivotu a champion_damage_pct rany, da
+        // champion_reward_pct goldu a XP a po smrti v arene vzdy kus vybavy s lepsi raritou
+        // (HD_DROP_CHAMPION). Zavolani plati na jednu vlnu a nejde vzit zpet. Jde az do vlny
+        // champion_from_wave a pozdejsich (11: po prvnim bossovi).
+    public:
+        // Rozhovor Vyvolavace elit (hd_gossip.cpp): proc si hrac elitu u tohoto NPC zavolat nemuze
+        // (prazdne = muze), a zavolani samo (prazdne = hotovo; oznameni a zvuk vsem hracum hry).
+        std::string CanCallChampion(Player* pPlayer, Creature* pCaller) const;
+        std::string CallChampion(Player* pPlayer, Creature* pCaller);
+        // Vlna, do ktere by elita prisla (dalsi v poradi); nullptr = zadna uz neprijde.
+        HdWaveInfo const* ChampionWave() const;
+    private:
+        // Zacatek vlny (po BuildSpawnList): kazdemu hraci, ktery si elitu zavolal, vylosuje nepritele
+        // z vlny. SpawnSpecFor: nepritel k vyvolani v arene, elita uz se svymi nasobky.
+        void PickChampions();
+        HdSpawnSpec SpawnSpecFor(uint8 arena, uint32 index) const;
+        std::set<ObjectGuid> m_championCalls;                   // hraci s elitou zavolanou na pristi vlnu
+        std::vector<int32> m_championPick;                      // po arenach: poradi nepritele ve vlne, -1 = zadna
+        std::map<ObjectGuid, ObjectGuid> m_championCallers;     // Vyvolavac elit -> hrac areny
+
         // ---- drop z nepratel (hero_defense_loot.sql, hd_loot_item) ----------
         // Zabiti nepritele (hrdinou i vezi) muze dat kus gearu do mrtvoly: sance je XP za zabiti /
-        // hd_config.loot_xp (v prumeru jeden kus za loot_xp XP) x stesti (HD_LUCK_DROP_DIV). Kus vybere
+        // hd_config.loot_xp (v prumeru jeden kus za loot_xp XP) x stesti (HD_LUCK_DROP_DIV), u bezneho
+        // nepritele jeste x hd_config.loot_normal_pct (miniboss vlny ma sanci celou, changelog 30). Elita
+        // na zavolani (traits s HD_TRAIT_CHAMPION, ne jeji mensi kusy po rozpadu) da kus vzdy. Kus vybere
         // HdItems::Pick (hd_items.h, HERO_DEFENSE_ITEMS.md): slot, ktery hrdina nosi, uroven podle vlny a
         // stesti, rarita podle stesti a vlny. Lootuje hrac, kteremu zabiti patri. Mrtvola s lootem zustane
         // v arene, dokud neni vylootena nebo nezacne dalsi vlna (konec hry). Nacita se pri spusteni hry.
         void LoadLoot();
-        void RollLoot(Player* pPlayer, Creature* pVictim, uint32 xp);
+        void RollLoot(Player* pPlayer, Creature* pVictim, uint32 xp, uint32 traits);
         void UpdateLootCorpses();       // vylootene mrtvoly pryc (kazdou sekundu)
         void DespawnLootCorpses();      // vsechny pryc (nova vlna, konec hry)
         std::vector<ObjectGuid> m_lootCorpses;

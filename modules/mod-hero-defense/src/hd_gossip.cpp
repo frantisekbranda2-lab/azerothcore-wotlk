@@ -1,6 +1,7 @@
 /*
  * Hero Defense - rozhovory NPC u hradu: strazce (ladici volby), Game master (pripojeni, start hry, rasa stavby,
- * zebricek), Tester (cheaty) a Knihovnik. Registrace v hero_defense.cpp (AddSC_hero_defense).
+ * zebricek), Tester (cheaty) a Knihovnik, a Vyvolavace elit v arene. Registrace v hero_defense.cpp
+ * (AddSC_hero_defense).
  */
 
 #include "hd_compat.h"
@@ -57,6 +58,9 @@ enum
     HD_ACTION_CHEAT_SHAPES  = GOSSIP_ACTION_INFO_DEF + 80,  // ukazka varovani na zemi
     HD_ACTION_CHEAT_JUMP    = GOSSIP_ACTION_INFO_DEF + 81,  // otevre podmenu skoku na vlnu (+1, +2 dalsi stranky)
     HD_ACTION_CHEAT_JUMP_LAST = GOSSIP_ACTION_INFO_DEF + 83,
+    // Vyvolavac elit
+    HD_ACTION_CHAMPION_INFO = GOSSIP_ACTION_INFO_DEF + 90,  // jen informacni radek
+    HD_ACTION_CHAMPION_CALL = GOSSIP_ACTION_INFO_DEF + 91,
     HD_ACTION_CHEAT_WAVE_0  = GOSSIP_ACTION_INFO_DEF + 100, // + cislo vlny (skok na vlnu)
     HD_ACTION_CHEAT_WAVE_MAX = HD_ACTION_CHEAT_WAVE_0 + 60
 };
@@ -580,5 +584,67 @@ bool GossipSelect_hd_tester(Player* pPlayer, Creature* pCreature, uint32 uiSende
 bool GossipHello_hd_spell_master(Player* pPlayer, Creature* pCreature)
 {
     pPlayer->GetSession()->SendTrainerList(pCreature);
+    return true;
+}
+
+/*######
+## hd_champion_caller - Vyvolavac elit v arene: elita do pristi vlny (HdGame::CallChampion)
+######*/
+
+// Nasobek z procent do textu: 200 -> "2x", 150 -> "1,5x".
+static std::string TimesText(uint32 pct)
+{
+    std::string text = std::to_string(pct / 100);
+    if (pct % 100)
+        text += "," + std::to_string(pct % 100 / 10);
+
+    return text + "x";
+}
+
+static void SendMenu_hd_champion_caller(Player* pPlayer, Creature* pCreature)
+{
+    if (HdGame* pGame = HdGameNear(pCreature))
+    {
+        HdConfig const& config = pGame->Config();
+        std::string const info = "Elita (od vlny " + std::to_string(config.championFromWave)
+            + "): jeden nahodny nepritel pristi vlny ma " + TimesText(config.championHealthPct) + " zivoty a "
+            + TimesText(config.championDamagePct) + " poskozeni. Da " + TimesText(config.championRewardPct)
+            + " goldy a XP a v arene z nej vzdy padne kus vybavy.";
+        AddGossipItemFor(pPlayer, GOSSIP_ICON_DOT, info.c_str(), GOSSIP_SENDER_MAIN, HD_ACTION_CHAMPION_INFO);
+        // Proc to ted nejde, nebo volba se jmenem vlny, do ktere elita prijde.
+        std::string const error = pGame->CanCallChampion(pPlayer, pCreature);
+        if (!error.empty())
+            AddGossipItemFor(pPlayer, GOSSIP_ICON_DOT, error.c_str(), GOSSIP_SENDER_MAIN, HD_ACTION_CHAMPION_INFO);
+        else
+        {
+            HdWaveInfo const* wave = pGame->ChampionWave();
+            std::string const call = "Zavolat elitu do vlny " + std::to_string(wave->wave) + " (" + wave->name + ")";
+            AddGossipItemFor(pPlayer, GOSSIP_ICON_BATTLE, call.c_str(), GOSSIP_SENDER_MAIN, HD_ACTION_CHAMPION_CALL);
+        }
+    }
+    SendGossipMenuFor(pPlayer, DEFAULT_GOSSIP_MESSAGE, pCreature->GetGUID());
+}
+
+bool GossipHello_hd_champion_caller(Player* pPlayer, Creature* pCreature)
+{
+    SendMenu_hd_champion_caller(pPlayer, pCreature);
+    return true;
+}
+
+bool GossipSelect_hd_champion_caller(Player* pPlayer, Creature* pCreature, uint32 /*uiSender*/, uint32 uiAction)
+{
+    // Informacni radek: rozhovor zustava otevreny.
+    if (uiAction != HD_ACTION_CHAMPION_CALL)
+    {
+        SendMenu_hd_champion_caller(pPlayer, pCreature);
+        return true;
+    }
+
+    CloseGossipMenuFor(pPlayer);
+    HdGame* pGame = HdGameNear(pCreature);
+    std::string const error = pGame ? pGame->CallChampion(pPlayer, pCreature) : std::string();
+    if (!error.empty())
+        HdNotice(pPlayer, error, 'X');
+
     return true;
 }

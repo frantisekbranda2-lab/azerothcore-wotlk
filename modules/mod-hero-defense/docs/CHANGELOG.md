@@ -3,6 +3,192 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 7. 12. 2026 (32) – Adam: Fel Reaver už nebije hrdinu z dálky
+
+### Co se změnilo
+
+- **Dosah rány Fel Reavera** (boss vlny 20) je 9 yd od jeho středu. Dřív zasáhl hrdinu až 14,6 yd od
+  středu, tedy asi 10 yd od rukou modelu (Adam, 3. a 6. 12., backlog 78).
+
+### Jak to funguje
+
+- **Příčina.** Boss bije cíl do 7 yd (`HD_BOSS_REACH`), jenže vzdálenost se měřila mezi okraji: jádro
+  od ní odečítá combat reach obou. Ten je u Fel Reavera 6,1 yd (vzhled 18671: 20 yd × měřítko 0,303)
+  a u hrdiny 1,5 yd, dohromady 7 + 6,1 + 1,5 = 14,6 yd od středu. Ruce modelu přitom sahají asi
+  4,7 yd od středu.
+- **Oprava.** Boss s řádkem v nové tabulce `hd_boss` má dosah měřený od svého středu ke středu cíle
+  (`hd_enemyAI::m_centerReach`, `FightDist`). Fel Reaver tam má 9 yd: stejně daleko, odkud na něj
+  dosáhne hrdina zblízka (6,1 + 1,5 + 1,3 yd).
+- **Ladění.** Tabulka se čte při každém bossovi (`HdLoadBossReach`), změna čísla platí od příštího
+  bosse bez restartu serveru.
+- **Ostatní bossové** řádek nemají a bijí po staru: Sindragosa do 13,9 yd od středu. Velký kodo má tři
+  náhodné vzhledy a jen jeden z nich má v `creature_model_info` combat reach, takže bije do 19,4 yd,
+  nebo do 12,3 yd. Zůstává to v backlogu jako bod 78; stačí jim doplnit řádek do `hd_boss`.
+- Dosahy schopností bosse (salva, plamen, miny) se měří v jejich obrazcích od středu a oprava se
+  jich netýká.
+- **Data:** `data/sql/db-world/hd_28_boss_wotlk_32.sql` (jde spustit opakovaně).
+
+### Co udělat po stažení
+
+Přeložit a nainstalovat server; databázi si upraví při startu sám. Klient ani addon se nemění.
+
+Změněné zdrojáky prošly kontrolou překladačem (clang, jen syntaxe) a SQL prošlo dvakrát po sobě na
+zkušební databázi. **Ve hře neověřeno.**
+
+### Co ve hře zkoušet
+
+- Fel Reaver zasáhne hrdinu jen zblízka (do 9 yd od středu, asi 4 yd od rukou) a dál už ne.
+- Jestli 9 yd sedí; jinak změnit `reach` v tabulce `hd_boss`.
+- Boss za hrdinou dál chodí a bije ho, když ho dojde.
+
+## 6. 12. 2026 (31) – Adam: Černý trh se sloty nabídky
+
+### Co se změnilo
+
+- **Jeden kus na začátku.** Obchodník nabízí každou vlnu tolik náhodných kusů, kolik má hráč slotů
+  nabídky. Na začátku hry je to jeden (dřív vždy tři).
+- **Zakoupit další slot.** Poslední položka v okně obchodu se jmenuje „Zakoupit dalsi slot“ a má ikonu
+  plus. Koupě přidá slot do konce hry: kus navíc přibude hned do aktuální nabídky a každou další vlnu
+  je kusů o jeden víc.
+- **Cena.** První slot stojí 30g a každý další o 30g víc (30, 60, 90 …).
+- Žeton přehození karet se dál nabízí navíc ke slotům (šance 25 %). Tlačítko Nová nabídka (30g) losuje
+  tolik kusů, kolik má hráč slotů.
+
+Co jsem zvolil sám, protože to zadání neříkalo:
+
+- Strop je 8 slotů (7 koupí, dohromady 840g), aby se nabídka i s žetonem a s položkou slotu vešla na
+  jednu stránku okna obchodu. Na stropu položka ze seznamu zmizí.
+- Štěstí cenu slotu nesnižuje a cena neroste s vlnou.
+- Sloty jsou na hráče a na hru; nová hra začíná zase od jednoho.
+
+### Jak to funguje
+
+- **Čísla** jsou v `src/hd_items.h`: `HD_MARKET_SLOTS_START` 1, `HD_MARKET_SLOTS_MAX` 8,
+  `HD_MARKET_SLOT_GOLD` 30 (první cena i krok). `HD_MARKET_OFFERS` zaniklo.
+- **Počet slotů** je u hráče (`HdPlayerSlot::marketSlots`, nuluje se při startu hry), `HdGame::MarketSlots`
+  a `MarketSlotPrice` z něj počítají kusy a cenu dalšího slotu.
+- **Losování:** `HdItems::RollMarket` dostává počet kusů. Jeden kus do hotové nabídky přidá
+  `HdItems::AddMarketOffer` (jiná šablona než všechny v ní, vkládá se před žeton).
+- **Položka slotu** je předmět 90203 (`ITEM_HD_MARKET_SLOT`). `HdGame::MarketList` ji posílá jako poslední
+  řádek s cenou podle počtu koupených slotů a bez omezení počtu. `HdGame::MarketBuy` ji pozná podle
+  čísla a zavolá `BuyMarketSlot`: strhne goldy, přidá slot a kus a pošle seznam znovu. Do batohu nejde.
+- **Ikona:** vzhled předmětu 35272 má jen ikonu `Spell_ChargePositive` (symbol plus) a žádný model.
+  Ikony rozhraní má zmenšený klient všechny, takže se nemění (`pouziva_hra.json` má jen nový předmět
+  a vzhled).
+- **Log:** `HeroDefense.log` má řádek „Cerny trh: Adam koupil slot nabidky za 30g, ma 2“.
+- **Data:** `data/sql/db-world/hd_27_trh_wotlk_31.sql` (jde spustit opakovaně).
+
+### Co udělat po stažení
+
+Přeložit a nainstalovat server; databázi si upraví při startu sám. Klient ani addon se nemění.
+
+Změněné zdrojáky prošly kontrolou překladačem (clang, jen syntaxe), SQL prošlo dvakrát po sobě na
+zkušební databázi a ikona je i ve zmenšeném klientu. **Ve hře neověřeno.**
+
+### Co ve hře zkoušet
+
+- Na začátku hry má obchodník jeden kus a pod ním „Zakoupit dalsi slot“ za 30g s ikonou plus a popiskem.
+- Koupě slotu: goldy se strhnou, v okně hned přibude druhý kus a cena dalšího slotu je 60g.
+  Bez goldů koupě neprojde.
+- Další vlnu má nabídka tolik kusů, kolik je slotů; totéž po tlačítku Nová nabídka.
+- Koupený kus z nabídky zmizí a položka slotu zůstává poslední.
+- Jestli sedí cena a strop 8 slotů.
+
+## 6. 12. 2026 (30) – Adam: méně dropu z běžných nepřátel, elita na zavolání
+
+### Co se změnilo
+
+- **Drop z běžných nepřátel je poloviční.** Šance na kus výbavy (nebo žeton přehození karet) z běžného
+  nepřítele je 50 % dosavadní. Minibossové ve vlnách (vlny 14, 18, 24, 28 a kolos vlny 29, i jejich
+  menší kusy po rozpadu) mají šanci jako dřív. Bez štěstí to dřív vycházelo asi na 2 kusy do vlny 10,
+  7,5 do vlny 20 a 17 za celou hru na hráče, teď asi na 1, 4,5 a 10,5.
+- **Elita na zavolání.** V aréně každého hráče stojí vedle Černého trhu nové NPC **Vyvolavac elit**.
+  Od vlny 11, tedy po prvním bossovi, si u něj hráč ve stavební fázi zavolá do příští vlny elitu:
+  jeden náhodný nepřítel jeho arény (hlavní i ze skupiny, tedy i miniboss vlny) pak má 2x životy
+  a 2x poškození, včetně výbuchu minibosse a střely střelce. Za zabití dá 2x goldy a 2x XP a v aréně
+  z něj vždy padne kus výbavy s o něco lepší raritou (65 / 28 / 6 / 1 % místo 80 / 17 / 2,5 / 0,5 %).
+- **Oznámení a zvuk.** Všichni hráči dostanou oranžovou hlášku „Adam si do pristi vlny zavolal
+  elitniho nepritele!“ (i do chatu) a zazní roh Pohromy. Na začátku vlny se hráč v chatu dozví, který
+  nepřítel je elitní.
+- **Označení.** Elita je o 30 % větší než ostatní a její ukazatel života je větší, ve zlatém rámečku
+  a vždy s čísly životů.
+
+Co jsem zvolil sám, protože to zadání neříkalo:
+
+- Zavolání nic nestojí, jde jednou na vlnu a nejde vzít zpět (ostatní už dostali oznámení).
+- K bossovi elitu zavolat nejde; rozhovor to řekne předem.
+- Elita, která z arény uteče k hradu, kus výbavy nedá, stejně jako z žádného uprchlíka nic nepadá.
+  Goldy za ni dostane hráč arény podle dosavadních pravidel.
+- Z elity padá vždy kus výbavy, nikdy žeton přehození karet.
+- Když se elita po smrti rozpadá (vlny 18, 23, 24, 29), menší kusy jsou také silnější, dávají
+  dvojnásobek a mají zlatý rámeček; jistý kus výbavy ale dá jen původní elita.
+- Poškození hradu při průniku elita nemá větší.
+- NPC vypadá jako eredar (vzhled štítonoše vlny 15), jméno „Vyvolavac elit“.
+
+**K balanci:** v prvních vlnách by 2x silnější zajíc nebo kobold byl skoro bez rizika a jistý kus
+výbavy zadarmo, proto jde elita zavolat až od vlny 11 (Adam, 6. 12.). Kdo ji pak volá každou vlnu,
+má až 18 jistých kusů za hru (vlny 11 až 19 a 21 až 29) proti asi 10 z běžného dropu. Kdyby to bylo
+moc, jde zvednout násobky nebo posunout první vlnu (nastavení níže), případně přidat cenu.
+
+### Jak to funguje
+
+- **Názvy v kódu.** Elita na zavolání je v kódu a v nastavení „champion“ (`HD_TRAIT_CHAMPION`,
+  `hd_game_champion.cpp`), protože „elite“ (`HD_TRAIT_ELITE`, `HD_ELITE_*`) už znamená minibosse vlny.
+  Ve hře se jí říká elita.
+- **Nastavení** v `hd_config` (načítá se při startu hry, mění se bez překladu): `loot_normal_pct` 50,
+  `champion_health_pct` 200, `champion_damage_pct` 200, `champion_reward_pct` 200 a
+  `champion_from_wave` 11 (první vlna, do které jde elitu zavolat).
+- **Drop** (`HdGame::RollLoot`): šance je dál XP za zabití / `loot_xp` x štěstí; nepřítel bez
+  vlastnosti `elite` ji má násobenou `loot_normal_pct`. Elita na zavolání hod přeskočí. Raritu jejího
+  kusu určují váhy `HD_CHAMPION_RARITY_WEIGHTS` (`HdItems::Pick` bere místo `bool boss` zdroj
+  `HdDropSource`).
+- **Zavolání** (`HdGame::CanCallChampion`, `CallChampion`): jen hráč arény, jen ve stavební fázi mimo
+  pauzu, jen do běžné vlny a nejdřív do vlny `champion_from_wave`. Hráči se zavolanou elitou jsou
+  v `m_championCalls` do začátku vlny.
+- **Výběr** (`PickChampions` ve `StartWaveAt`): pro každého takového hráče náhodné pořadí v seznamu
+  nepřátel vlny. `SpawnSpecFor` pak tomu jednomu nepříteli v jeho aréně upraví životy, ránu, odměnu
+  a velikost; ostatní arény dostanou vlnu beze změny.
+- **Rozhovor** (`hd_gossip.cpp`, skript `hd_champion_caller`): řádek s pravidly a čísly z nastavení
+  a volba „Zavolat elitu do vlny N (jméno vlny)“, nebo důvod, proč to teď nejde.
+- **NPC** 90010 vzniká a mizí s Černým trhem (`HdGame::SpawnMerchants`). Stojí 99 yd od hradu a 25 yd
+  od osy (`HD_CHAMPION_CALLER_*`), 5 yd od obchodníka. Místo je schválně ještě v dosahu výklenku trhu:
+  síť terénu klienta je tam rovná do 2 yd ve všech arénách, o yard dál už by NPC stálo ve svahu skály.
+  Hlídá to nový test klienta `champion_caller_spot_is_flat_on_the_terrain_mesh`
+  (`benilla-assets`, `hd_mesh_check.rs`).
+- **Klient** (`hero_defense/bars.rs`): řádek `ER` má za znakem role volitelné `E` (`ER;guid,SE`),
+  klient takové jednotce kreslí zlatý rámeček. Starší klient druhý znak ignoruje.
+- **Addon:** druh hlášky `L` (oranžová, 7 s) a zvuk `Elite` (`Sound\Events\scourge_horn.wav`, cesta
+  už v addonu byla).
+- **Log:** `HeroDefense.log` má řádky „Elita: Adam si zavolal elitu do vlny 5“ a „Elita: Adam ma ve
+  vlne 5 elitniho nepritele Quilboar“.
+- **Data:** `data/sql/db-world/hd_26_elita_wotlk_30.sql` (jde spustit opakovaně). Vzhled NPC hra už
+  používá, zmenšený klient se nemění (`pouziva_hra.json` má jen novou šablonu 90010).
+
+### Co udělat po stažení
+
+1. Přeložit a nainstalovat server. Databázi si server upraví při startu sám
+   (`hd_26_elita_wotlk_30.sql`).
+2. Přeložit klienta (`benilla-wotlk`, zlatý rámeček) a zkopírovat addon; obojí dělá
+   `Aktualizovat WotLK.bat`.
+
+Změněné zdrojáky prošly kontrolou překladačem (clang, jen syntaxe; klient `cargo check`), SQL prošlo
+dvakrát po sobě na zkušební databázi a nový test místa NPC na síti terénu klienta prošel. Zvuk rohu
+je i ve zmenšeném klientu. **Ve hře neověřeno.**
+
+### Co ve hře zkoušet
+
+- Vyvolavac elit stojí vedle Černého trhu na rovné zemi ve všech arénách, jde na něj kliknout a nestojí
+  ve zboží obchodníka ani ve skále.
+- Před vlnou 11 rozhovor řekne, že elitu jde zavolat až do vlny 11 a pozdějších; první zavolání jde
+  ve stavební fázi po bossovi z vlny 10.
+- Zavolání ve stavební fázi: hláška a zvuk u všech hráčů; druhé zavolání na stejnou vlnu nejde;
+  během vlny, v pauze, před bossem a u cizího NPC rozhovor řekne proč.
+- Ve vlně je právě jeden nepřítel větší a se zlatým rámečkem, jen v aréně toho, kdo volal. Má
+  dvojnásobné životy (čísla na ukazateli) a po zabití dá kus výbavy do mrtvoly.
+- Elita miniboss (vlna 14 nebo 18): jestli se dá ubránit a jestli výbuch dává dvojnásobek.
+- Jestli je zlatý rámeček dost vidět v houfu a když je elita v cíli (bílá linka uvnitř rámečku).
+- Jestli poloviční drop z běžných nepřátel sedí, když se k němu přidá jistý kus z elity.
+
 ## 4. 12. 2026 (29) – František: klient v prohlížeči, rychlé načítání, výkon a příprava na hosting (větev `web_client`)
 
 ### Co se změnilo

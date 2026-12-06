@@ -250,6 +250,8 @@ bool GossipSelect_hd_game_master(Player* pPlayer, Creature* pCreature, uint32 ui
 bool GossipHello_hd_tester(Player* pPlayer, Creature* pCreature);
 bool GossipSelect_hd_tester(Player* pPlayer, Creature* pCreature, uint32 uiSender, uint32 uiAction);
 bool GossipHello_hd_spell_master(Player* pPlayer, Creature* pCreature);
+bool GossipHello_hd_champion_caller(Player* pPlayer, Creature* pCreature);
+bool GossipSelect_hd_champion_caller(Player* pPlayer, Creature* pCreature, uint32 uiSender, uint32 uiAction);
 
 // hd_hooks.cpp: hacky jadra (popis u definic).
 bool HdRepop(Player* pPlayer);

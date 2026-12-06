@@ -325,9 +325,10 @@ namespace
     }
 
     // Rarita: vahy x (1 + stesti / HD_ITEM_RARITY_LUCK_DIV) ^ stupen.
-    uint8 RollRarity(uint32 luck, bool boss)
+    uint8 RollRarity(uint32 luck, HdDropSource source)
     {
-        uint32 const* base = boss ? HD_BOSS_RARITY_WEIGHTS : HD_ITEM_RARITY_WEIGHTS;
+        uint32 const* base = source == HD_DROP_BOSS ? HD_BOSS_RARITY_WEIGHTS
+            : source == HD_DROP_CHAMPION ? HD_CHAMPION_RARITY_WEIGHTS : HD_ITEM_RARITY_WEIGHTS;
         double const step = 1.0 + double(luck) / double(HD_ITEM_RARITY_LUCK_DIV);
         std::vector<double> w;
         for (uint32 i = 0; i < 4; ++i)
@@ -743,19 +744,18 @@ namespace
     }
 }
 
-uint32 HdItems::Pick(Player* pPlayer, uint32 wave, bool boss)
+uint32 HdItems::Pick(Player* pPlayer, uint32 wave, HdDropSource source)
 {
     if (!pPlayer || s_items.empty())
         return 0;
     uint32 const luck = HdSpellbook::Luck(pPlayer) + wave * HD_ITEM_LUCK_PER_WAVE;
-    return PickWith(pPlayer, RollRarity(luck, boss), RollTier(wave, luck));
+    return PickWith(pPlayer, RollRarity(luck, source), RollTier(wave, luck));
 }
 
-std::vector<HdMarketOffer> HdItems::RollMarket(Player* pPlayer, uint32 wave)
+bool HdItems::AddMarketOffer(Player* pPlayer, uint32 wave, std::vector<HdMarketOffer>& offers)
 {
-    std::vector<HdMarketOffer> offers;
     if (!pPlayer || s_items.empty())
-        return offers;
+        return false;
     uint32 const luck = HdSpellbook::Luck(pPlayer);
     double const step = 1.0 + double(luck) / double(HD_MARKET_LUCK_DIV);
     std::vector<double> weights;
@@ -763,7 +763,7 @@ std::vector<HdMarketOffer> HdItems::RollMarket(Player* pPlayer, uint32 wave)
         weights.push_back(double(HD_MARKET_RARITY_WEIGHTS[i]) * std::pow(step, double(i)));
     uint32 const discount = std::min(luck / HD_MARKET_DISCOUNT_DIV, HD_MARKET_MAX_DISCOUNT_PCT);
     // Ruzne sablony: klient kupuje podle cisla itemu (CMSG_BUY_ITEM), dva stejne by nesly rozlisit.
-    for (uint32 attempt = 0; attempt < HD_MARKET_OFFERS * 8 && offers.size() < HD_MARKET_OFFERS; ++attempt)
+    for (uint32 attempt = 0; attempt < 8; ++attempt)
     {
         int32 const pick = Weighted(weights);
         uint8 const rarity = uint8(HD_QUALITY_UNCOMMON + (pick < 0 ? 0 : pick));
@@ -781,8 +781,22 @@ std::vector<HdMarketOffer> HdItems::RollMarket(Player* pPlayer, uint32 wave)
         offer.item = item;
         offer.price = gold * 10000;
         offer.ids = RollIds(pPlayer, *def, wave);
-        offers.push_back(offer);
+        // Zeton prehozeni karet zustava v seznamu posledni.
+        auto const token = std::find_if(offers.begin(), offers.end(),
+            [](HdMarketOffer const& o) { return o.item == ITEM_HD_REROLL_TOKEN; });
+        offers.insert(token, offer);
+        return true;
     }
+    return false;
+}
+
+std::vector<HdMarketOffer> HdItems::RollMarket(Player* pPlayer, uint32 wave, uint32 count)
+{
+    std::vector<HdMarketOffer> offers;
+    if (!pPlayer || s_items.empty())
+        return offers;
+    for (uint32 i = 0; i < count; ++i)
+        AddMarketOffer(pPlayer, wave, offers);
     // Zeton prehozeni karet (changelog 120): kus navic s mensi sanci nez ostatni, cena nahodna v pevnem
     // rozsahu (s vlnou neroste, stesti ji nesnizuje).
     if (roll_chance_i(int32(HD_REROLL_MARKET_CHANCE_PCT)) && sObjectMgr->GetItemTemplate(ITEM_HD_REROLL_TOKEN))

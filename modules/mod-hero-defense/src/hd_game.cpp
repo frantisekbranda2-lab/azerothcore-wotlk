@@ -138,8 +138,9 @@ void HdGame::Update(uint32 const diff)
         for (uint8 i = 0; i < m_activeCount; ++i)
             if (!IsRunning() || ArenaHasOnlinePlayer(m_order[i]))
                 for (uint32 k = 0; k < count; ++k)
-                    ActiveArena(i).SpawnEnemy(m_current, m_spawnList[k], k, count);
+                    ActiveArena(i).SpawnEnemy(m_current, SpawnSpecFor(m_order[i], k), k, count);
         m_toSpawn = 0;
+        m_championPick.clear();     // elity plati jen pro tuto vlnu (zatezovy test PickChampions nevola)
         return;
     }
 
@@ -364,6 +365,7 @@ char const* HdGame::StartGame()
         slot.incomeLevel = 0;
         slot.incomeInvested = 0;
         slot.incomeEarned = 0;
+        slot.marketSlots = 0;
         slot.meter.clear();
         slot.meterSent.clear();
         if (Player* pPlayer = FindPlayer(slot.guid))

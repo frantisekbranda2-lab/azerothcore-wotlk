@@ -128,9 +128,12 @@ void HdArena::SpawnEnemy(HdWaveInfo const& wave, HdSpawnSpec const& spec, uint32
         pEnemy->SetMaxHealth(spec.health);
         pEnemy->SetHealth(spec.health);
         pEnemy->SetSpeed(MOVE_RUN, spec.speed);
+        // Elita na zavolani je vetsi (jeji zivoty a ranu uz spec ma, HdGame::SpawnSpecFor).
+        if (spec.scale != 1.0f)
+            pEnemy->SetObjectScale(pEnemy->GetObjectScale() * spec.scale);
         pAI->m_castleDamage = wave.castleDamage;
-        pAI->m_bounty = wave.bounty;
-        pAI->m_xp = wave.xp;
+        pAI->m_bounty = uint32(uint64(wave.bounty) * spec.rewardPct / 100);
+        pAI->m_xp = uint32(uint64(wave.xp) * spec.rewardPct / 100);
         pAI->m_damage = spec.damage;        // boj s jednotkami hracu (HERO_DEFENSE_UNITS.md)
         pAI->m_attackMs = wave.attackMs;
         pAI->m_armorPct = wave.armorPct;   // odolnost (HERO_DEFENSE_BALANCE.md)
@@ -183,7 +186,8 @@ void HdArena::SpawnSplit(Creature* pParent)
         pAI->SetPath(m_castle->GetGUID(), m_index, pParentAI->m_path, pParentAI->m_arenaPoints,
                      std::min(pParentAI->m_next, pParentAI->m_path.size() - 1));
         // Dal se nerozpada a plosne schopnosti minibosse (omraceni, vybuch) nema; ostatni vlastnosti
-        // (regenerace, zurivost) si nechava.
+        // (regenerace, zurivost) si nechava. Kusy elity na zavolani jsou take elitni (zivoty, rana
+        // a odmena vychazeji z ni, klient jim da zlaty ramecek), jen jisty kus vybavy uz nedaji.
         uint32 const lost = HD_TRAIT_SPLIT | HD_TRAIT_STUN | HD_TRAIT_BLAST;
         pAI->InitTraits((pParentAI->m_traits & ~lost) | HD_TRAIT_CHILD, pParentAI->m_role);
         m_enemies.push_back(pChild->GetGUID());

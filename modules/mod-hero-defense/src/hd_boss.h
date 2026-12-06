@@ -170,6 +170,9 @@ namespace HeroDefense
 
     // Mechaniky bosse s danym entry z tabulky hd_boss_ability (prazdne = boss bez mechanik).
     std::vector<HdBossAbility> HdLoadBossAbilities(uint32 bossEntry);
+    // Dosah rany bosse z tabulky hd_boss: yd od jeho stredu ke stredu cile. 0 = boss radek nema, bije
+    // podle HD_BOSS_REACH. Cte se pri kazdem bossovi jako mechaniky (ladi se bez restartu serveru).
+    float HdLoadBossReach(uint32 bossEntry);
 }
 
 #endif

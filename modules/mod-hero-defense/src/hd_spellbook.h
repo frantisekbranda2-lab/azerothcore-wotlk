@@ -42,7 +42,7 @@ namespace HeroDefense
     static uint32 const ITEM_HD_REROLL_TOKEN = 90201;
     // Prehozeni karet na zacatku hry.
     static uint32 const HD_CARD_REROLLS_START = 1;
-    // Zeton na Cernem trhu: sance, ze ho obchodnik na vlnu nabidne (kus navic k HD_MARKET_OFFERS), a cena
+    // Zeton na Cernem trhu: sance, ze ho obchodnik na vlnu nabidne (kus navic ke slotum nabidky), a cena
     // v goldech (nahodna, s vlnou neroste a stesti ji nesnizuje).
     static uint32 const HD_REROLL_MARKET_CHANCE_PCT = 25;
     static uint32 const HD_REROLL_MARKET_PRICE_GOLD[2] = { 10, 100 };

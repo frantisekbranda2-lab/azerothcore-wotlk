@@ -218,11 +218,15 @@ void HdGame::CreditKill(Unit* pKiller, Creature* pVictim, uint32 bounty, uint32 
     Player* pPlayer = FindPlayer(slot->guid);
     if (!pPlayer)
         return;
-    // Drop gearu do mrtvoly: sance podle XP za zabiti (pred bonusy vezi a talentu), hd_config.loot_xp.
-    // Boss ma vlastni loot s hodem mezi hraci (BossLoot, OnEnemyGone). Z uprchlika k hradu nepadne nic,
-    // ani zeton prehozeni karet, at ho zabije kdokoli (backlog 67).
-    if (fromArena == HD_ARENA_NONE && (!pVictim || pVictim->GetGUID() != m_boss))
-        RollLoot(pPlayer, pVictim, xp * m_config.xpPct / 100);
+    // Drop gearu do mrtvoly: sance podle XP za zabiti (pred bonusy vezi a talentu), hd_config.loot_xp,
+    // a podle vlastnosti nepritele (bezny, miniboss, elita na zavolani). Boss ma vlastni loot s hodem
+    // mezi hraci (BossLoot, OnEnemyGone). Z uprchlika k hradu nepadne nic, ani z elity na zavolani
+    // a ani zeton prehozeni karet, at ho zabije kdokoli (backlog 67).
+    if (fromArena == HD_ARENA_NONE && pVictim && pVictim->GetGUID() != m_boss)
+    {
+        hd_enemyAI const* pAI = dynamic_cast<hd_enemyAI const*>(pVictim->AI());
+        RollLoot(pPlayer, pVictim, xp * m_config.xpPct / 100, pAI ? pAI->m_traits : 0);
+    }
     // Trinkety (hd_items.h): Hand of Midas 10x goldy a XP, Presypaci hodiny (zabiti hrdinou) obnovi
     // cooldowny, Zloduv mesec goldy navic, Book of Knowledge XP navic.
     if (uint32 const midas = HdItems::Trinket(pPlayer, HD_TR_MIDAS))

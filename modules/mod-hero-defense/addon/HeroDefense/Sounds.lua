@@ -8,6 +8,7 @@
 --   SND;Chicken   nekdo napsal do chatu "chicken", vsem hracum (HdChat, hero_defense.cpp)
 --   SND;Ready     poslednich 10 s stavebni faze (HdGame::Update)
 --   SND;Wave      zacala vlna (HdGame::StartWaveAt)
+--   SND;Elite     hrac si do pristi vlny zavolal elitu, vsem hracum (HdGame::CallChampion)
 --   SND;Boss...   boss zacal mechaniku (HdBossMechanics::Begin, hd_boss.cpp)
 -- Boss: kdyz stav hry (zprava S) rekne, ze bezi boss, zahraje addon jeho rev a pusti hudbu boje,
 -- kazdemu bossovi jinou (podle cisla vlny); kdyz boss skonci, hudbu vypne.
@@ -21,6 +22,7 @@ local DIR = "Interface\\AddOns\\HeroDefense\\Sounds\\"
 local FILES = {
     Ready        = "Sound\\Interface\\levelup2.wav",                        -- kontrola pripravenosti (ready check)
     Wave         = "Sound\\Interface\\PVPFlagTakenHordeMono.wav",           -- valecny roh
+    Elite        = "Sound\\Events\\scourge_horn.wav",                       -- roh Pohromy: elita na zavolani
     BossCharge   = "Sound\\Spells\\BullRush.wav",
     BossSlam     = "Sound\\Spells\\EarthquakeCameraShake.wav",
     BossBoulders = "Sound\\Spells\\BoulderImpact1.wav",
