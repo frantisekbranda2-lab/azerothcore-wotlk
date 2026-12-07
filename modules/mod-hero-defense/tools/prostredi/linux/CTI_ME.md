@@ -22,6 +22,7 @@ Přihlášení přes SSH jako `root` (jen klíčem). Všechno dělá příkaz `h
 | `hd prikaz account set gmlevel <jméno> 3 -1` | udělá z účtu správce hry (příkazy `DEV;…` a příkazy GM) |
 | `hd prikaz account delete <jméno>` | smaže účet i s hrdiny |
 | `hd povolit <adresa>` | pustí ke stránce další adresu, `hd zakazat <adresa>` ji odebere |
+| `hd zkouska stav`, `zaloz`, `uklid` | zkušební účet správce hry pro regresní zkoušku klienta v prohlížeči (níže, Zkouška po nasazení) |
 | `hd zaloha` | záloha účtů a postav do `/srv/hd/zalohy` (sama běží každý den v 5:15) |
 | `hd log [web\|hra\|hd]` | poslední řádky výpisu stránky, herního serveru nebo hry |
 
@@ -88,6 +89,76 @@ Kdo zná jméno účtu, může z internetu zkoušet hesla: účty zakládat s n�
 (`hd ucet <jméno>` bez hesla). Zavřít zase: `BindIP = "127.0.0.1"`, `ufw delete allow 3724/tcp`,
 `ufw delete allow 8085/tcp` a `hd restart vse`.
 
+### Přístup dalšího člověka (nebo jeho agenta)
+
+Kdo má na serveru klíč, je na něm `root` a může všechno, včetně smazání databáze. Přístup dostane
+jen ten, kdo server spravuje spolu s majitelem.
+
+1. **Nový člověk si u sebe vyrobí klíč** a pošle jen jeho veřejnou půlku (soubor `.pub`, jeden
+   řádek začínající `ssh-ed25519`). Soukromý klíč jeho počítač neopouští a do gitu nepatří:
+
+   ```
+   ssh-keygen -t ed25519 -f %USERPROFILE%\.ssh\hd-hosting
+   ```
+
+2. **Ten, kdo přístup už má, přidá řádek z `.pub` na server** na konec souboru
+   `/root/.ssh/authorized_keys` (každý klíč na vlastním řádku). Z příkazového řádku Windows:
+
+   ```
+   type hd-hosting.pub | ssh root@<server> "cat >> /root/.ssh/authorized_keys"
+   ```
+
+   Odebrání přístupu je smazání toho řádku. Přihlášení heslem je na serveru vypnuté.
+3. **Nový člověk se poprvé připojí sám, ne agent:**
+
+   ```
+   ssh -i %USERPROFILE%\.ssh\hd-hosting root@<server> "hd stav"
+   ```
+
+   SSH se při prvním spojení zeptá, jestli serveru věřit (otisk klíče serveru vypíše na serveru
+   `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`); po potvrzení si ho zapamatuje. Adresu
+   serveru řekne majitel, v gitu není.
+
+Aby se uměl připojit i agent (Claude Code a podobné), musí platit tři věci. Když jedna chybí,
+agent se nepřipojí, i když člověk ve vlastním okně ano:
+
+- **Cesta po síti.** Odchozí spojení na port 22 serveru z prostředí, ve kterém agent pouští
+  příkazy. Agent v izolovaném prostředí (sandbox, cloud, kontejner) ho mít nemusí. Zkouška
+  v PowerShellu: `Test-NetConnection <server> -Port 22` má vypsat `TcpTestSucceeded : True`.
+- **Klíč, který jde použít bez psaní.** Agent neumí napsat heslo ke klíči. Buď klíč bez hesla
+  (pak ho chrání jen účet ve Windows), nebo klíč s heslem odemčený ve službě `ssh-agent` Windows:
+
+  ```
+  Get-Service ssh-agent | Set-Service -StartupType Automatic
+  Start-Service ssh-agent
+  ssh-add $env:USERPROFILE\.ssh\hd-hosting
+  ```
+
+  Takto uložený klíč vidí jen `C:\Windows\System32\OpenSSH\ssh.exe`, ne `ssh` z Git Bash.
+- **Svolení ten klíč použít.** Agent smí sahat jen na to, co mu jeho člověk dovolil: klíč mimo
+  pracovní složku nebo příkaz `ssh` mu musí povolit (u Claude Code oprávnění k příkazu, případně
+  výjimka ze sandboxu).
+
+Agent pak volá `ssh` vždy s `-o BatchMode=yes`: když něco chybí, příkaz hned skončí chybou,
+místo aby čekal na odpověď, kterou nemá kdo napsat.
+
+```
+C:\Windows\System32\OpenSSH\ssh.exe -o BatchMode=yes -o ConnectTimeout=15 root@<server> "hd stav"
+```
+
+Skript o víc řádcích se posílá na vstup (`ssh … "bash -s" < skript.sh`); v Git Bash před takový
+příkaz patří `MSYS_NO_PATHCONV=1`. Adresu serveru si agent drží mimo git (třeba jako `Host
+hd-hosting` v `%USERPROFILE%\.ssh\config`) a do souborů v repozitářích píše `<server>`.
+
+Pravidla pro každého, kdo na serveru něco dělá, člověka i agenta:
+
+- Restart, `hd aktualizovat`, `hd povolit` a `hd zakazat` jen když nikdo nehraje (`hd zkouska
+  stav` vypíše `ve svete: 0`) a po domluvě; hra je jedna společná a restart ji všem ukončí.
+- Nic nemazat bez domluvy (účty, hrdiny, zálohy, složky `dist-hraci.stare*`).
+- Hesla nevypisovat a neukládat: heslo databáze je jen v `/srv/hd/.db_heslo` a v konfiguraci
+  serveru, hesla hráčů zná jen hráč.
+- Změny hry nejdou na server ručně, ale přes git a `hd aktualizovat` (Aktualizace níže).
+
 ## Aktualizace
 
 | Co se změnilo | Co udělat |
@@ -106,6 +177,22 @@ klienta), zkopíruje `hd aktualizovat` ke stránce sám. Co v něm chybí, čte 
 a hra se přitom zadrhává; server stránky si takové soubory zapisuje do
 `/srv/hd/web_stav/hd-web-nauceno.txt` a dalším hráčům je posílá předem. Když tenhle soubor za hry
 roste, je to důvod seznam doplnit (`tools/klient/CTI_ME.md` v modulu).
+
+### Zkouška po nasazení
+
+Po `hd aktualizovat` a po nahrání nového klienta patří regresní zkouška klienta v prohlížeči:
+odehraje bez okna celou hru proti hostingu a řekne, jestli prošla. Postup, co je k ní potřeba
+a jak číst výsledek, je v `docs/WEB_ZKOUSKA.md` v repozitáři klienta. Na serveru k ní patří:
+
+```
+hd zkouska stav     # ve svete: 0 = nikdo nehraje, jde zkoušet
+hd zkouska zaloz    # založí účet "zkouska" s právy správce hry a vypíše jen jeho heslo
+hd zkouska uklid    # po zkoušce smaže hrdiny účtu i účet
+```
+
+Účet má práva správce hry a herní porty jsou otevřené do internetu, proto existuje jen po dobu
+zkoušky. `zaloz` odmítne, když někdo hraje nebo účet už existuje; `uklid` počká, až hrdina odejde
+ze světa (minutu po zavření prohlížeče).
 
 ### Nahrání nového klienta pro prohlížeč
 
@@ -157,12 +244,17 @@ serveru a stáhne se jen to, co chybí nebo se změnilo:
 | nový klient ve `web/dist-hraci` | klienta, 19 MB |
 | nové soubory v seznamu zásoby | jen ty nové |
 | nový zmenšený klient v `hra/Data` | všechny soubory z archivů, které se změnily (`tools/klient/CTI_ME.md`) |
-| jiný prohlížeč nebo profil, anonymní okno, smazaná data stránek | všechno, 675 MB |
+| jiný prohlížeč nebo profil, anonymní okno, smazaná data stránek | všechno, 830 MB |
 
 Zásoba patří k prohlížeči, ne k účtu. Co se stáhlo, je vidět v `hd log web`
 (`zasoba: … z … souboru, … MB`).
 
 ## Když se hra zadrhává
+
+Hráč v prohlížeči má vpravo dole ukazatel, například `168 fps · 42 ms`: snímky za sekundu
+a odezvu herního serveru (čas posledního pingu tam a zpět; měří se jednou za 30 s). Po snímku
+delším než 100 ms k tomu na 6 s přibude `zásek 167 ms`. Nízké snímky při dobré odezvě ukazují na
+počítač hráče, vysoká odezva na síť nebo server.
 
 Zadrhávat se může server, síť, nebo klient v prohlížeči. Každé jde změřit zvlášť:
 
@@ -176,7 +268,13 @@ Sloupec `st` říká, kolik času procesoru bere počítači hostitel VPS. Posle
 soubory mimo zásobu: klient je čte po jednom a u každého hra na okamžik stojí. Tak se zadrhávala
 první hra na hostingu 7. 12. 2026 (464 souborů za sedm minut při kroku světa 1 ms a odezvě
 40 ms); opravil to seznam zásoby ze zmenšeného klienta (changelog 34). Snímky za sekundu
-v prohlížeči hráče odsud změřit nejdou; ve zkoušce je měří `web/zkouska.mjs --fps`.
+v prohlížeči hráče odsud změřit nejdou; hráč je vidí na ukazateli v rohu a ve zkoušce je měří
+`web/zkouska.mjs --fps`.
+
+Krátké záseky při dobrých snímcích i odezvě (začátek vlny, přesun mezi hradem a arénou, rychlé
+otočení) byly do changelogu 36 chyba klienta: shadery se překládaly a modely četly uvnitř snímku
+a v seznamu zásoby chyběly modely některých nepřátel a vzhled hrdinů. Jak se hledají
+(`web/zkouska.mjs --zaseky`) a co zůstává, je v `docs/WEB_KLIENT.md` klienta, část Záseky ve hře.
 
 ## Zátěž
 

@@ -3,6 +3,131 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 7. 12. 2026 (36) – František: záseky v prohlížeči, ukazatel snímků a odezvy, regresní zkouška
+
+### Co se změnilo
+
+- **Hra v prohlížeči se přestala zasekávat** na začátku vlny, při přesunu mezi hradem a arénou
+  a při rychlém otočení. Herní server za to nemohl (vytížený nebyl); klient dělal uvnitř snímku
+  věci, které trvají desítky až stovky milisekund. V měřené hře (devět vln, otáčení, dva přesuny,
+  160 s) bylo dřív 8 snímků delších než 50 ms, nejdelší 167 ms; teď žádný.
+- **Ukazatel snímků a odezvy** v pravém dolním rohu stránky, například `168 fps · 42 ms`: snímky
+  za sekundu a odezva herního serveru. Po snímku delším než 100 ms k tomu na 6 s přibude
+  `zásek 167 ms`. Je malý, poloprůhledný a kliknutí jím prochází; `?mereni=0` v adrese ho schová.
+- **Seznam zásoby má celou složku `Character`.** Chyběly v něm modely šesti ras, které hra
+  používá pro nepřátele, celý draenei a textury vzhledu hrdinů; klient je četl ze serveru po
+  jednom, když se takový nepřítel nebo hrdina poprvé ukázal. Nový hráč tím stáhne 830 MB místo
+  675 (před startem pořád 115 MB a 19 MB klient, na pozadí 695 MB místo 540) a zásoba mu
+  v prohlížeči zabere 1,7 GB místo 1,4. Kdo už hrál, dotáhne na pozadí 154 MB.
+- **Regresní zkouška klienta v prohlížeči.** `node web/zkousky/hra.mjs` (repozitář klienta, větev
+  `web_client`) odehraje ve skrytém Chrome celou hru: přihlášení, lobby, rasa, karta kouzla,
+  jednotka, devět vln, pohyb, přesun do arény a zpět, konec. Z logu vyhodnotí 13 bodů a řekne
+  PROŠLA, nebo NEPROŠLA. Jde pustit proti vlastnímu serveru i proti hostingu, potřebuje jen
+  Node.js a Chrome. Kroky, vyhodnocení a co je k ní potřeba popisuje `docs/WEB_ZKOUSKA.md`
+  v repozitáři klienta; je psaný tak, aby podle něj zkoušku pustil i agent.
+- **`hd zkouska stav | zaloz | uklid`** na hostingu: zkušební účet správce hry jen po dobu
+  zkoušky. `zaloz` vypíše jen heslo (dá se rovnou přesměrovat do souboru) a odmítne, když někdo
+  hraje; `uklid` smaže hrdiny účtu i účet.
+- **Návod, jak na hosting pustit dalšího člověka a jeho agenta**
+  (`tools/prostredi/linux/CTI_ME.md`, Přístup dalšího člověka): klíč SSH, tři věci, které musí
+  platit, aby se uměl připojit i agent (cesta po síti, klíč použitelný bez psaní hesla, svolení
+  ho použít), a pravidla, co se na serveru smí. `docs/NAVOD_PRO_ADAMA.md` na to odkazuje.
+- **`web/zkouska.mjs`** umí nově `--zaseky` (najde snímky delší než 50 ms a řekne, ve kterých
+  funkcích klienta byly), `--cekej` (počká na řádek v konzoli stránky a posune další kroky, takže
+  scénář nezávisí na rychlosti stahování) a `--text-soubor` (napíše heslo ze souboru).
+- **Backlog:** nové body 28 (zbylá synchronní čtení uvnitř snímku), 29 (varianty shaderů, které
+  předehřátí nezná) a 30 (tlačítko Konec v menu nechá stránku v prohlížeči stát).
+
+### Jak to funguje
+
+Podrobně v `docs/WEB_KLIENT.md` klienta (Jak to funguje a Záseky ve hře). Ve zkratce:
+
+- **Překlad shaderů mimo snímek.** Každá kombinace shaderu a nastavení kreslení se před prvním
+  použitím překládá a Chrome ji překládal v pořadí ostatních příkazů grafiky: snímek, který ji
+  poprvé použil, čekal 55 až 178 ms. Stránka teď volání `createRenderPipeline` obalí
+  (`window.__benilla_pipeline` ve `web/index.html`): překlad pustí vedle přes
+  `createRenderPipelineAsync` a klient si hotový výsledek vyzvedne později; do té doby věc
+  nekreslí. Klientova půlka je záplata v `third_party/bevy_render` (`pipeline_cache.rs`, popis
+  v `BENILLA.md` vedle). `?shadery=0` v adrese vrátí staré chování.
+- **Čtení modelů a textur mimo snímek.** `MpqAssetReader` (`benilla-assets`) četl soubory ze
+  zásoby synchronně, desítky milisekund na nový model. Teď si o soubor řekne stránce
+  (`window.__benilla_zasoba_cti` ve `web/zasoba.js`) a čeká na něj, zatímco snímky běží dál.
+  `?cteni=0` vrátí staré chování.
+- **Seznam zásoby** skládá `tools/klient/zasoba_webu.js`. Vynechával textury postav a složky ras,
+  ze kterých v seznamu nic nebylo, což bylo kruhové: rasa nepřítele, kterou zkušební hry
+  nepotkaly, se do seznamu nedostala nikdy. Hrdina má navíc náhodnou rasu, pohlaví i vzhled.
+- **Ukazatel** počítá snímky na stránce (`requestAnimationFrame`), takže ukazuje, co hráč vidí,
+  i když klient stojí. Odezva je čas posledního pingu na herní server a zpět, který klient
+  posílá jednou za 30 s (`ui_net.rs`, `window.__benilla_ping_ms`).
+- **Regresní zkouška** ovládá hru stejnou cestou jako hráč s addonem: píše do chatu `/run …`,
+  vývojářské příkazy `DEV;…` hru zrychlují (proto účet s právy správce hry). Výsledek čte z logu
+  klienta: zprávy serveru (`Hra zacina!`, `Stavis za rasu`, souhrn vlny 9), stav zásoby, počty
+  přeložených shaderů, ukazatel v rohu a měření záseků. Na menu a na vstup do světa čeká podle
+  řádků klienta, ne podle hodin.
+- **`hd zkouska`** je nová část příkazu `hd` (`tools/prostredi/linux/hd`); na hosting se dostane
+  s `hd aktualizovat`. Do té doby jde pustit z gitu:
+  `ssh root@<server> "bash -s -- zkouska stav" < tools/prostredi/linux/hd`.
+
+**Vyzkoušeno** (7. 12. 2026, skrytý Chrome, okno 1917×915, hráčské sestavení, karta NVIDIA):
+
+| Běh | Snímků nad 50 ms | Nejdelší |
+|---|---|---|
+| sestavení z changelogu 35 | 8 | 167 ms |
+| nové sestavení, opravy vypnuté (`?shadery=0&cteni=0`), bez uložených shaderů | 7 | 178 ms |
+| nové sestavení | 0 | – |
+| nové sestavení, bez uložených shaderů (hráč hraje poprvé), dva běhy | 0 a 0 | – |
+| nové sestavení na hostingu přes internet (odezva 44 až 75 ms), dva běhy | 0 a 0 | – |
+
+- Svět je vidět v 17. sekundě od otevření stránky (staré sestavení 19).
+- Ukazatel je vidět v menu i ve hře, místně i na hostingu (`121 fps · 75 ms`).
+- Nový seznam zásoby místně: 10 409 souborů navíc staženo na pozadí (154 MB), ve hře žádné čtení
+  mimo zásobu.
+- Regresní zkouška místně s hotovým hrdinou (tři běhy) a proti hostingu se zkušebním účtem
+  (`hd zkouska zaloz`, formulář, hrdina založený v menu, `hd zkouska uklid`): prošla všemi 13
+  body. Místní běh se založením hrdiny v menu prošel 12 body; třináctý (záseky) ne, příčina je
+  o tři odrážky níž. Heslo zkušebního účtu v logu není. Na serveru po zkoušce zůstalo
+  `Konec hry: ukonceno vyvojarem, vln 9` a žádný zkušební účet ani hrdina.
+- První pokus proti hostingu neprošel a zkoušku opravil: stránka se načítala o 10 s déle,
+  kliknutí přišlo do nehotového menu a trefilo tlačítko Konec (z toho bod 30 v backlogu). Proto
+  zkouška čeká na řádky klienta.
+- Tři dlouhé snímky (89, 200 a 317 ms) při čtení zvuku ze zásoby nastaly přesně ve chvíli, kdy
+  zkouška pořizovala snímek obrazovky: zdrželo je focení, ne hra. `--zaseky` takové snímky od té
+  doby nepočítá. Ve hře se pak už žádný takový neobjevil, vyřazení je proto ověřené na umělé
+  stránce, která se každých 400 ms na 90 ms zastaví: z 18 dlouhých snímků vyřadilo dva, které se
+  potkaly s focením, a 16 započítalo.
+- Když na počítači současně běžela hra, klesl průměr ze 119 na 74 až 89 snímků za sekundu a ve
+  třech bězích přibylo dva až šest snímků dlouhých 50 až 61 ms (jeden běh tím neprošel limitem
+  tří záseků). Čísla v tabulce jsou z běhů bez téhle zátěže.
+- `cargo test -p benilla-web-host` (53 zkoušek), `cargo test -p benilla-formats --test web_names`
+  (4), `cargo check -p benilla-app` pro Windows i pro prohlížeč.
+
+**Nevyzkoušeno:** Edge, jiné grafické karty a hra více hráčů najednou. Příkaz `hd zkouska`
+nainstalovaný přes `hd aktualizovat` (zkoušel se spuštěný z gitu přes SSH). Postup pro přístup
+dalšího člověka na hosting je popsaný podle toho, jak funguje přístup stávající; přidání cizího
+klíče se nezkoušelo. Jestli zvuk hraje, zkouška nepozná.
+
+### Co udělat po stažení
+
+Herní server se kvůli tomuhle záznamu nepřekládá a SQL se nemění. Klient pro Windows (větev
+`hero-defense`) je beze změny.
+
+Klient v prohlížeči (větev `web_client`): `web/build.sh play web/dist-hraci` a pustit server
+stránky znovu (seznam zásoby čte při startu).
+
+Na hostingu je nový klient nahraný od 7. 12. 2026 22:32, ukazatel a opravy záseků tam tedy už
+jsou. `hd aktualizovat` (až nikdo nehraje) k tomu přidá nový seznam zásoby, menu ze záznamu 35
+a příkaz `hd zkouska`; hráčům se pak na pozadí dotáhne 154 MB. Po něm pustit regresní zkoušku
+proti hostingu (`docs/WEB_ZKOUSKA.md`). Na serveru zůstávají dvě starší kopie klienta
+(`/srv/hd/web/dist-hraci.stare` a `.stare2`, každá 278 MB), dokud je někdo nesmaže.
+
+### Co ve hře zkoušet
+
+- V prohlížeči má být vpravo dole ukazatel `… fps · … ms` (odezva se objeví do půl minuty po
+  vstupu do světa).
+- Začátek vlny s novým druhem nepřátel, přesun do arény a zpět, rychlé otočení: hra se nemá
+  zaseknout. Kdyby ano, ukazatel na 6 s napíše `zásek N ms`; stojí za to si poznamenat, při čem.
+- `node web/zkousky/hra.mjs` proti vlastnímu serveru má skončit `VYSLEDEK: PROSLA (13 bodu)`.
+
 ## 7. 12. 2026 (35) – František: načítací obrazovka a menu se přizpůsobí velikosti okna
 
 ### Co se změnilo

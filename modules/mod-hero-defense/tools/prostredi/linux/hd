@@ -85,6 +85,76 @@ ucet)
     echo "Heslo: $heslo"
     echo "Vysledek je videt v konzoli (hd konzole)."
     ;;
+zkouska)
+    # Zkusebni ucet pro regresni zkousku klienta v prohlizeci (docs/WEB_ZKOUSKA.md v repozitari
+    # klienta). Ma prava spravce hry, proto existuje jen po dobu zkousky:
+    #   hd zkouska stav    hraje nekdo? existuje zkusebni ucet? posledni radky hry
+    #   hd zkouska zaloz   zalozi ucet "zkouska" a vypise jeho heslo (nic jineho na vystup nedava)
+    #   hd zkouska uklid   smaze hrdiny uctu i ucet
+    jen_root
+    zk_ucet="${HD_ZKUSEBNI_UCET:-zkouska}"
+    case "$zk_ucet" in *[!a-z0-9]* | "") echo "Jmeno zkusebniho uctu: jen mala pismena a cislice." >&2; exit 1 ;; esac
+    ve_svete() { mysql -N -e "select count(*) from acore_characters.characters where online = 1"; }
+    zk_uctu() { mysql -N -e "select count(*) from acore_auth.account where username = upper('$zk_ucet')"; }
+    zk_hrdinove() {
+        mysql -N -e "select c.name from acore_characters.characters c join acore_auth.account a on a.id = c.account where a.username = upper('$zk_ucet') $1"
+    }
+    na_konzoli() {
+        konzole send-keys -t world -l "$1"
+        konzole send-keys -t world Enter
+    }
+    case "${1:-stav}" in
+    stav)
+        echo "ve svete: $(ve_svete)"
+        echo "zkusebni ucet $zk_ucet: $(zk_uctu), jeho hrdinu: $(zk_hrdinove "" | wc -l)"
+        echo "posledni radky hry:"
+        grep -a '\[S\]' "$HD/server/logs/HeroDefense.log" 2> /dev/null | tail -n 3 | cut -c1-110
+        ;;
+    zaloz)
+        svet_bezi || { echo "Herni server nebezi." >&2; exit 1; }
+        [ "$(ve_svete)" = 0 ] || { echo "Nekdo prave hraje; hra je jedna spolecna, zkouska by mu do ni vlezla." >&2; exit 3; }
+        [ "$(zk_uctu)" = 0 ] || { echo "Ucet $zk_ucet uz existuje; hd zkouska uklid ho smaze." >&2; exit 4; }
+        zk_heslo="$(tr -dc 'a-km-z2-9' < /dev/urandom | head -c 14)"
+        na_konzoli "account create $zk_ucet $zk_heslo"
+        for _ in $(seq 1 10); do
+            [ "$(zk_uctu)" = 1 ] && break
+            sleep 1
+        done
+        [ "$(zk_uctu)" = 1 ] || { echo "Ucet se nezalozil (hd konzole ukaze proc)." >&2; exit 5; }
+        na_konzoli "account set gmlevel $zk_ucet 3 -1"
+        zk_prava=0
+        for _ in $(seq 1 10); do
+            zk_prava="$(mysql -N -e "select ifnull(max(x.gmlevel), 0) from acore_auth.account a left join acore_auth.account_access x on x.id = a.id where a.username = upper('$zk_ucet')")"
+            [ "$zk_prava" = 3 ] && break
+            sleep 1
+        done
+        [ "$zk_prava" = 3 ] || { echo "Ucet nedostal prava spravce hry (hd konzole ukaze proc)." >&2; exit 5; }
+        echo "$zk_heslo"
+        ;;
+    uklid)
+        svet_bezi || { echo "Herni server nebezi." >&2; exit 1; }
+        # Hrdina zustava ve svete jeste minutu po zavreni prohlizece.
+        for _ in $(seq 1 45); do
+            [ -z "$(zk_hrdinove "and c.online = 1")" ] && break
+            sleep 2
+        done
+        for zk_hrdina in $(zk_hrdinove ""); do
+            na_konzoli "character erase $zk_hrdina"
+            sleep 2
+        done
+        if [ "$(zk_uctu)" != 0 ]; then
+            na_konzoli "account delete $zk_ucet"
+            sleep 3
+        fi
+        echo "zkusebni ucet $zk_ucet: $(zk_uctu), jeho hrdinu: $(zk_hrdinove "" | wc -l) (ma byt 0 a 0)"
+        echo "ve svete: $(ve_svete)"
+        ;;
+    *)
+        echo "Pouziti: hd zkouska stav | zaloz | uklid"
+        exit 1
+        ;;
+    esac
+    ;;
 _zastav_svet)
     # Pro sluzbu hd-world: slusne vypnuti pres konzoli a cekani, az herni server skonci.
     if svet_bezi; then
@@ -166,6 +236,8 @@ Hero Defense na hostingu:
   hd konzole              okno herniho serveru (odejit: Ctrl+B a pak D)
   hd prikaz <radek>       posle radek na konzoli, napr. hd prikaz server info
   hd ucet <jmeno> [heslo] zalozi herni ucet
+  hd zkouska stav | zaloz | uklid
+                          zkusebni ucet spravce hry pro regresni zkousku klienta v prohlizeci
   hd povolit <adresa>     pusti ke strance dalsi adresu (zakazat ji zase odebere)
   hd zaloha               zaloha uctu a postav
   hd log [web|hra|hd]     posledni radky vypisu

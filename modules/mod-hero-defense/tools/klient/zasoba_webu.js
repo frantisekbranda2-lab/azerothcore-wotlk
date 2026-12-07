@@ -8,8 +8,6 @@
 // (zmensit_klienta.js), a tak jde seznam doplnit z nej: tenhle nastroj prida na pozadi (pod caru
 // `---`) vsechny jeho soubory krome tech, ktere hra skoro jiste necte:
 //   - shadery a tabulky DBC (klient ma vlastni shadery; potrebne tabulky v seznamu uz jsou),
-//   - textury postav (Character\*.blp; jednotky maji tvare v BakedNpcTextures, vzhled hrdiny se
-//     docte sam) a cele slozky ras, ze kterych v seznamu neni nic,
 //   - hlasy ras hracu (Sound\Character\<rasa>; kroky a zvuky namahy zustavaji),
 //   - zvuky kouzel, ktera hra nema: ze Sound\Spells jen zvuky kouzel z pouziva_hra.json
 //     (Spell -> SpellVisual -> SpellVisualKit -> SoundEntries),
@@ -18,6 +16,13 @@
 //   - .wdt a .wdl jinych map nez mapy hry (region.json).
 // Co vynecha a klient to prece cte, to se server stranky nauci sam (hd-web-nauceno.txt) a prida
 // to sem volba --nauceno.
+//
+// Slozka Character\ se bere cela, modely i textury (asi 295 MB). Do 7. 12. 2026 se vynechavaly
+// textury postav a cele slozky ras, ze kterych v seznamu nic nebylo. Hrdina ma ale nahodnou rasu,
+// pohlavi i vzhled (HdCreate.lua) a jednotky pouzivaji i modely ras, ktere hrac hrat nemuze
+// (kostlivec, lesni a ledovy troll, taunka, naga, fel ork). Klient takovy model a jeho textury
+// cetl ze serveru po jednom, kdyz se hrdina nebo jednotka poprve ukazali, a hra se pri kazdem
+// souboru zasekla: nejvic na zacatku vlny s novym druhem nepritele.
 //
 //   node tools/klient/zasoba_webu.js [--data <Data zmenseneho klienta>] [--seznam <web/zasoba.txt>]
 //        [--nauceno <hd-web-nauceno.txt>] [--zkouska]
@@ -119,24 +124,12 @@ const spellSounds = new Set();
     console.log(`kouzla hry: ${USES.kouzla.length}, jejich vzhledu ${visuals}, zvuku ${entries.size}, souboru ${spellSounds.size}`);
 }
 
-// Rasy postav, ze kterych hra neco pouziva: slozky Character\<rasa>, ze kterych v seznamu neco je.
-const usedRaces = new Set();
-for (const k of [...before, ...background, ...added.keys()]) {
-    const m = /^\/data\/character\/([^/]+)\//.exec(k);
-    if (m) usedRaces.add(m[1]);
-}
-
 // Proc soubor do zasoby nepatri (null = patri). `p` je klic bez "/data/".
 const INTERFACE_SKIP = ["interface/glues/", "interface/worldmap/", "interface/lfgframe/", "interface/cinematics/"];
 const CHARACTER_SOUNDS = ["sound/character/footsteps/", "sound/character/playerexertions/", "sound/character/playerroars/"];
 function skip(p, key) {
     if (p.startsWith("shaders/")) return "shadery";
     if (p.startsWith("dbfilesclient/")) return "tabulky DBC";
-    if (p.startsWith("character/")) {
-        const race = p.split("/")[1];
-        if (!usedRaces.has(race)) return "postavy: rasa, kterou hra nepouziva";
-        return /\.(m2|skin|anim)$/.test(p) ? null : "postavy: textury";
-    }
     if (p.startsWith("sound/character/")) {
         const direct = p.indexOf("/", "sound/character/".length) < 0;
         return direct || CHARACTER_SOUNDS.some(d => p.startsWith(d)) ? null : "hlasy ras hracu";

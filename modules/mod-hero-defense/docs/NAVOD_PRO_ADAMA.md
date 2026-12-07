@@ -207,3 +207,17 @@ v `tools/vyvoj/CTI_ME.md`. Potřebují Node.js a Git Bash a vývojové sestaven�
 (`cargo build -p benilla`). Počítají s účtem `hdtest` (heslo `hdtest`, práva 3) se zkušebními
 postavami `Hdvalecnik`, `Hdlovec`, `Hdmag`, `Hdcarodej` a `Hdsaman`; na vlastním serveru si účet
 i postavy založ (postavy v menu, Nový hrdina).
+
+**Regresní zkouška klienta v prohlížeči** odehraje bez okna celou hru (přihlášení, lobby, rasa,
+jednotka, devět vln, pohyb, přesun do arény a zpět) a řekne, jestli prošla. Je v repozitáři
+klienta ve větvi `web_client`: `node web/zkousky/hra.mjs`, postup, kroky a vyhodnocení popisuje
+`docs/WEB_ZKOUSKA.md` tamtéž. Potřebuje jen Node.js a Chrome, na vlastním počítači k tomu běžící
+server a server stránky (`docs/WEB_KLIENT.md`). Stejná zkouška jde pustit proti hostingu.
+
+## Hosting
+
+Hra běží i na pronajatém serveru s Linuxem: herní server a stránka s klientem v prohlížeči.
+Obsluhu, aktualizaci a to, jak se na server dostane další člověk nebo jeho agent (klíč SSH, co
+musí platit, aby se agent uměl připojit, a pravidla, co se na serveru smí), popisuje
+[tools/prostredi/linux/CTI_ME.md](../tools/prostredi/linux/CTI_ME.md). Adresa serveru v gitu
+není, řekne ji František.

@@ -48,15 +48,19 @@ node tools/klient/zasoba_webu.js
 ```
 
 Přidá na pozadí (pod čáru `---`) všechny soubory zmenšeného klienta kromě těch, které hra skoro
-jistě nečte: shadery a tabulky DBC, textury postav a rasy, které hra nepoužívá, hlasy ras hráčů,
-zvuky kouzel, která hra nemá (bere jen zvuky kouzel z `pouziva_hra.json`), menu, mapy světa
-a `.wdt` a `.wdl` jiných map. Co už v seznamu je, nechá, kde bylo. S `--nauceno <soubor>` přidá
+jistě nečte: shadery a tabulky DBC, hlasy ras hráčů, zvuky kouzel, která hra nemá (bere jen zvuky
+kouzel z `pouziva_hra.json`), menu, mapy světa a `.wdt` a `.wdl` jiných map. Složku `Character`
+bere celou (od changelogu 36): hrdina má náhodnou rasu, pohlaví i vzhled a nepřátelé používají
+i modely ras, které hráč hrát nemůže. Dokud se textury postav a „nepoužité“ rasy vynechávaly,
+četl je klient ze serveru po jednom a hra se zasekla, když se takový hrdina nebo nepřítel poprvé
+ukázal. Co už v seznamu je, nechá, kde bylo. S `--nauceno <soubor>` přidá
 i soubory, které se naučil server stránky (`hd-web-nauceno.txt` ze složky stavu; na hostingu
 `/srv/hd/web_stav`). Změněný seznam patří do gitu klienta a ke stránce (`web/build.sh`, na
 hostingu `hd aktualizovat`).
 
-Stav 7. 12. 2026: 3871 souborů před startem a 31 535 na pozadí; v prohlížeči 1,2 GB, po síti
-115 MB před startem a 540 MB na pozadí. Rozbor zvuků kouzel našel 33 z 37 zvuků, které hra
+Stav 7. 12. 2026 (changelog 36): 3871 souborů před startem a 41 972 na pozadí; v prohlížeči
+1,5 GB, po síti 115 MB před startem a 695 MB na pozadí (složka `Character` z toho dělá 297 MB
+v prohlížeči a 154 MB po síti). Rozbor zvuků kouzel našel 33 z 37 zvuků, které hra
 prokazatelně četla; zbylé čtyři (zvuk nové úrovně, otřes kamery a dva efekty, které pouští klient
 sám) doplnilo učení serveru.
 

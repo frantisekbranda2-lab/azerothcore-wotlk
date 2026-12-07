@@ -12,7 +12,8 @@ kouzel, je changelog 15, bod 20, modely jednotek, changelog 16, bod 21, nepřát
 17, první část bodu 22 changelog 18).
 
 Stav k 7. 12. 2026: přibyly body 23 až 27 z provozu na hostingu a klienta v prohlížeči (changelog
-33 až 35). Další nové číslo bodu je 28.
+33 až 35) a body 28 až 30 z hledání záseků v prohlížeči a z regresní zkoušky (changelog 36).
+Další nové číslo bodu je 31.
 
 ---
 
@@ -41,6 +42,25 @@ a bossové Fel Reaver a Sindragosa changelog 17, seznam vzhledů a zmenšený kl
   jádra, i když nikdo nehraje (okolí hradu drží svět nahraný a mapa se přepočítává stokrát za
   sekundu; `tools/prostredi/linux/CTI_ME.md`, část Zátěž). Zatím se neřeší (rozhodnutí 7. 12.).
   Osm skutečně připojených hráčů a celá hra klientem pro Windows proti hostingu změřené nejsou.
+- **28 – Klient v prohlížeči: synchronní čtení uvnitř snímku.** Modely a textury se od changelogu
+  36 čtou tak, že snímek běží dál. První přehrání každého zvuku (`SoundKits::sfx`), skládání
+  vzhledu postavy z textur a dalších asi 60 míst ale čtou soubor synchronně uprostřed snímku. Ze
+  zásoby to trvá pár milisekund a v měřených hrách to zásek nad 50 ms neudělalo (tři dlouhá čtení,
+  89 až 317 ms, způsobilo focení zkoušky, ne hra). Soubor mimo zásobu ale znamená dotaz na server
+  a zásek podle odezvy. Zvuky by šly načítat stejně jako modely: spustit čtení a přehrát, až
+  dorazí.
+- **29 – Klient v prohlížeči: varianty shaderů, které předehřátí nezná.** Asi deset variant se
+  překládá až ve hře (v logu `pipeline compiled LIVE`), například průhledné modely se stínem
+  a efekty s přičítáním barev. Od changelogu 36 hru nezaseknou čekáním na prohlížeč, jen se věc
+  ukáže o pár snímků později. Složení shaderu pro novou variantu (`naga_oil`) ale zůstává prací
+  uvnitř snímku, 30 až 40 ms; na zatíženém počítači z toho byl snímek 56 ms. Doplnit varianty do
+  předehřátí (`pipe_warm/menagerie.rs` v repozitáři klienta); předehřátí navíc končí časovým
+  limitem 10 s, když ještě asi 280 variant není hotových.
+- **30 – Klient v prohlížeči: tlačítko Konec v menu nechá stránku stát.** Po kliknutí klient
+  skončí (`login: QuitGame`), na stránce zůstane poslední snímek a konzole hlásí výjimky
+  `closure invoked recursively or after being dropped` (doznívající zvuk volá už zrušeného
+  klienta). Hráč musí stránku načíst znovu. V prohlížeči by tlačítko mělo vrátit na přihlašovací
+  formulář, nebo tam nebýt. Našla to regresní zkouška, když kliknutím minula pole jména.
 
 ## Chyby
 
