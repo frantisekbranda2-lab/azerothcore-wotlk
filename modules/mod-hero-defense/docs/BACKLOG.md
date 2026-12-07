@@ -13,7 +13,8 @@ kouzel, je changelog 15, bod 20, modely jednotek, changelog 16, bod 21, nepřát
 
 Stav k 7. 12. 2026: přibyly body 23 až 27 z provozu na hostingu a klienta v prohlížeči (changelog
 33 až 35) a body 28 až 30 z hledání záseků v prohlížeči a z regresní zkoušky (changelog 36).
-Další nové číslo bodu je 31.
+8. 12. 2026 přibyl bod 31 ze zkoušky po nasazení na hosting (changelog 37). Další nové číslo bodu
+je 32.
 
 ---
 
@@ -61,6 +62,22 @@ a bossové Fel Reaver a Sindragosa changelog 17, seznam vzhledů a zmenšený kl
   `closure invoked recursively or after being dropped` (doznívající zvuk volá už zrušeného
   klienta). Hráč musí stránku načíst znovu. V prohlížeči by tlačítko mělo vrátit na přihlašovací
   formulář, nebo tam nebýt. Našla to regresní zkouška, když kliknutím minula pole jména.
+- **31 – Odpojení za hry bez známé příčiny.** První regresní zkoušce po `hd aktualizovat` na
+  hostingu (7. 12. 2026 23:58) se 22 s po startu hry zavřelo spojení s herním serverem (`net:
+  world stream closed: websocket closed`); klient se vrátil na přihlašovací obrazovku a hra na
+  serveru zůstala rozehraná bez hráče. Dva další běhy prošly a v bězích na vlastním počítači se
+  to nestalo. Příčinu nejde zpětně zjistit, protože ji nikdo nezapisuje:
+  - klient píše jen `websocket closed`. Má zapsat kód a čistotu zavření (`CloseEvent.code`,
+    `wasClean` v `crates/benilla-app/src/net`), aby šlo rozlišit odpojení serverem (1005, čistě)
+    od spojení, které spadlo po cestě (1006); řádek se pak dostane i do `HeroDefense.log` na
+    serveru. Zkouška to od changelogu 37 zapisuje sama, hráčům to nepomůže;
+  - herní server zapisuje důvod vyhození hráče (`network.kick`, AntiDOS) na úrovni info, výpis
+    bere jen chyby. Zvážit `Logger.network=4,Server` v `worldserver.conf`;
+  - server stránky konec spojení nezapisuje vůbec (`ws.rs`).
+
+  Hra bez hráče pak běžela dál, nejméně 9 minut, než ji ukončil restart herního serveru. Zvážit,
+  aby se hra bez připojených hráčů ukončila sama; dnes to musí udělat správce hry (`DEV;end`)
+  nebo restart.
 
 ## Chyby
 

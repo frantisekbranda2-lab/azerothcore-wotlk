@@ -221,3 +221,73 @@ Obsluhu, aktualizaci a to, jak se na server dostane další člověk nebo jeho a
 musí platit, aby se agent uměl připojit, a pravidla, co se na serveru smí), popisuje
 [tools/prostredi/linux/CTI_ME.md](../tools/prostredi/linux/CTI_ME.md). Adresa serveru v gitu
 není, řekne ji František.
+
+### Poznámka ze 7. 12. 2026: regresní zkouška, přístup agenta na hosting, stav hostingu
+
+Shrnutí k changelogu 36 a 37 pro tebe a tvého agenta.
+
+**Co máš v gitu**
+
+- **Postup zkoušky:** `docs/WEB_ZKOUSKA.md` v repozitáři klienta (větev `web_client`) popisuje, co
+  je potřeba, kroky po sekundách, 13 vyhodnocovaných bodů a kde hledat příčinu, když některý
+  neprojde. Je tam i postup proti hostingu.
+- **Spuštění:** `node web/zkousky/hra.mjs` odehraje ve skrytém Chrome celou hru (přihlášení,
+  lobby, rasa, jednotka, devět vln, pohyb, aréna a zpět, konec) a vypíše `PROSLA`, nebo
+  `NEPROSLA`. Potřebuje jen Node.js a Chrome.
+- **Přístup na hosting pro člověka i agenta:**
+  [tools/prostredi/linux/CTI_ME.md](../tools/prostredi/linux/CTI_ME.md), část Přístup dalšího
+  člověka.
+- **Zkušební účet na hostingu:** příkaz `hd zkouska stav | zaloz | uklid` založí účet správce hry
+  jen na dobu zkoušky a pak ho smaže.
+
+**Proč se tvůj agent na hosting nepřipojil**
+
+Na serveru nic nechybí: tvůj veřejný klíč tam od 7. 12. 2026 je, port 22 je otevřený odkudkoli
+a přihlášení heslem je vypnuté. Do půlnoci 7. 12. se tím klíčem ale nikdo nepřihlásil. Chybí tři
+věci na tvém počítači; příkazy k nim jsou v `CTI_ME.md`:
+
+1. **Cesta po síti.** Prostředí, ve kterém agent pouští příkazy, musí umět odchozí spojení na
+   port 22 serveru. Agent v izolovaném prostředí (sandbox, cloud) ho mít nemusí.
+2. **Klíč použitelný bez psaní hesla.** Agent heslo ke klíči napsat neumí: buď klíč bez hesla,
+   nebo klíč odemčený ve službě `ssh-agent` ve Windows.
+3. **Svolení.** Použití klíče a příkazu `ssh` musíš agentovi povolit.
+
+Poprvé se připoj sám, ne přes agenta (SSH se zeptá, jestli serveru věřit). Agent pak volá `ssh`
+vždy s `-o BatchMode=yes`. Adresu serveru ti řekne František; do souborů v gitu ji nepiš.
+
+**Záseky v prohlížeči a ukazatel**
+
+- V měřené hře (devět vln, 160 s) bylo dřív 8 snímků delších než 50 ms, nejdelší 167 ms; teď
+  žádný, na vlastním počítači i proti hostingu. Shadery se překládaly a modely četly uvnitř
+  snímku a v seznamu zásoby chyběly modely některých nepřátel a vzhled hrdinů.
+- Vpravo dole je ukazatel `… fps · … ms` (snímky za sekundu a odezva herního serveru); `?mereni=0`
+  v adrese ho schová. Kdyby se hra zasekla, napíše na 6 s `zásek N ms`.
+
+**Co je dobré vědět**
+
+- Zkoušku pouštěj na počítači, který zrovna nedělá nic náročného na grafickou kartu. Když při ní
+  na Františkově počítači běžela hra, klesl průměr ze 119 na 74 až 89 snímků za sekundu a jeden
+  běh neprošel bodem záseků, i když klient v pořádku byl.
+- Dlouhé snímky „při prvním přehrání zvuku“ (89 až 317 ms), které se ukázaly při měření,
+  způsobovalo focení obrazovky samotnou zkouškou, ne hra. Měření je od changelogu 36 vyřazuje.
+- Nevyzkoušeno: Edge, jiné grafické karty než NVIDIA a víc hráčů najednou.
+- V backlogu zůstává (body 28 až 30): krátké skládání shaderů u variant, které předehřátí nezná
+  (30 až 40 ms), synchronní čtení zvuků (pár ms) a tlačítko Konec v menu, po kterém stránka
+  v prohlížeči zůstane stát.
+- Na hostingu platí pravidla z `CTI_ME.md`: restart, `hd aktualizovat` a `hd povolit` jen když
+  nikdo nehraje (`hd zkouska stav` vypíše `ve svete: 0`) a po domluvě, nic nemazat bez domluvy,
+  hesla nevypisovat.
+
+**Stav hostingu k 8. 12. 2026**
+
+- 7. 12. 2026 ve 23:46 proběhl `hd aktualizovat`: na hostingu je herní server, menu, seznam
+  zásoby i klient z changelogu 36 a příkaz `hd zkouska` je nainstalovaný. Dvě starší kopie
+  klienta (`dist-hraci.stare` a `.stare2`) jsou smazané.
+- Regresní zkouška po nasazení běžela třikrát. Prvnímu běhu se 22 s po startu hry zavřelo
+  spojení s herním serverem a příčina se nenašla (backlog 31); dva další prošly všemi 13 body
+  (odezva 42 a 49 ms, 1 a 0 snímků nad 50 ms).
+- Když zkouška skončí dřív, než hru ukončí (`DEV;end`), zůstane na serveru rozehraná hra a další
+  zkouška neprojde bodem „lobby a start hry“. Uklidí ji `hd restart`, jen když nikdo nehraje.
+- Zkouška od changelogu 37 píše do logu, jak skončilo spojení se serverem (`zkouska: websocket
+  /ws/8085 zavren: kod …`): kód 1006 je spojení, které spadlo po cestě, čisté zavření bez volání
+  stránky znamená, že ho ukončil server.

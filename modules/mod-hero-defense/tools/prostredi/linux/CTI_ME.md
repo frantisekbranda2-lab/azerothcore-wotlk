@@ -276,6 +276,24 @@ otočení) byly do changelogu 36 chyba klienta: shadery se překládaly a modely
 a v seznamu zásoby chyběly modely některých nepřátel a vzhled hrdinů. Jak se hledají
 (`web/zkouska.mjs --zaseky`) a co zůstává, je v `docs/WEB_KLIENT.md` klienta, část Záseky ve hře.
 
+### Když hráče za hry odpojí
+
+Hráč, kterého hra vrátí na přihlašovací obrazovku, přišel o spojení s herním serverem. Proč, se
+při běžné úrovni výpisu nikde nezapíše (backlog 31): herní server píše důvod vyhození na úrovni
+info a do výpisu jdou jen chyby. Do restartu herního serveru zapne podrobnější výpis
+
+```
+hd prikaz server set loglevel 1 root 4
+```
+
+a zpět ho vrátí `hd prikaz server set loglevel 1 root 2`. V `hd log hra` je pak vidět přihlášení
+hrdinů (vyzkoušeno); jestli i důvod vyhození, vyzkoušené není. Regresní zkouška si konec spojení
+zapisuje sama (`zkouska: websocket /ws/8085 zavren: kod …`, popis v `docs/WEB_ZKOUSKA.md`
+klienta).
+
+Hra, ve které nezůstal žádný hráč, běží dál. Ukončí ji správce hry příkazem `DEV;end`
+z vývojářského okna addonu, nebo `hd restart`, když nikdo nehraje.
+
 ## Zátěž
 
 Změřeno na VPS se 2 jádry (AMD EPYC) a 8 GB paměti, klient v prohlížeči přes internet:

@@ -3,6 +3,80 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 8. 12. 2026 (37) – František: changelog 36 nasazený na hosting, zkouška po nasazení, poznámka pro Adama
+
+### Co se změnilo
+
+- **Na hostingu běží changelog 36 celý.** `hd aktualizovat` proběhl 7. 12. 2026 ve 23:46, když
+  nikdo nehrál: herní server `138fcbae0`, menu ze záznamu 35, nový seznam zásoby a příkaz
+  `hd zkouska`. Dvě starší kopie klienta (`/srv/hd/web/dist-hraci.stare` a `.stare2`, každá
+  278 MB) jsou smazané.
+- **`web/zkouska.mjs` zapisuje, jak skončilo každé spojení klienta se serverem**, například
+  `zkouska: websocket /ws/8085 zavren: kod 1006, neciste, spojeni spadlo`. Klient sám napíše jen
+  `websocket closed`; z kódu je vidět, jestli spojení ukončil server, nebo spadlo po cestě.
+- **Poznámka pro Adama** v `docs/NAVOD_PRO_ADAMA.md` (Hosting): co má v gitu k regresní zkoušce,
+  proč se jeho agent nepřipojil na hosting a co k tomu na svém počítači potřebuje, stav hostingu.
+- **Backlog:** nový bod 31 (odpojení za hry, u kterého není znát příčina).
+
+### Jak to funguje
+
+- Stránka pod zkouškou dostane ještě před načtením obal kolem `WebSocket`
+  (`Page.addScriptToEvaluateOnNewDocument`), který při události `close` vypíše kód a to, jestli
+  zavření volala stránka. Když spojení ukončí herní server, server stránky pošle zavírací rámec
+  bez kódu a prohlížeč hlásí 1005, čistě; spojení, které spadne po cestě, hlásí 1006, nečistě.
+  Protokol DevTools zavírací rámce nehlásí (vyzkoušeno), proto to měří stránka sama.
+- Proč herní server hráče odpojil, se při běžné úrovni výpisu nezapisuje (zprávy `network.kick`
+  jsou úrovně info, výpis bere jen chyby). Do restartu to zapne
+  `hd prikaz server set loglevel 1 root 4`, zpět `hd prikaz server set loglevel 1 root 2`. První
+  číslo je `1` pro logger; písmeno `l` z nápovědy příkazu server nevezme.
+
+**Vyzkoušeno** (hosting z domácího připojení, skrytý Chrome, okno 1917×915):
+
+- `hd aktualizovat`: verze `138fcbae0`, všechny čtyři služby `active`. Soubory klienta na
+  hostingu mají stejné součty jako místní sestavení, `zasoba.txt` u stránky má 45 849 řádků.
+  Profil prohlížeče, který zásobu už měl, si po přihlášení na pozadí dotáhl nové soubory (server
+  stránky: `zasoba: 10331 z 10331 souboru, 290 MB za 29.3 s`).
+- `hd zkouska stav | zaloz | uklid` nainstalovaný přes `hd aktualizovat`: třikrát celý cyklus,
+  po každém `zkusebni ucet zkouska: 0, jeho hrdinu: 0`.
+- Menu ze záznamu 35 na hostingu: zkouška v něm třikrát založila hrdinu; na snímku má pozadí přes
+  celé okno 1917×915.
+- Regresní zkouška po nasazení, tři běhy:
+  - **první neprošel** (9 z 13 bodů). Ve 119. sekundě, 22 s po startu hry a 3 s po příkazu
+    `DEV;build`, se klientovi zavřelo spojení s herním serverem (`net: world stream closed:
+    websocket closed`) a vrátil se na přihlašovací obrazovku. Jednotka se předtím postavila. Hra
+    na serveru zůstala rozehraná bez hráče; uklidil ji restart herního serveru (nikdo nebyl
+    připojený). Příčina se nenašla: ve výpisu herního serveru, serveru stránky ani systému v tu
+    chvíli nic není, žádná služba se nepouštěla znovu a nespadla;
+  - **druhý** (po restartu herního serveru) **a třetí prošly** všemi 13 body: odezva 42 a 49 ms,
+    1 a 0 snímků nad 50 ms, na serveru `tick mapy prumer 10 ms` a `Konec hry: ukonceno
+    vyvojarem, vln 9`.
+- Záznam o zavření spojení: malý místní server se třemi způsoby konce dal `kod 1000, ciste,
+  zavrel ho server`, `kod 1006, neciste, spojeni spadlo` a `kod 1005, ciste, zavrela ho stranka`.
+  Ve třetím běhu proti hostingu jsou v logu řádky pro `/ws/8085` a `/ws/3724` (obě spojení
+  zavřela stránka při přechodu z přihlášení do světa) a zkouška s ním prošla.
+- Podrobnější výpis herního serveru byl zapnutý ve třetím běhu (zapsal založení a přihlášení
+  hrdiny) a po něm vrácený. V druhém běhu zapnutý nebyl, příkaz měl chybný zápis.
+
+**Nevyzkoušeno:** jestli podrobnější výpis zapíše i důvod odpojení, a jak vypadá v logu zkoušky
+odpojení herním serverem přes server stránky (kód 1005 plyne z kódu `ws.rs`, naostro ho zkouška
+neviděla); od zapnutí obojího k žádnému odpojení nedošlo. Proč se první běh odpojil, se neví
+(backlog 31).
+
+**Známá vlastnost:** `hd zkouska zaloz` posílá heslo zkušebního účtu na konzoli herního serveru
+a v historii jejího okna (`hd konzole`) zůstane, dokud ji nepřepíšou další řádky nebo restart.
+Konzoli vidí jen `root` a účet se po zkoušce maže, heslo pak k ničemu není.
+
+### Co udělat po stažení
+
+Nic. Herní server se nepřekládá, SQL se nemění a klient je beze změny (mění se jen zkušební
+nástroj `web/zkouska.mjs`). Na hostingu není potřeba nic pouštět.
+
+### Co ve hře zkoušet
+
+- Na hostingu menu ze záznamu 35 (přepočítá se při změně velikosti okna) a ukazatel vpravo dole.
+- Kdyby hráče za hry vyhodilo na přihlašovací obrazovku, poznamenat si čas a co zrovna dělal:
+  je to bod 31 v backlogu.
+
 ## 7. 12. 2026 (36) – František: záseky v prohlížeči, ukazatel snímků a odezvy, regresní zkouška
 
 ### Co se změnilo
