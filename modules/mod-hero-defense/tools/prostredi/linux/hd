@@ -129,6 +129,10 @@ aktualizovat)
         || { echo "Preklad serveru stranky selhal, bezi dal stara verze."; tail -20 "$HD/log/aktualizace.log"; exit 1; }
     systemctl stop hd-web hd-world hd-auth
     jako_hd make -C "$HD/build" install >> "$HD/log/aktualizace.log" 2>&1
+    # Seznam zasoby klienta v prohlizeci je v gitu (jen jmena souboru); stranka se nahrava z Windows.
+    if [ -f "$HD/benilla-wotlk-web/web/zasoba.txt" ] && [ -d "$HD/web/dist-hraci" ]; then
+        jako_hd cp "$HD/benilla-wotlk-web/web/zasoba.txt" "$HD/web/dist-hraci/zasoba.txt"
+    fi
     # Prikaz hd a sluzby z nove verze (pokud uz v ni jsou).
     [ -f "$MODUL/tools/prostredi/linux/instalace.sh" ] && bash "$MODUL/tools/prostredi/linux/instalace.sh" > /dev/null
     systemctl start hd-auth hd-world hd-web

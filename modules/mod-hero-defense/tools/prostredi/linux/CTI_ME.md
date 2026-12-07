@@ -94,12 +94,18 @@ Kdo zná jméno účtu, může z internetu zkoušet hesla: účty zakládat s n�
 |---|---|
 | Hra (server, addon, menu, data jednotek) | po pushnutí na git na serveru `hd aktualizovat` |
 | Program klienta | navíc na Windows sestavit klienta pro prohlížeč (`web/build.sh play web/dist-hraci`) a nahrát `web/dist-hraci` do `/srv/hd/web/dist-hraci` |
-| Nový model nebo zvuk z původní hry | na Windows `Zmensit klienta.bat` a nahrát `klient\WoW\Data` do `/srv/hd/hra/Data`, pak `hd restart vse` |
+| Nový model nebo zvuk z původní hry | na Windows `Zmensit klienta.bat`, nahrát `klient\WoW\Data` do `/srv/hd/hra/Data`, v modulu `node tools/klient/zasoba_webu.js` a změněný `web/zasoba.txt` (repozitář klienta) pushnout; pak `hd aktualizovat` |
 
 `hd aktualizovat` stáhne oba repozitáře, přeloží herní server a server stránky a teprve potom
 servery na chvíli zastaví a pustí znovu. Když se překlad nepovede, běží dál stará verze. Změněné
 SQL si herní server nahraje sám při startu. Změna modulu se překládá minuty, první překlad na
 dvou jádrech čtvrt hodiny (server stránky 2 minuty).
+
+Seznam souborů, které si klient v prohlížeči stahuje předem (`web/zasoba.txt` v repozitáři
+klienta), zkopíruje `hd aktualizovat` ke stránce sám. Co v něm chybí, čte klient za hry po jednom
+a hra se přitom zadrhává; server stránky si takové soubory zapisuje do
+`/srv/hd/web_stav/hd-web-nauceno.txt` a dalším hráčům je posílá předem. Když tenhle soubor za hry
+roste, je to důvod seznam doplnit (`tools/klient/CTI_ME.md` v modulu).
 
 ## Zátěž
 

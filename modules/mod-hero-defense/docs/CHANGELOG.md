@@ -3,6 +3,75 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 7. 12. 2026 (34) – František: klient v prohlížeči se za hry nezadrhává
+
+### Co se změnilo
+
+- **První hra v prohlížeči se zadrhávala.** Klient si soubory hry stahuje předem podle seznamu
+  (zásoba). Co v seznamu nebylo, četl za hry po jednom, a než soubor přišel, hra stála. Seznam
+  vznikl z několika zkušebních her, takže při první skutečné hře na hostingu chybělo skoro
+  všechno nové: 464 souborů za sedm minut (zvuky a modely nepřátel každé další vlny, okolí arény,
+  efekty). Server ani síť za to nemohly (krok světa průměrně 1 ms, odezva sítě 40 ms beze ztrát).
+- **Seznam zásoby teď obsahuje skoro celý zmenšený klient.** Na pozadí se místo 1 571 souborů
+  stahuje 31 535. Hra začne stejně rychle jako dřív, zbytek dojde za hry.
+- **Nový nástroj `tools/klient/zasoba_webu.js`**: seznam (`web/zasoba.txt` v repozitáři klienta)
+  doplní ze zmenšeného klienta, takže už nezávisí na tom, co kdo odehrál.
+- **`hd aktualizovat` kopíruje seznam zásoby ke stránce.** Změna seznamu se tak na hosting dostane
+  gitem, bez nahrávání z Windows.
+- **Větší stahování.** Nový hráč stáhne 675 MB místo 190 (115 MB před startem jako dřív, 19 MB
+  klient, 540 MB na pozadí) a zásoba mu v prohlížeči zabere 1,4 GB místo 0,6.
+
+### Jak to funguje
+
+- **Co do seznamu jde.** Zmenšený klient obsahuje jen to, co hra používá, proto jde do zásoby
+  celý kromě toho, co hra skoro jistě nečte: textury postav a rasy, které hra nepoužívá, hlasy
+  ras hráčů, menu, mapy světa, shadery, tabulky DBC a `.wdt` a `.wdl` jiných map. Ze zvuků kouzel
+  jen ty, které patří kouzlům hry (`pouziva_hra.json`; cesta Spell, SpellVisual, SpellVisualKit,
+  SoundEntries). Dosavadní položky zůstávají, kde byly; nové jdou na pozadí.
+- **Co chybí, doplní se samo.** Soubor, o který si klient přece řekne jednotlivě, si server
+  stránky zapíše (`hd-web-nauceno.txt` ve složce stavu) a dalším hráčům ho pošle předem. Do
+  seznamu ho přenese `zasoba_webu.js --nauceno <soubor>`.
+- **Jak poznat, že se hra zadrhává kvůli tomuhle:** `hd-web-nauceno.txt` za hry roste (na hostingu
+  `/srv/hd/web_stav`). Stav zásoby ve stránce: `window.__benilla_zasoba_stav` (`mimo` = kolikrát
+  klient četl soubor mimo zásobu).
+- Podrobnosti: `tools/klient/CTI_ME.md` (část Seznam zásoby pro klienta v prohlížeči)
+  a `docs/WEB_KLIENT.md` v repozitáři klienta.
+
+**Vyzkoušeno** (7. 12. 2026):
+
+- Místní server stránky se seznamem: 35 331 položek, odpověď se seznamem za 0,15 s. Prohlížeč
+  s čistým profilem uložil všech 35 331 souborů (1 177 MB) bez chyby.
+- Hosting, skrytý Chrome z domácího počítače přes internet, čistý profil jako nový hráč: menu za
+  23 s od otevření stránky, 262 MB před startem za 8 s, na pozadí 915 MB (po síti 539 MB) za
+  117 s; mezitím nový hrdina a vstup do světa.
+- Hosting, hra se všemi 30 vlnami po 7 s včetně bossů: klient četl mimo zásobu jediný soubor
+  (textura vlasů hrdiny). Při první hře před úpravou jich bylo za deset vln přes 500. 117 až 159 snímků
+  za sekundu, nejdelší snímek 222 ms.
+- Hosting, `DEV;stress` v lobby (8 arén, jednotky všech 36 linií): mimo zásobu žádný soubor,
+  32 snímků za sekundu, nejdelší snímek 117 ms.
+- Rozbor zvuků kouzel našel 33 z 37 zvuků, které hra do té doby prokazatelně četla; zbylé čtyři
+  jsou v seznamu z učení serveru.
+
+**Nevyzkoušeno:** nový hráč na pomalé lince (stahování na pozadí je pětkrát větší než dřív), dlouhá
+hra s vylepšenými jednotkami, předměty a kouzly všech class (jejich soubory v seznamu jsou podle
+rozboru dat, ne z odehrané hry) a `hd aktualizovat` s kopírováním seznamu (jde až po pushi).
+
+### Co udělat po stažení
+
+Server ani klient se nepřekládá, SQL se nemění. Kdo pouští server stránky doma: seznam ke stránce
+dostane `web/build.sh`, nebo stačí zkopírovat `web/zasoba.txt` do `web/dist-hraci` (a `web/dist`)
+a pustit server stránky znovu. Prohlížeč pak při prvním spuštění stáhne na pozadí 540 MB.
+
+Na hostingu `hd aktualizovat`.
+
+Po příští změně hry s novým vzhledem: `Zmensit klienta.bat` a potom ve složce modulu
+`node tools/klient/zasoba_webu.js`; změněný `web/zasoba.txt` commitnout do repozitáře klienta.
+
+### Co ve hře zkoušet
+
+- První hra v prohlížeči (nebo po `?zasoba=smaz` v adrese): hra se nemá zadrhávat, když přijde
+  nová vlna nebo se postaví nová jednotka. První dvě minuty se ještě stahuje na pozadí.
+
 ## 7. 12. 2026 (33) – František: server na Linuxu (hosting) a první přihlášení nového účtu
 
 ### Co se změnilo

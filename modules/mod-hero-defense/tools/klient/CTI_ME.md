@@ -36,6 +36,30 @@ node tools/klient/zmensit_klienta.js
 s přivoláním nebo proměnou), je potřeba `pouziva_hra.js`, znovu zmenšit klienta a novou kopii
 rozdat. Jinak hráč se zmenšeným klientem nový model neuvidí (u hráče s plnou instalací je vše).
 
+## Seznam zásoby pro klienta v prohlížeči
+
+Klient v prohlížeči (`benilla-wotlk-web`, větev `web_client`) si soubory hry stahuje předem podle
+seznamu `web/zasoba.txt`. Co v seznamu není, čte za hry po jednom a u každého takového souboru se
+hra na okamžik zastaví. Po každém zmenšení klienta proto ve složce modulu:
+
+```
+node tools/klient/zasoba_webu.js --zkouska    (jen vypíše, co by přibylo a co vynechá)
+node tools/klient/zasoba_webu.js
+```
+
+Přidá na pozadí (pod čáru `---`) všechny soubory zmenšeného klienta kromě těch, které hra skoro
+jistě nečte: shadery a tabulky DBC, textury postav a rasy, které hra nepoužívá, hlasy ras hráčů,
+zvuky kouzel, která hra nemá (bere jen zvuky kouzel z `pouziva_hra.json`), menu, mapy světa
+a `.wdt` a `.wdl` jiných map. Co už v seznamu je, nechá, kde bylo. S `--nauceno <soubor>` přidá
+i soubory, které se naučil server stránky (`hd-web-nauceno.txt` ze složky stavu; na hostingu
+`/srv/hd/web_stav`). Změněný seznam patří do gitu klienta a ke stránce (`web/build.sh`, na
+hostingu `hd aktualizovat`).
+
+Stav 7. 12. 2026: 3871 souborů před startem a 31 535 na pozadí; v prohlížeči 1,2 GB, po síti
+115 MB před startem a 540 MB na pozadí. Rozbor zvuků kouzel našel 33 z 37 zvuků, které hra
+prokazatelně četla; zbylé čtyři (zvuk nové úrovně, otřes kamery a dva efekty, které pouští klient
+sám) doplnilo učení serveru.
+
 ## Co zůstává
 
 Celé: tabulky DBC, rozhraní, písma, shadery, postavy 10 ras hráčů a jejich zvuky, kouzla
@@ -77,6 +101,7 @@ soubor patří do pravidla v `zmensit_klienta.js`, nebo aspoň do `navic.txt`. Z
 |---|---|
 | `zmensit_klienta.js` | výroba zmenšeného klienta, `--zkouska`, `--detail`, `--chybi` |
 | `pouziva_hra.js`, `pouziva_hra.json` | co hra z dat WoW používá (z databáze serveru) |
+| `zasoba_webu.js` | seznam zásoby klienta v prohlížeči (`web/zasoba.txt`) ze zmenšeného klienta |
 | `retez.js` | archivy instalace v pořadí, v jakém je připojuje klient (`chain.rs`), čtení souborů a DBC |
 | `mpq.js` | čtení a přepis archivů MPQ (převzato z verze 1.12) |
 | `region.json` | oblast hry na mapě (stejná jako ve verzi 1.12) |
