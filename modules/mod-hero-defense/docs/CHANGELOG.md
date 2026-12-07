@@ -3,6 +3,87 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 7. 12. 2026 (33) – František: server na Linuxu (hosting) a první přihlášení nového účtu
+
+### Co se změnilo
+
+- **Hero Defense běží na pronajatém počítači s Linuxem.** Herní server, přihlašovací server
+  a stránka s klientem v prohlížeči jedou na VPS s Ubuntu 24.04 LTS (2 jádra, 8 GB paměti).
+  Zdrojáky serveru, modulu ani serveru stránky se kvůli Linuxu měnit nemusely.
+- **Nová složka `tools/prostredi/linux`** s tím, co na Linuxu nahrazuje spouštěče `.bat`:
+  - `hd`: příkaz, kterým se server ovládá (`hd stav`, `spustit`, `zastavit`, `restart`,
+    `aktualizovat`, `konzole`, `prikaz`, `ucet`, `povolit`, `zakazat`, `zaloha`, `log`).
+  - Služby `hd-auth`, `hd-world` a `hd-web`: po startu počítače se pustí samy a herní server
+    se po pádu pustí znovu.
+  - `instalace.sh` (příkaz, služby, výchozí nastavení, konfigurace serveru, denní záloha účtů
+    a postav), `certifikat.sh <doména>` (certifikát Let's Encrypt a stránka na portu 443),
+    `web_start.sh`, `nastaveni.vzor` a návod `CTI_ME.md`.
+- **Nový účet se dostane rovnou do menu.** Účet bez hrdiny dřív po přihlášení skončil na
+  původní anglické obrazovce „Choosing a Realm“ a musel se jí proklikat. Teď se realm vybere sám.
+- Kapitola „Na hostingu“ v `docs/WEB_KLIENT.md` (repozitář klienta, větev `web_client`) popisuje
+  Linux a změřenou zátěž.
+
+### Jak to funguje
+
+- **Rozložení.** Všechno je v `/srv/hd` a běží pod uživatelem `hd`: zdrojáky obou repozitářů,
+  přeložený server, mapy, data hry pro prohlížeč (zmenšený klient) a sestavená stránka. Herní
+  server běží v `tmux`, aby měl konzoli (`hd konzole`, `hd prikaz <řádek>`).
+- **Síť.** Z internetu je otevřené jen SSH (jen klíčem) a port stránky, a ten jen adresám
+  přidaným přes `hd povolit` (zapíše je serveru stránky i do firewallu). Herní a přihlašovací
+  server po instalaci poslouchají jen uvnitř počítače; hráči v prohlížeči k nim jdou přes
+  server stránky. Pro hráče s klientem pro Windows se porty 3724 a 8085 otevírají zvlášť (pět
+  příkazů v `CTI_ME.md`, část Hráči s klientem pro Windows); na našem hostingu otevřené jsou.
+  Databáze je systémová MySQL 8.0 a ven se neotvírá.
+- **Aktualizace.** `hd aktualizovat` stáhne oba repozitáře, přeloží herní server a server
+  stránky a teprve pak servery na chvíli zastaví. Stránka (`web/dist-hraci`) a data hry se
+  sestavují na Windows a na server se nahrávají hotové.
+- **Výběr realmu.** Původní klient pošle účet bez hrdiny, který v dané relaci realm nevybral,
+  na průvodce (`SetGlueScreen("realmwizard")`). `HdSelect.lua` to volání zachytí a zavolá
+  `SetPreferredInfo(1)`, tedy totéž, co v průvodci dělá tlačítko Suggest Realm; obrazovka výběru
+  postavy se pak připojí sama. Účtů s hrdinou se to netýká.
+- **Adresa serveru, doména, hesla ani klíče v gitu nejsou** a nepatří tam.
+
+**Vyzkoušeno** (7. 12. 2026, VPS se 2 jádry AMD EPYC a 8 GB paměti, skrytý Chrome z domácího
+počítače přes internet, hráčské sestavení klienta, zmenšená data hry):
+
+- Překlad: herní server s modulem 14,5 minuty (clang 18, bez chyb), server stránky 2 minuty.
+  První start si naplnil prázdné databáze sám (95 s).
+- Stránka z internetu odpovídá s platným certifikátem; bez přihlášení server nevydá klienta ani
+  data hry (401). Port databáze je zvenku zavřený; porty herního serveru taky, dokud se
+  neotevřou pro klienta na Windows.
+- Celá cesta nového hráče: přihlášení novým účtem, menu bez průvodce realmem, nový hrdina, vstup
+  do světa (načtení 14 s), lobby, start, stavba jednotek, vlny 15 a 25, konec hry s tabulkou.
+  Bez výjimek v klientovi, bez chyb ve výpisu serveru. První návštěva stáhla 188 MB.
+- Zátěž herního serveru z jednoho jádra: nikdo nehraje 50–60 %, hra jednoho hráče 50–65 %,
+  `DEV;stress` (8 arén, 896 věží, 280 nepřátel) 70–78 %; tick mapy průměr 10 ms, nejvíc 23 ms
+  (jednou 47 ms při rozjezdu). Ostatní procesy do 3 %. Paměť 3,2 GB z 8.
+- Opakované spuštění `instalace.sh` a `certifikat.sh` nic nerozbije; zkouška obnovy certifikátu
+  nanečisto prošla.
+
+- Klient pro Windows přes internet (po otevření portů 3724 a 8085; skryté vývojové sestavení
+  klienta z changelogu 25): přihlášení, realm na veřejné adrese serveru, vstup do světa
+  a rozhraní hry v lobby. Nový účet bez hrdiny skončil rovnou v menu Hero Defense, bez
+  průvodce realmem. Klient v prohlížeči se po otevření portů připojil stejně jako předtím.
+
+**Nevyzkoušeno:** osm skutečně připojených hráčů, celá hra klientem pro Windows proti hostingu
+(jen připojení, menu a lobby) a `hd aktualizovat` (soubory pro Linux v době zápisu nebyly
+v gitu, na server se nahrály ručně).
+
+### Co udělat po stažení
+
+Na Windows nic: server ani klient se nepřekládá a SQL se nemění. Menu (`glue`) si klient čte ze
+složky modulu; hráči s balíčkem dostanou opravu výběru realmu až s novým balíčkem.
+
+Na Linuxu podle `tools/prostredi/linux/CTI_ME.md`; po změnách hry stačí `hd aktualizovat`.
+
+Kdo chce hrát klientem pro Windows na hostingu, nastaví si jeho adresu: `WOW_HOST` v
+`nastaveni.bat`, v balíčku `adresa_serveru.txt`. Adresu řekne František, do gitu nepatří.
+
+### Co ve hře zkoušet
+
+- Nový účet bez hrdiny se po přihlášení dostane rovnou do menu Hero Defense (i v klientovi pro
+  Windows).
+
 ## 7. 12. 2026 (32) – Adam: Fel Reaver už nebije hrdinu z dálky
 
 ### Co se změnilo

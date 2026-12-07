@@ -1,0 +1,170 @@
+#!/usr/bin/env bash
+# Hero Defense na Linuxu: ovladani serveru na hostingu. Instaluje ho instalace.sh do
+# /usr/local/bin/hd. Co umi, vypise "hd napoveda"; navod je v CTI_ME.md vedle tohoto souboru.
+set -u
+HD="${HD_KOREN:-/srv/hd}"
+MODUL="$HD/azerothcore/modules/mod-hero-defense"
+NAST="$HD/nastaveni"
+PRIKAZ="${1:-napoveda}"
+[ $# -gt 0 ] && shift
+
+jen_root() {
+    [ "$(id -u)" = 0 ] && return
+    echo "Tohle chce prava spravce: sudo hd $PRIKAZ $*"
+    exit 1
+}
+jako_hd() {
+    if [ "$(id -un)" = hd ]; then "$@"; else sudo -u hd -H "$@"; fi
+}
+# Konzole herniho serveru bezi v tmux na vlastnim socketu, aby k ni sla sluzba i clovek.
+konzole() { jako_hd tmux -L hd-world "$@"; }
+svet_bezi() { pgrep -u hd -x worldserver > /dev/null; }
+# Hodnota z nastaveni (radky ve tvaru JMENO="hodnota"). Soubor se jen cte, nespousti se: patri
+# uzivateli hd a prikaz hd bezi i jako root.
+nastaveni() { sed -n "s/^$1=\"\(.*\)\"\$/\1/p" "$NAST" 2> /dev/null | tail -n 1; }
+nastav() {
+    local jmeno="$1" hodnota="$2"
+    if grep -q "^$jmeno=" "$NAST" 2> /dev/null; then
+        sed -i "s|^$jmeno=.*|$jmeno=\"$hodnota\"|" "$NAST"
+    else
+        echo "$jmeno=\"$hodnota\"" >> "$NAST"
+    fi
+}
+stav() {
+    for s in mysql hd-auth hd-world hd-web; do
+        printf '  %-9s %s\n' "$s" "$(systemctl is-active "$s" 2> /dev/null)"
+    done
+    echo "  stranka:  port $(nastaveni HDW_WEB_PORT), povolene adresy: $(nastaveni HDW_WEB_ALLOW)"
+    echo "  verze:    $(jako_hd git -C "$HD/azerothcore" log -1 --format='%h %cd %s' --date=format:'%d.%m. %H:%M' | cut -c1-90)"
+    free -m | awk 'NR==2 {printf "  pamet:    %d z %d MB\n", $3, $2}'
+    df -h "$HD" | awk 'NR==2 {printf "  disk:     %s z %s\n", $3, $2}'
+}
+
+case "$PRIKAZ" in
+spustit)
+    jen_root
+    systemctl start mysql hd-auth hd-world hd-web
+    stav
+    ;;
+zastavit)
+    jen_root
+    systemctl stop hd-web hd-world hd-auth
+    stav
+    ;;
+restart)
+    # Jen hra (herni server); "restart vse" i prihlasovaci server a stranku.
+    jen_root
+    if [ "${1:-}" = vse ]; then
+        systemctl restart hd-auth hd-world hd-web
+    else
+        systemctl restart hd-world
+    fi
+    stav
+    ;;
+stav)
+    stav
+    ;;
+konzole)
+    echo "Konzole herniho serveru. Odejit bez vypnuti: Ctrl+B a pak D."
+    konzole attach -t world
+    ;;
+prikaz)
+    # Posle radek na konzoli herniho serveru, napr.: hd prikaz server info
+    svet_bezi || { echo "Herni server nebezi."; exit 1; }
+    konzole send-keys -t world -l "$*"
+    konzole send-keys -t world Enter
+    ;;
+ucet)
+    # hd ucet <jmeno> [heslo]: zalozi herni ucet; bez hesla vymysli nahodne a vypise ho.
+    [ -n "${1:-}" ] || { echo "Pouziti: hd ucet <jmeno> [heslo]"; exit 1; }
+    svet_bezi || { echo "Herni server nebezi."; exit 1; }
+    heslo="${2:-$(tr -dc 'a-km-z2-9' < /dev/urandom | head -c 12)}"
+    konzole send-keys -t world -l "account create $1 $heslo"
+    konzole send-keys -t world Enter
+    echo "Ucet: $1"
+    echo "Heslo: $heslo"
+    echo "Vysledek je videt v konzoli (hd konzole)."
+    ;;
+_zastav_svet)
+    # Pro sluzbu hd-world: slusne vypnuti pres konzoli a cekani, az herni server skonci.
+    if svet_bezi; then
+        tmux -L hd-world send-keys -t world -l "server shutdown 1" 2> /dev/null
+        tmux -L hd-world send-keys -t world Enter 2> /dev/null
+        for _ in $(seq 1 45); do
+            svet_bezi || break
+            sleep 1
+        done
+    fi
+    exit 0
+    ;;
+povolit | zakazat)
+    # Adresa, ze ktere smi klient v prohlizeci: zapise se do nastaveni a do firewallu.
+    # Restart stranky odpoji hrace, kteri prave hraji.
+    jen_root
+    [ -n "${1:-}" ] || { echo "Pouziti: hd $PRIKAZ <adresa>"; exit 1; }
+    case "$1" in *[!0-9a-fA-F:.]*) echo "Tohle neni adresa: $1"; exit 1 ;; esac
+    port="$(nastaveni HDW_WEB_PORT)"
+    seznam=" $(nastaveni HDW_WEB_ALLOW) "
+    if [ "$PRIKAZ" = povolit ]; then
+        case "$seznam" in *" $1 "*) ;; *) seznam="$seznam$1 " ;; esac
+        ufw allow from "$1" to any port "$port" proto tcp comment 'HD stranka' > /dev/null
+    else
+        seznam="${seznam/ $1 / }"
+        ufw delete allow from "$1" to any port "$port" proto tcp > /dev/null
+    fi
+    nastav HDW_WEB_ALLOW "$(echo $seznam)"
+    systemctl restart hd-web
+    echo "Povolene adresy: $(nastaveni HDW_WEB_ALLOW)"
+    ;;
+aktualizovat)
+    # Stahne novinky z gitu, prelozi a pusti znovu. Kdyz se preklad nepovede, bezi dal stara verze.
+    jen_root
+    jako_hd git -C "$HD/azerothcore" pull --ff-only || exit 1
+    jako_hd git -C "$HD/benilla-wotlk-web" pull --ff-only || exit 1
+    echo "Prekladam herni server (vypis: $HD/log/aktualizace.log) ..."
+    jako_hd bash -c "cd '$HD' && cmake -S azerothcore -B build > log/aktualizace.log 2>&1 && make -C build -j$(nproc) >> log/aktualizace.log 2>&1" \
+        || { echo "Preklad herniho serveru selhal, bezi dal stara verze."; tail -20 "$HD/log/aktualizace.log"; exit 1; }
+    echo "Prekladam server stranky ..."
+    jako_hd bash -c "cd '$HD/benilla-wotlk-web' && ~/.cargo/bin/cargo build --release -p benilla-web-host >> '$HD/log/aktualizace.log' 2>&1" \
+        || { echo "Preklad serveru stranky selhal, bezi dal stara verze."; tail -20 "$HD/log/aktualizace.log"; exit 1; }
+    systemctl stop hd-web hd-world hd-auth
+    jako_hd make -C "$HD/build" install >> "$HD/log/aktualizace.log" 2>&1
+    # Prikaz hd a sluzby z nove verze (pokud uz v ni jsou).
+    [ -f "$MODUL/tools/prostredi/linux/instalace.sh" ] && bash "$MODUL/tools/prostredi/linux/instalace.sh" > /dev/null
+    systemctl start hd-auth hd-world hd-web
+    stav
+    ;;
+zaloha)
+    # Ucty a postavy (i s zebrickem) do slozky zalohy; starsi nez 14 dni maze.
+    jen_root
+    install -d -m 700 "$HD/zalohy"
+    soubor="$HD/zalohy/hd_$(date +%F_%H%M).sql.gz"
+    mysqldump --single-transaction --databases acore_auth acore_characters | gzip > "$soubor"
+    find "$HD/zalohy" -name 'hd_*.sql.gz' -mtime +14 -delete
+    ls -lh "$soubor" | awk '{print $5, $9}'
+    ;;
+log)
+    # Co pise stranka (prihlaseni hracu) nebo herni server.
+    case "${1:-web}" in
+    web) journalctl -u hd-web -n "${2:-40}" --no-pager ;;
+    hra) tail -n "${2:-40}" "$HD/server/logs/Server.log" ;;
+    hd) tail -n "${2:-40}" "$HD/server/logs/HeroDefense.log" ;;
+    *) echo "Pouziti: hd log [web|hra|hd] [radku]" ;;
+    esac
+    ;;
+*)
+    cat << 'NAPOVEDA'
+Hero Defense na hostingu:
+  hd stav                 co bezi, verze, pamet a disk
+  hd spustit | zastavit   vse (databaze zustava bezet)
+  hd restart [vse]        herni server; s "vse" i prihlasovaci server a stranka
+  hd aktualizovat         stahne novinky z gitu, prelozi a pusti znovu
+  hd konzole              okno herniho serveru (odejit: Ctrl+B a pak D)
+  hd prikaz <radek>       posle radek na konzoli, napr. hd prikaz server info
+  hd ucet <jmeno> [heslo] zalozi herni ucet
+  hd povolit <adresa>     pusti ke strance dalsi adresu (zakazat ji zase odebere)
+  hd zaloha               zaloha uctu a postav
+  hd log [web|hra|hd]     posledni radky vypisu
+NAPOVEDA
+    ;;
+esac

@@ -433,4 +433,17 @@ function UpdateCharacterList()
     HdSelect_Update();
 end
 
+-- Ucet bez hrdiny, ktery v teto relaci jeste nevybral realm: puvodni klient ukaze pruvodce vyberem
+-- realmu (RealmWizard, anglicky a v puvodnim vzhledu). Hero Defense ma realm jediny, proto se vybere
+-- sam: SetPreferredInfo(1) je totez, co v pruvodci udela tlacitko Suggest Realm, a obrazovka vyberu
+-- postavy na jeho SUGGEST_REALM odpovi pripojenim. Bez realmu v seznamu otevre klient seznam realmu.
+local HdSelect_OrigSetGlueScreen = SetGlueScreen;
+function SetGlueScreen(name)
+    if ( name == "realmwizard" ) then
+        SetPreferredInfo(1);
+        return;
+    end
+    HdSelect_OrigSetGlueScreen(name);
+end
+
 HdSelect_Restyle();

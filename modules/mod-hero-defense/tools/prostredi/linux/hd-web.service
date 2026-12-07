@@ -1,0 +1,16 @@
+[Unit]
+Description=Hero Defense - stranka (klient v prohlizeci)
+After=network-online.target hd-auth.service
+Wants=network-online.target
+
+[Service]
+User=hd
+WorkingDirectory=/srv/hd
+ExecStart=/srv/hd/bin/web_start.sh
+# Port stranky pod 1024 (HDW_WEB_PORT=443) bez prav spravce.
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

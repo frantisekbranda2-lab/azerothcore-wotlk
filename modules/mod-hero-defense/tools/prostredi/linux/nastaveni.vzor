@@ -1,0 +1,19 @@
+# Hero Defense na hostingu: nastaveni stranky (klient v prohlizeci). Cte ho sluzba hd-web
+# a prikaz hd. Po rucni zmene: sudo systemctl restart hd-web (odpoji hrace, kteri prave hraji).
+
+# Port stranky. S 443 je adresa bez cisla portu.
+HDW_WEB_PORT="8443"
+
+# Adresy, ze kterych smi klient v prohlizeci, oddelene mezerou. Server vydava data hry, takze
+# nesmi byt otevreny vsem. Pridava a ubira je "hd povolit <adresa>" a "hd zakazat <adresa>"
+# (zapisou adresu sem i do firewallu).
+HDW_WEB_ALLOW=""
+
+# Dalsi jmena do vlastniho certifikatu (napr. domena), oddelena mezerou. Verejne adresy
+# tohoto pocitace se pridaji samy.
+HDW_WEB_JMENA=""
+
+# Certifikat, kteremu prohlizece veri, i s mezilehlymi (fullchain.pem), a jeho soukromy klic
+# (privkey.pem). Prazdne = vlastni certifikat, pred kterym prohlizec poprve varuje.
+HDW_WEB_CERT=""
+HDW_WEB_KEY=""

@@ -1,0 +1,15 @@
+[Unit]
+Description=Hero Defense - prihlasovaci server
+After=mysql.service network-online.target
+Wants=network-online.target
+Requires=mysql.service
+
+[Service]
+User=hd
+WorkingDirectory=/srv/hd/server/bin
+ExecStart=/srv/hd/server/bin/authserver -c /srv/hd/server/etc/authserver.conf
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

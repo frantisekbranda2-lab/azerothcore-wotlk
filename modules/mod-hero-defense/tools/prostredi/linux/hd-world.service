@@ -1,0 +1,20 @@
+[Unit]
+Description=Hero Defense - herni server
+After=mysql.service hd-auth.service
+Requires=mysql.service
+
+# Herni server bezi v tmux (vlastni socket hd-world), aby mel konzoli: "hd konzole" ji otevre,
+# "hd prikaz ..." do ni posle radek. Kdyz herni server skonci nebo spadne, sluzba ho pusti znovu;
+# vypina se pres "hd zastavit".
+[Service]
+Type=forking
+User=hd
+WorkingDirectory=/srv/hd/server/bin
+ExecStart=/usr/bin/tmux -L hd-world new-session -d -s world -x 200 -y 50 /srv/hd/server/bin/worldserver -c /srv/hd/server/etc/worldserver.conf
+ExecStop=/usr/local/bin/hd _zastav_svet
+TimeoutStopSec=70
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
