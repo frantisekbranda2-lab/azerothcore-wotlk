@@ -93,7 +93,7 @@ Kdo zná jméno účtu, může z internetu zkoušet hesla: účty zakládat s n�
 | Co se změnilo | Co udělat |
 |---|---|
 | Hra (server, addon, menu, data jednotek) | po pushnutí na git na serveru `hd aktualizovat` |
-| Program klienta | navíc na Windows sestavit klienta pro prohlížeč (`web/build.sh play web/dist-hraci`) a nahrát `web/dist-hraci` do `/srv/hd/web/dist-hraci` |
+| Program klienta | navíc na Windows sestavit klienta pro prohlížeč (`web/build.sh play web/dist-hraci`) a nahrát `web/dist-hraci` do `/srv/hd/web/dist-hraci` (postup níže) |
 | Nový model nebo zvuk z původní hry | na Windows `Zmensit klienta.bat`, nahrát `klient\WoW\Data` do `/srv/hd/hra/Data`, v modulu `node tools/klient/zasoba_webu.js` a změněný `web/zasoba.txt` (repozitář klienta) pushnout; pak `hd aktualizovat` |
 
 `hd aktualizovat` stáhne oba repozitáře, přeloží herní server a server stránky a teprve potom
@@ -106,6 +106,77 @@ klienta), zkopíruje `hd aktualizovat` ke stránce sám. Co v něm chybí, čte 
 a hra se přitom zadrhává; server stránky si takové soubory zapisuje do
 `/srv/hd/web_stav/hd-web-nauceno.txt` a dalším hráčům je posílá předem. Když tenhle soubor za hry
 roste, je to důvod seznam doplnit (`tools/klient/CTI_ME.md` v modulu).
+
+### Nahrání nového klienta pro prohlížeč
+
+Na Windows v Git Bash, ve složce `benilla-wotlk-web/web` po `web/build.sh play web/dist-hraci`
+(`<server>` je adresa hostingu). Nahrává se vedle běžící stránky; po zabalení je to asi 100 MB,
+na lince s odesíláním 13 Mbit/s minuta:
+
+```
+tar -cf - dist-hraci | gzip -1 | ssh root@<server> 'rm -rf /srv/hd/web/nove && mkdir -p /srv/hd/web/nove && tar -xz -C /srv/hd/web/nove && chown -R hd:hd /srv/hd/web/nove'
+sha256sum dist-hraci/benilla_web_bg.wasm
+```
+
+Na serveru jako root, když zrovna nikdo stránku nenačítá:
+
+```
+cd /srv/hd/web
+sha256sum nove/dist-hraci/benilla_web_bg.wasm     # stejný součet jako na Windows
+rm -rf dist-hraci.stare
+mv dist-hraci dist-hraci.stare && mv nove/dist-hraci dist-hraci && rmdir nove
+```
+
+Server stránky se pouštět znovu nemusí a nikoho to neodpojí: soubory stránky čte z disku při
+každém dotazu. Hráč dostane nového klienta při příštím otevření stránky (stáhne 19 MB), rozehraná
+hra běží dál se starým. Když nový klient nefunguje, vrátí se starý:
+
+```
+mv dist-hraci dist-hraci.spatne && mv dist-hraci.stare dist-hraci
+find dist-hraci -type f -exec touch {} +
+```
+
+Druhý řádek dá souborům stránky nový čas. Bez něj má vrácený klient starší čas než ten, který si
+prohlížeče mezitím stáhly, server stránky jim na dotaz odpoví „nezměněno“ a prohlížeč spojí nový
+`benilla_web.js` se starým klientem: hra nenaběhne (backlog 25). Samotný návrat se 7. 12. 2026
+nezkoušel, postup vychází z toho, jak server na dotaz s časem odpovídá.
+
+Když je klíč SSH uložený ve správci klíčů Windows, vidí ho jen `ssh.exe` z
+`C:\Windows\System32\OpenSSH`, ne `ssh` z Git Bash. Před takový příkaz v Git Bash patří
+`MSYS_NO_PATHCONV=1`, jinak Git Bash přepíše cesty, které začínají lomítkem.
+
+### Co si hráč v prohlížeči stahuje znovu
+
+Soubory hry zůstávají uložené v prohlížeči. Při každém otevření stránky se porovnají se seznamem
+serveru a stáhne se jen to, co chybí nebo se změnilo:
+
+| Co se stalo | Co prohlížeč stáhne |
+|---|---|
+| restart serverů, `hd aktualizovat` beze změny dat | nic |
+| změna hry z gitu (addon, menu, modely Hero Defense) | jen změněné soubory |
+| nový klient ve `web/dist-hraci` | klienta, 19 MB |
+| nové soubory v seznamu zásoby | jen ty nové |
+| nový zmenšený klient v `hra/Data` | všechny soubory z archivů, které se změnily (`tools/klient/CTI_ME.md`) |
+| jiný prohlížeč nebo profil, anonymní okno, smazaná data stránek | všechno, 675 MB |
+
+Zásoba patří k prohlížeči, ne k účtu. Co se stáhlo, je vidět v `hd log web`
+(`zasoba: … z … souboru, … MB`).
+
+## Když se hra zadrhává
+
+Zadrhávat se může server, síť, nebo klient v prohlížeči. Každé jde změřit zvlášť:
+
+| Kde | Jak změřit | V pořádku je |
+|---|---|---|
+| Herní server | `hd prikaz server info` a v `hd konzole` řádek `Update time diff`; za hry řádky „tick mapy“ v `hd log hd`; `vmstat 1 5` | krok světa do 10 ms, tick mapy kolem 10 ms, sloupec `st` nula a nic v odkládacím souboru (`si`, `so`) |
+| Síť | z počítače hráče `ping <server>`; na serveru `hd prikaz pinfo <hrdina>` (latence, v `hd konzole`) | odezva do 100 ms beze ztrát |
+| Klient v prohlížeči | za hry `wc -l /srv/hd/web_stav/hd-web-nauceno.txt`; u hráče v konzoli prohlížeče (F12) `window.__benilla_zasoba_stav.mimo` | soubor neroste, `mimo` zůstává u nuly |
+
+Sloupec `st` říká, kolik času procesoru bere počítači hostitel VPS. Poslední řádek tabulky hlídá
+soubory mimo zásobu: klient je čte po jednom a u každého hra na okamžik stojí. Tak se zadrhávala
+první hra na hostingu 7. 12. 2026 (464 souborů za sedm minut při kroku světa 1 ms a odezvě
+40 ms); opravil to seznam zásoby ze zmenšeného klienta (changelog 34). Snímky za sekundu
+v prohlížeči hráče odsud změřit nejdou; ve zkoušce je měří `web/zkouska.mjs --fps`.
 
 ## Zátěž
 

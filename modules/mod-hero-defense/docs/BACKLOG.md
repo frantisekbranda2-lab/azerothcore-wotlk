@@ -9,7 +9,10 @@ Backlog hry společný s verzí 1.12 (nové funkce, balance) je dál v `HERO_DEF
 Stav k 2. 12. 2026: body 3 až 18 jsou uzavřené a vyzkoušené (body 3, 7 a 8 changelog 7, body 5 a 9
 až 18 changelog 8). Otevřený je bod 22 (vzhled a zvuk z dat 3.3.5a, Adam 2. 12.; bod 19, efekty
 kouzel, je changelog 15, bod 20, modely jednotek, changelog 16, bod 21, nepřátelé a bossové, changelog
-17, první část bodu 22 changelog 18). Další nové číslo bodu je 23.
+17, první část bodu 22 changelog 18).
+
+Stav k 7. 12. 2026: přibyly body 23 až 27 z provozu na hostingu a klienta v prohlížeči (changelog
+33 až 35). Další nové číslo bodu je 28.
 
 ---
 
@@ -27,6 +30,31 @@ a bossové Fel Reaver a Sindragosa changelog 17, seznam vzhledů a zmenšený kl
   (`Pripravit balicek.bat`). Když se po zkoušce změní některý model, zvuk nebo hudba, nejdřív znovu
   `pouziva_hra.js` a `Zmensit klienta.bat`.
 
+## Hosting a klient v prohlížeči
+
+- **26 – Zásoba: značka po souborech místo po archivech.** Po novém zmenšení klienta si hráč
+  v prohlížeči stáhne znovu všechny soubory zásoby z každého archivu, který se změnil, i když
+  přibyl jediný model (`common.MPQ` je čtvrtina zásoby; rozpis v `tools/klient/CTI_ME.md`). Kdyby
+  server stránky (`zasoba.rs` v repozitáři klienta) dával značku každému souboru zvlášť, stahovaly
+  by se jen soubory, které se opravdu změnily.
+- **27 – Zátěž serveru v klidu a plná lobby.** Herní server bere na hostingu 50 až 60 % jednoho
+  jádra, i když nikdo nehraje (okolí hradu drží svět nahraný a mapa se přepočítává stokrát za
+  sekundu; `tools/prostredi/linux/CTI_ME.md`, část Zátěž). Zatím se neřeší (rozhodnutí 7. 12.).
+  Osm skutečně připojených hráčů a celá hra klientem pro Windows proti hostingu změřené nejsou.
+
 ## Chyby
 
-Žádné otevřené.
+- **23 – Účet bez hrdiny vidí v menu původní scénu WoW.** Výběr hrdiny má jako pozadí obrázek
+  menu. Účtu, který ještě žádného hrdinu nemá, se místo něj kreslí krajina původní scény (klient
+  v prohlížeči na hostingu, 7. 12.; v klientovi pro Windows nezkoušeno). Nový hráč tak menu poprvé
+  uvidí jinak než ostatní.
+- **24 – Načítací obrazovka se v klientovi pro Windows ořezává.** Úprava z changelogu 35 (obrázek
+  se vejde do každého okna) je jen ve větvi `web_client` klienta. Větev `hero-defense` obrázek dál
+  roztahuje přes okno a v okně jiného poměru než 16:9 ořízne hlavu rytíře nebo ukazatel průběhu.
+  Přenést `crates/benilla-app/src/hero_defense/loading.rs`.
+- **25 – Návrat ke staršímu klientovi v prohlížeči může skončit nefunkční stránkou.** Server
+  stránky odpoví „nezměněno“ (304) i prohlížeči, který má v mezipaměti novější soubor, než jaký
+  server vydává. Po návratu ke staršímu sestavení na téže adrese tak prohlížeč spojí novější
+  `benilla_web.js` se starším klientem a hra nenaběhne („… is not a function“). Do opravy se po
+  návratu dává souborům stránky nový čas (`tools/prostredi/linux/CTI_ME.md`, část Nahrání nového
+  klienta pro prohlížeč).

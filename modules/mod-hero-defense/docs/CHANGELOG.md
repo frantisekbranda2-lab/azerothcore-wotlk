@@ -3,6 +3,93 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 7. 12. 2026 (35) – František: načítací obrazovka a menu se přizpůsobí velikosti okna
+
+### Co se změnilo
+
+- **Načítací obrazovka se už neořezává** (klient v prohlížeči). Obrázek dosud vyplnil okno na
+  šířku a co přesáhlo, zmizelo: v okně prohlížeče, které je širší než 16:9, byla useknutá hlava
+  rytíře a ukazatel průběhu vyjížděl dolů z okna (na ultraširokém monitoru nebyl vidět vůbec).
+  Teď jsou postavy, jmenovky a ukazatel vidět v každém okně; místo, které kolem obrázku zbude,
+  vyplní jeho rozmazaná ztmavená kopie.
+- **Menu se přepočítá, když se změní velikost okna** (oba klienti). Dosud si šířku spočítalo
+  jednou při spuštění: po roztažení okna, přepnutí na celou obrazovku nebo zúžení zůstalo
+  roztažené nebo zúžené a panely se mohly překrýt.
+- **Pozadí menu je přes celé okno.** V okně širším než 16:9 byly vedle menu černé pruhy; teď je
+  přes ně obrázek menu. Panely zůstávají ve střední části jako dřív.
+
+### Jak to funguje
+
+- **Načítací obrazovka** (`crates/benilla-app/src/hero_defense/loading.rs`, repozitář klienta,
+  větev `web_client`): funkce `place` zvolí měřítko tak, aby se do okna vešla celá výška obrázku
+  a na šířku část od cípu pláště rytíře po pravého lva ukazatele (`SAFE_X`). Okno v poměru 4:3 až
+  16:9 tedy obrázek vyplní celé a oříznou se jen kraje krajiny, v širším nebo vyšším okně se
+  obrázek zmenší. Pozadí je zmenšenina obrázku (192 px na šířku) rozmazaná při startu klienta
+  a roztažená přes okno. Ukazatel průběhu se počítá ze stejného měřítka, takže sedí na
+  namalovaném místě.
+- **Menu** (`glue/HeroDefenseGlue/HdCommon.lua`): původní menu WoW nastavuje pruhy po stranách jen
+  jednou (`GlueParent_OnLoad`). Nový hlídač porovnává velikost obrazovky každý snímek a při změně
+  pruhy nastaví znovu. `HDG.SideBar()` vrací šířku jednoho pruhu; pozadí výběru hrdiny
+  (`HdSelect.lua`) se o ni na obě strany roztáhne.
+- Přihlašovací obrazovka a tvorba hrdiny zůstávají v poměru nejvýš 16:9 s černými pruhy
+  (přihlašovací obrázek má namalované logo a pole, která by se v širokém okně ořízla).
+- Zkouška `web/zkouska.mjs` umí nově `--velikost 2560x1080@20`: změní velikost okna za běhu.
+
+### Co přibylo v dokumentaci
+
+Záznam uzavírá první den provozu na hostingu, proto je v něm i to, co se ten den zjistilo
+a v návodech chybělo:
+
+- **`tools/prostredi/linux/CTI_ME.md`**: jak nahrát nového klienta pro prohlížeč na hosting bez
+  restartu a jak se vrátit ke starému; co si hráč v prohlížeči stahuje znovu a kdy; postup „Když
+  se hra zadrhává“ (co změřit na serveru, na síti a v prohlížeči a jaké hodnoty jsou v pořádku).
+- **`tools/klient/CTI_ME.md`**: co hráči stahují znovu po novém zmenšení klienta, s rozpisem
+  zásoby po archivech.
+- **`docs/WEB_KLIENT.md`** (repozitář klienta): volba `--velikost`, nahrání klienta na hosting,
+  zásoba patří k prohlížeči a ne k účtu, chování při změně velikosti okna.
+- **`docs/BACKLOG.md`**: nové body 23 až 27 (účet bez hrdiny vidí v menu původní scénu, načítací
+  obrazovka v klientovi pro Windows, návrat ke staršímu klientovi v prohlížeči, značka zásoby po
+  souborech, zátěž serveru v klidu).
+- Záznamy 33 a 34: doplněno, co se ověřilo až po jejich odeslání (`hd aktualizovat` na hostingu,
+  první skutečná hra bez zadrhávání).
+
+**Vyzkoušeno** (7. 12. 2026, skrytý Chrome proti místnímu serveru):
+
+- Načítací obrazovka v oknech 1917×915 (okno prohlížeče na monitoru 1920×1080), 2560×1080,
+  1024×768 a 900×1000: hlava rytíře, jmenovky i celý ukazatel jsou vidět, výplň ukazatele sedí.
+  Před úpravou byla ve dvou širokých oknech hlava useknutá a ukazatel mimo okno.
+- Změna velikosti okna během načítání (1280×720, 2200×900, 800×900): obrázek se přizpůsobí hned.
+- Menu po změnách velikosti 1917×915 → 1024×768 → 2560×1080 → 900×1000: panely vedle sebe bez
+  překrytí, pozadí přes celé okno. Před úpravou se v posledním okně panely překryly.
+- `cargo test -p benilla-app --lib hero_defense::loading`: 4 zkoušky rozložení.
+- Klient pro Windows (skryté vývojové sestavení): menu se načte bez chyb Lua, přihlašovací
+  obrazovka vypadá jako dřív.
+- Na hostingu (dočasný účet, okno 1917×915): nový klient nahraný vedle běžící stránky bez
+  restartu serveru stránky, prohlížeč si ho stáhl sám, načítací obrazovka je celá a hrdina vstoupil
+  do lobby. Menu se na hosting dostane až s tímto záznamem (`hd aktualizovat`).
+- Zmenšení klienta dvakrát po sobě se stejným `pouziva_hra.json`: všech 15 archivů vyšlo bajt po
+  bajtu stejných, takže hráči po novém zmenšení stahují jen archivy, kde se výběr změnil.
+
+**Nevyzkoušeno:** výběr hrdiny v klientovi pro Windows v okně širším než 16:9, obrazovka s jiným
+měřítkem než 100 % (zvětšení ve Windows nebo v prohlížeči) a návrat ke staršímu klientovi na
+hostingu.
+
+### Co udělat po stažení
+
+Server se nepřekládá, SQL se nemění. Menu je ve složce `glue` modulu a klient pro Windows si ho
+čte při každém spuštění, takže stačí stáhnout. Načítací obrazovka je v programu klienta
+v prohlížeči: `web/build.sh play web/dist-hraci` a pustit server stránky znovu. Klient pro Windows
+(větev `hero-defense`) má načítací obrazovku beze změny.
+
+Na hostingu `hd aktualizovat` (menu). Nový klient s načítací obrazovkou je tam nahraný od
+7. 12. 2026; postup je v `tools/prostredi/linux/CTI_ME.md` (Nahrání nového klienta pro prohlížeč).
+
+### Co ve hře zkoušet
+
+- V prohlížeči vstoupit do hry: na načítací obrazovce má být vidět celý rytíř i ukazatel průběhu.
+- V menu roztáhnout nebo zúžit okno, případně F11: panely se mají srovnat a pozadí má být přes
+  celé okno.
+
 ## 7. 12. 2026 (34) – František: klient v prohlížeči se za hry nezadrhává
 
 ### Co se změnilo
@@ -54,7 +141,12 @@ záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
 **Nevyzkoušeno:** nový hráč na pomalé lince (stahování na pozadí je pětkrát větší než dřív), dlouhá
 hra s vylepšenými jednotkami, předměty a kouzly všech class (jejich soubory v seznamu jsou podle
-rozboru dat, ne z odehrané hry) a `hd aktualizovat` s kopírováním seznamu (jde až po pushi).
+rozboru dat, ne z odehrané hry).
+
+Doplněno po pushi: `hd aktualizovat` seznam ke stránce zkopíroval (zkoušeno s úmyslně podvrženým
+starým seznamem). První skutečná hra po nasazení, jeden hráč v prohlížeči, 15 vln za 16 minut,
+se podle hráče nezadrhávala. Prohlížeč, který už měl starou zásobu, si stáhl jen nové soubory na
+pozadí (29 414 souborů, 794 MB před zabalením, za minutu).
 
 ### Co udělat po stažení
 
@@ -134,9 +226,11 @@ počítače přes internet, hráčské sestavení klienta, zmenšená data hry):
   a rozhraní hry v lobby. Nový účet bez hrdiny skončil rovnou v menu Hero Defense, bez
   průvodce realmem. Klient v prohlížeči se po otevření portů připojil stejně jako předtím.
 
-**Nevyzkoušeno:** osm skutečně připojených hráčů, celá hra klientem pro Windows proti hostingu
-(jen připojení, menu a lobby) a `hd aktualizovat` (soubory pro Linux v době zápisu nebyly
-v gitu, na server se nahrály ručně).
+**Nevyzkoušeno:** osm skutečně připojených hráčů a celá hra klientem pro Windows proti hostingu
+(jen připojení, menu a lobby).
+
+Doplněno po pushi: `hd aktualizovat` na hostingu stáhl oba repozitáře, přeložil a pustil servery
+znovu (beze změny C++ 18 s); nastavení v `server/etc` a `/srv/hd/nastaveni` nechal být.
 
 ### Co udělat po stažení
 

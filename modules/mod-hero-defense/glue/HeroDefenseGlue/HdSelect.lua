@@ -16,8 +16,8 @@ for file, info in pairs(HDG.CLASS) do
 end
 
 -- ---- pozadi ---------------------------------------------------------------------------
--- Obrazek (core/tools/ui/menu.png, dlazdice Menu<radek><sloupec> z gen_login.js ... Menu) pres celou
--- obrazovku bez deformace (presah se orizne), lehce ztmaveny kvuli citelnosti panelu. Lezi POD 3D
+-- Obrazek (core/tools/ui/menu.png, dlazdice Menu<radek><sloupec> z gen_login.js ... Menu) pres cele
+-- okno bez deformace (presah se orizne), lehce ztmaveny kvuli citelnosti panelu. Lezi POD 3D
 -- panelem vyberu postavy (CharacterSelect, ModelFFX): ramec na GlueParent ve vrstve BACKGROUND,
 -- videt jen spolu s CharacterSelect. CVar hdMenuBackdrop 1 rekne klientovi, at na vyberu postavy
 -- schova krajinu sceny (portrait/glue_booth.rs hd_bare_select_scene) a necha jen hrdinu, ktery tak
@@ -57,8 +57,16 @@ bgWatch:SetScript("OnUpdate", function()
     end
 end);
 
-local bgW, bgH;
+local bgW, bgH, bgBar;
 local function LayoutBackground()
+    -- Pres cele okno, i pres pruhy vedle GlueParent (okno sirsi nez 16:9, HdCommon.lua).
+    local bar = HDG.SideBar();
+    if ( bar ~= bgBar ) then
+        bgBar = bar;
+        bg:ClearAllPoints();
+        bg:SetPoint("TOPLEFT", GlueParent, "TOPLEFT", -bar, 0);
+        bg:SetPoint("BOTTOMRIGHT", GlueParent, "BOTTOMRIGHT", bar, 0);
+    end
     local l, r, t, b = bg:GetLeft(), bg:GetRight(), bg:GetTop(), bg:GetBottom();
     if ( not l ) then return; end
     local W, H = r - l, t - b;
@@ -74,7 +82,7 @@ local function LayoutBackground()
     end
 end
 bg:SetScript("OnUpdate", LayoutBackground);
-bg:SetScript("OnShow", function() bgW = nil; LayoutBackground(); end);
+bg:SetScript("OnShow", function() bgW = nil; bgBar = nil; LayoutBackground(); end);
 
 local heading = HDG.Title(root, 40, "TOP", root, "TOP", 0, -30);
 heading:SetText("Hero Defense");

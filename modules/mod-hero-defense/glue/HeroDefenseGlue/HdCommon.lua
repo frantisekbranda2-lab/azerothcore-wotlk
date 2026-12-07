@@ -16,6 +16,29 @@ if ( not getglobal ) then
     function getglobal(name) return _G[name]; end
 end
 
+-- ---- velikost okna ---------------------------------------------------------------------
+-- GlueParent si pruhy po stranach (okno sirsi nez 16:9) spocita jen jednou pri nacteni
+-- (GlueParent_OnLoad). Okno ale velikost meni i za behu (prohlizec, tazeni za roh, cela obrazovka):
+-- bez prepoctu by menu zustalo roztazene nebo zuzene a panely by se prekryly. Proto se pruhy
+-- pocitaji znovu pri kazde zmene. HDG.SideBar() je sirka jednoho pruhu vedle GlueParent; pozadi menu
+-- se pres pruhy roztahne.
+function HDG.SideBar()
+    local w, h = GetScreenWidth(), GetScreenHeight();
+    if ( not w or not h or h <= 0 ) then return 0; end
+    return math.max(0, (w - h * 16 / 9) / 2);
+end
+local screenW, screenH;
+local screenWatch = CreateFrame("Frame", "HdgScreenWatch", GlueParent);
+screenWatch:SetScript("OnUpdate", function()
+    local w, h = GetScreenWidth(), GetScreenHeight();
+    if ( w == screenW and h == screenH ) then return; end
+    screenW, screenH = w, h;
+    local bar = HDG.SideBar();
+    GlueParent:ClearAllPoints();
+    GlueParent:SetPoint("TOPLEFT", bar, 0);
+    GlueParent:SetPoint("BOTTOMRIGHT", -bar, 0);
+end);
+
 HDG.TITLE_FONT = "Fonts\\MORPHEUS.TTF";
 HDG.DIVIDER_HEIGHT = 1;
 

@@ -60,6 +60,31 @@ Stav 7. 12. 2026: 3871 souborů před startem a 31 535 na pozadí; v prohlíže�
 prokazatelně četla; zbylé čtyři (zvuk nové úrovně, otřes kamery a dva efekty, které pouští klient
 sám) doplnilo učení serveru.
 
+### Co hráči po novém zmenšení stahují znovu
+
+Prohlížeč pozná změněný soubor podle otisku archivu, ze kterého je. Když se archiv změní (přibude
+nebo ubude v něm soubor), stáhnou si hráči znovu všechny soubory zásoby z toho archivu. Archiv,
+ve kterém se výběr souborů nezměnil, vyjde z nového zmenšení bajt po bajtu stejný a nestahuje se
+z něj nic (ověřeno 7. 12. 2026: druhé zmenšení se stejným `pouziva_hra.json` dalo všech 15 archivů
+shodných). Kolik zásoby je ze kterého archivu (7. 12. 2026, po rozbalení):
+
+| Archiv | Souborů | MB |
+|---|---|---|
+| `common.MPQ` | 17 111 | 297 |
+| `common-2.MPQ` | 2 191 | 236 |
+| `patch.MPQ` | 3 163 | 175 |
+| `patch-2.MPQ` | 1 793 | 102 |
+| `enUS/patch-enUS-3.MPQ` | 431 | 84 |
+| `enUS/locale-enUS.MPQ` | 6 040 | 61 |
+| `patch-3.MPQ` | 318 | 52 |
+| `enUS/speech-enUS.MPQ` | 679 | 42 |
+| `lichking.MPQ` | 589 | 31 |
+| zbylých 6 archivů | 2 960 | 73 |
+
+Jeden nový model z původní hry tak hráče stojí stažení zásoby ze všech archivů, ve kterých leží
+jeho soubory: u `common.MPQ` je to čtvrtina zásoby. Po síti je to o něco víc než polovina uvedené
+velikosti.
+
 ## Co zůstává
 
 Celé: tabulky DBC, rozhraní, písma, shadery, postavy 10 ras hráčů a jejich zvuky, kouzla
