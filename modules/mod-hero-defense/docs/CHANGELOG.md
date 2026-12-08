@@ -3,6 +3,132 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 8. 12. 2026 (39) – František: klient v prohlížeči, zvuk při načítací obrazovce a propady snímků za boje
+
+Backlog 32 a 33. Změny jsou v repozitáři klienta (větev `web_client`) a v dokumentaci; herní
+server, SQL ani addon se nemění.
+
+### Co se změnilo
+
+- **Hudba při načítací obrazovce vstupu do světa se netrhá.** Dřív při ní za 13 s zaznělo 2,6
+  až 3,0 s ticha; teď žádné (měřeno v devíti bězích, místně i proti hostingu).
+- **Propady snímků při běhání a rozhlížení za boje jsou menší.** Zkouška s pohybem v boji našla
+  dvě příčiny a obě jsou opravené: ukazatele života jednotek přepisovaly při každé změně pohledu
+  všechny sítě rozhraní a klient při běhání kolem hradu uvolňoval a znovu načítal řadu dlaždic
+  terénu. Ve zkoušce vzrostl medián ze 121 na 142 snímků za sekundu, nejnižší půlsekunda ze 63
+  na 83 a propadů ubylo z 10 na 2; při boji dál od hradu z 13 na 0 (nejnižší půlsekunda ze 48
+  na 66).
+- **Regresní zkouška má 16 bodů** (`web/zkousky/hra.mjs` v repozitáři klienta). Nové body:
+  `propady snimku` (půlsekundy pod 60 % mediánu snímků za sekundu, tedy to, co ukazuje ukazatel
+  v rohu), `teren za hry` (klient nesmí znovu načíst dlaždici, kterou uvolnil) a `zvuk pri
+  nacitani` (ticho při načítací obrazovce). Nový scénář `--boj`: hrdina za vln běhá kolem své
+  jednotky, otáčí se a rozhlíží myší; `--boj --daleko` staví šest jednotek a vede boj 90 yd od
+  hradu.
+- **`web/zkouska.mjs`:** přepínač `--pohyb` (běhání a rozhlížení jako hráč), `--zaseky` počítá
+  i propady po půlsekundách a u propadů vypíše, kolik milisekund na snímek stály funkce klienta
+  v propadech proti celému měření.
+- **Klient píše do logu**, když znovu načte uvolněnou dlaždici terénu (`terrain: tile (x, y)
+  reloads after its release`), kolik ticha zaznělo při načítací obrazovce (`audio: held mix
+  released: …`) a s `?ui_mesh_stat=1` v adrese každých 5 s, kolik sítí rozhraní přepsal.
+- **Na hostingu běží nový klient od 8. 12. 2026 18:51** (oprava zvuku samotná od 17:17).
+  Restart nebyl potřeba, nikdo nehrál.
+- **Backlog:** bod 32 je uzavřený, bod 33 zůstává otevřený jen pro ověření ve skutečné hře,
+  nové body 35 (zásoba souborů zmizela ze zkušebního profilu prohlížeče) a 36 (hudba menu se
+  zadrhne těsně před načítací obrazovkou).
+
+### Jak to funguje
+
+- **Zvuk.** V prohlížeči se zvuk míchá na hlavním vlákně a do Web Audio se řadí jen 80 až 350 ms
+  dopředu. Načítání světa drží hlavní vlákno i stovky milisekund, a tak nebylo co hrát. Po dobu
+  načítací obrazovky, když hraje hudba menu, si teď výstup namíchá 6 s dopředu
+  (`sound/output/web.rs`, `hold_ahead`). Když načítání skončí, namíchaná zásoba se 3 s ztlumí na
+  vlastní sběrnici (`GainNode`) a téma v mixéru se utne, aby nehrálo dvakrát (`release_ahead`,
+  `sound/glue.rs`, `sound/mixer.rs`).
+- **Ukazatele života.** Rozhraní se kreslí po dávkách: po sobě jdoucí obdélníky se stejnou
+  texturou jsou jedna síť a jedno kreslení; rozhraní hry jich má kolem 1 650.
+  `hero_defense/bars.rs` kreslil každý ukazatel zvlášť (plocha, ikona, hodiny, písmo), takže
+  každá jednotka přidala 5 až 10 dávek. Hloubka dávky se počítala z pořadí a z počtu všech
+  dávek: kdykoli ukazatel přibyl nebo zmizel z pohledu, změnila se hloubka všem a přepsaly se
+  všechny sítě. Nově se ukazatele skládají ve čtyřech vrstvách přes všechny jednotky najednou
+  (plochy, ikony seřazené podle textury, hodiny, písmo), změna hloubky je jen zápis polohy dávky
+  a dávky se stálým obsahem mají místa v zásobě sítí první, takže je ukazatele neposouvají
+  (`ui_pass.rs`). Za boje se přepíše v průměru 4 až 7 sítí na snímek.
+- **Terén.** Klient drží terén v okně ±26 chunků kolem hrdiny a dlaždici uvolňoval, když z okna
+  vyjela o jeden chunk (33 yd). Hrad stojí 20 yd od místa, kde se okno posouvá o řadu dlaždic;
+  hrdina, který přeběhl 50 yd tam a zpět, pokaždé řadu pěti dlaždic uvolnil a načetl.
+  V prohlížeči se při načtení staví kolize dlaždice na hlavním vlákně, 26 až 37 ms za každou.
+  V prohlížeči se teď dlaždice uvolní až osm chunků za oknem (`KEEP_BAND_CHUNKS`
+  v `terrain_stream/window.rs`); klient pro Windows zůstává na jednom.
+- Podrobně v repozitáři klienta: `docs/WEB_KLIENT.md` (Propady snímků za boje)
+  a `docs/WEB_ZKOUSKA.md` (Boj s pohybem, Vyhodnocení).
+
+**Vyzkoušeno** (8. 12. 2026, skrytý Chrome, okno 1917×915, hráčské sestavení, karta NVIDIA
+nevytížená ničím jiným; „staré“ je sestavení z changelogu 36 s opravou zvuku):
+
+- `cargo test -p benilla-app --lib ui_pass`: 13 testů, mezi nimi nový
+  `a_new_overlay_run_rewrites_no_base_mesh`;
+- **zvuk:** 0 ms ticha při načítací obrazovce ve všech devíti bězích (sedm místních, dva proti
+  hostingu); dřív 2,6 až 3,0 s;
+- **`--boj`:** staré sestavení medián 121, nejnižší půlsekunda 63, 10 z 309 půlsekund pod 60 %
+  mediánu (bod neprošel), práce na snímek 8,1 ms a v propadech 14,6 ms; sestavení s úpravou
+  rozhraní 142, 83, 2 z 310, práce 6,9 a 11,9 ms;
+- **`--boj --daleko`:** staré 109, 48, 13 z 309 a sedm staveb kolize terénu v nejhlubším
+  propadu; nové 106, 66, 0 z 310, žádná stavba kolize a žádná znovu načtená dlaždice;
+- **základní zkouška na novém sestavení:** místně 16 bodů z 16 (0 snímků nad 50 ms, medián 131,
+  jedna půlsekunda pod 78); **proti hostingu po nahrání** 16 z 16 (odezva 42 ms, 0 snímků nad
+  50 ms, medián 127, jedna půlsekunda pod 76, zásoba se nestahovala znovu, na serveru `tick mapy
+  prumer 10 ms, max 12 ms` a `Konec hry: ukonceno vyvojarem, vln 9`); zkušební účet je uklizený;
+- **těžká scéna** (`DEV;stress`, 896 věží a 280 nepřátel): staré 17,5 snímku za sekundu (medián
+  55,6 ms), nové 19,7 (50,0 ms);
+- na snímcích z boje (24 nepřátel v aréně) mají ukazatele života ikony, pruhy i čísla na místě.
+
+**Nevyzkoušeno:**
+
+- **skutečná hra v okně na monitoru.** Hlášených 34 snímků za sekundu (vlna 5, 18 nepřátel,
+  otevřená okna Poškození a Statistiky) se ve zkoušce napodobit nepovedlo: skrytý Chrome kreslí
+  bez omezení obnovovací frekvencí a zkouška má lehčí scénu. Jestli propady zmizely i tam, ukáže
+  až hra (backlog 33);
+- `--boj` na úplně posledním sestavení (měřeno na sestavení jen s úpravou rozhraní; úprava
+  terénu se v tom scénáři neprojeví) a klient pro Windows sestavený z větve `web_client`;
+- kolik paměti stojí širší pás terénu (až o řadu dlaždic víc na každé straně);
+- víc hráčů, Edge a jiné grafické karty.
+
+**Známé vlastnosti:**
+
+- Scénář `--boj` postaví jen jednu jednotku: server staví na pole, kde hrdina stojí, a dalších
+  pět pokusů skončí hláškou „pole už je obsazené“. Nesmrtelnost správce hry hrdinu před hrou
+  neochrání úplně, kolem 8. vlny obvykle padne.
+- Změna stálé části rozhraní pořád přepíše 850 až 1 550 sítí najednou, při boji zhruba jednou
+  za sekundu.
+- Hudba menu se ve zkoušce zadrhne na 290 až 510 ms těsně před načítací obrazovkou, kdy stránka
+  ještě startuje (backlog 36).
+- Zkušební profil prohlížeče přišel během dne o zásobu souborů a stáhl ji celou znovu (810 až
+  840 MB); výměna klienta to nezpůsobila, příčina se nenašla (backlog 35).
+- V nasazeném sestavení má řádek `glue music: the world's load drained …` uprostřed mezery
+  navíc; ve zdrojovém kódu je to opravené a projeví se s dalším sestavením.
+
+### Co udělat po stažení
+
+Herní server se nepřekládá a SQL se nemění. Klient pro Windows (větev `hero-defense`) je beze
+změny.
+
+Klient v prohlížeči (větev `web_client`): `web/build.sh play web/dist-hraci` a pustit server
+stránky znovu.
+
+Na hostingu je nový klient nahraný a nic dalšího se tam pouštět nemusí. Obě starší kopie
+klienta (changelog 36 a changelog 36 s opravou zvuku, každá 278 MB) jsou od 8. 12. 2026 19:13
+smazané; návrat ke staršímu klientovi by znamenal sestavit ho znovu ze staršího commitu
+a nahrát podle `tools/prostredi/linux/CTI_ME.md` (Nahrání nového klienta pro prohlížeč).
+
+### Co ve hře zkoušet
+
+- Načítací obrazovka po kliknutí na Hrát: hudba menu má hrát bez zadrhnutí a na konci se ztišit.
+- Boj s vlnou, běhání kolem a rozhlížení: ukazatel v rohu nemá padat tak hluboko jako dřív.
+  Kdyby padal, poznamenat si vlnu, počet postavených jednotek, velikost okna a jestli na
+  počítači běží něco dalšího náročného na grafickou kartu.
+- Ukazatele života nad jednotkami a nepřáteli: ikony, pruhy a čísla mají vypadat jako dřív.
+- `node web/zkousky/hra.mjs` proti vlastnímu serveru má skončit `VYSLEDEK: PROSLA (16 bodu)`.
+
 ## 8. 12. 2026 (38) – František: výpadek hry na hostingu po automatické aktualizaci databáze, oprava služeb
 
 ### Co se změnilo

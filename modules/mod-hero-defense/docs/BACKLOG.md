@@ -13,9 +13,10 @@ kouzel, je changelog 15, bod 20, modely jednotek, changelog 16, bod 21, nepřát
 
 Stav k 7. 12. 2026: přibyly body 23 až 27 z provozu na hostingu a klienta v prohlížeči (changelog
 33 až 35) a body 28 až 30 z hledání záseků v prohlížeči a z regresní zkoušky (changelog 36).
-8. 12. 2026 přibyl bod 31 ze zkoušky po nasazení na hosting (changelog 37) a body 32 a 33 (zvuk
-při načítací obrazovce, propady snímků v prohlížeči), které jsou na řadě jako první, a bod 34
-z výpadku hry na hostingu (changelog 38). Další nové číslo bodu je 35.
+8. 12. 2026 přibyl bod 31 ze zkoušky po nasazení na hosting (changelog 37), body 32 a 33 (zvuk
+při načítací obrazovce, propady snímků v prohlížeči) a bod 34 z výpadku hry na hostingu
+(changelog 38). Bod 32 je uzavřený a z bodu 33 zbývá ověření u hráče (changelog 39); z téže práce
+jsou body 35 a 36. Další nové číslo bodu je 37.
 
 ---
 
@@ -79,37 +80,22 @@ a bossové Fel Reaver a Sindragosa changelog 17, seznam vzhledů a zmenšený kl
   Hra bez hráče pak běžela dál, nejméně 9 minut, než ji ukončil restart herního serveru. Zvážit,
   aby se hra bez připojených hráčů ukončila sama; dnes to musí udělat správce hry (`DEV;end`)
   nebo restart.
-- **32 – Klient v prohlížeči: při načítací obrazovce se seká zvuk** (František 8. 12. 2026; na
-  řadě při další práci spolu s bodem 33). Klient to do logu píše sám, ve všech třech bězích
-  regresní zkoušky, kde se to počítalo (dva proti hostingu, jeden místně): za 13 s načítací
-  obrazovky světa hlásí `audio: glue music stream starved` dohromady 2,6 až 3,0 s
-  vloženého ticha v hudbě a `audio: N output underrun(s)` dalších asi 300 ms ticha. Podobné
-  řádky jsou i při načítání menu a pak jednotlivě za hry. Míchání samo je levné (`render ≤
-  0.47 ms per 23.2 ms chunk`), ale v prohlížeči běží na hlavním vlákně a řadí zvuk do Web Audio
-  jen 80 ms dopředu (`sound/output/web.rs`, `SoundBufferSize`): když načítání podrží hlavní
-  vlákno déle, není co hrát. Kde začít (nevyzkoušeno): větší předstih po dobu načítací
-  obrazovky, hudbu načítání pouštět přehrávačem prohlížeče mimo hlavní vlákno, nebo míchat
-  v `AudioWorklet`. Klient pro Windows míchá ve vlastním vlákně a hlášený není. Měřit jde počtem
-  a součtem těchto řádků v logu zkoušky (`web/zkousky/hra.mjs`); bod zkoušky na to zatím není.
-- **33 – Klient v prohlížeči: propady snímků až na 40** (František 8. 12. 2026; na řadě při
-  další práci spolu s bodem 32). Po changelogu 36 běží hra lépe, ale ukazatel v rohu občas
-  spadne až na 40 fps. Ukazatel průměruje půl sekundy, takže 40 znamená půlsekundový úsek se
-  snímky kolem 25 ms, ne jeden dlouhý snímek (ten by od 100 ms ukázal `zásek N ms`). Děje se
-  to při pohybu a změnách pohledu za boje: hrdina bojuje s vlnou, běhá kolem a rozhlíží se
-  (František 8. 12.). Regresní zkouška je nevidí: počítá jen snímky nad 50 ms
-  a průměr za celou hru (ve skrytém Chrome bez jiné zátěže 99 až 128 fps, nejvýš jeden snímek
-  nad 50 ms). Kde začít:
-  - napodobit to ve zkoušce: za běžící vlny hrdinu vodit a otáčet delší dobu (dnešní zkouška
-    drží klávesu jen čtyřikrát po 1,2 až 2 s a myší pohled nemění vůbec) a ověřit, jestli se
-    propady ukážou i ve skrytém Chrome, nebo jen v okně na monitoru 180 Hz;
-  - změřit `web/zkouska.mjs --zaseky od,do,20` (práh 20 ms místo 50) a z profilu
-    (`.zaseky.cpuprofile`) vyčíst, co hlavní vlákno v těch snímcích dělá;
-  - doplnit do zkoušky nejnižší půlsekundu (totéž, co ukazuje ukazatel), `--fps` dnes dává jen
-    průměr, medián a nejdelší snímek.
-
-  Známí kandidáti: skládání shaderů 30 až 40 ms u variant, které předehřátí nezná (bod 29),
-  synchronní čtení uvnitř snímku (bod 28) a jiná zátěž grafické karty na témže počítači (při
-  zkouškách srazila průměr ze 119 na 74 až 89 fps).
+- **33 – Klient v prohlížeči: propady snímků až na 40, ověřit u hráče** (František 8. 12. 2026).
+  Dvě příčiny, které našla zkouška s během a rozhlížením za boje, jsou opravené a nasazené
+  (changelog 39): ukazatele života jednotek přepisovaly při každé změně pohledu všechny sítě
+  rozhraní a klient při běhání přes hranici dlaždic uvolňoval a znovu načítal řadu terénu.
+  Zbývá:
+  - **ověřit ve skutečné hře.** Zkouška běží ve skrytém Chrome bez omezení obnovovací frekvencí
+    a s lehčí scénou (šest jednotek, vlny po 12 s), kde dělá 106 až 142 snímků za sekundu.
+    Hlášený stav (34 fps při vlně 5 s 18 nepřáteli, otevřená okna Poškození a Statistiky, okno na
+    monitoru) se v ní napodobit nepovedlo. Když propady zůstanou, poznamenat si vlnu, počet
+    postavených jednotek, velikost okna a jestli na počítači běží jiná hra; adresa s
+    `?ui_mesh_stat=1` píše do konzole prohlížeče každých 5 s, kolik sítí rozhraní se přepsalo;
+  - **co v propadech zbývá** (z profilu zkoušky): skripty rozhraní při událostech hry (Lua,
+    rozložení oken) a přepis všech sítí rozhraní, když se změní stálá část rozhraní (850 až 1550
+    sítí najednou, při boji zhruba jednou za sekundu);
+  - **těžká scéna** (`DEV;stress`, 896 věží a 280 nepřátel) dělá 19,7 snímku za sekundu a čas
+    je rozložený mezi částice, animace a přepočet poloh; rozhraní v ní bere pár procent.
 - **34 – Výpadek herních služeb nikdo nehlásí.** 8. 12. 2026 hra na hostingu devět hodin
   neběžela (changelog 38) a přišlo se na to, až když se hráč nemohl přihlásit: dohled
   poskytovatele hlídá jen to, že počítač běží, a stránka se otevřela. Příčina je opravená, jiný
@@ -119,6 +105,19 @@ a bossové Fel Reaver a Sindragosa changelog 17, seznam vzhledů a zmenšený kl
   - stav herního serveru na přihlašovací stránce ještě před přihlášením;
   - jestli nechat automatické aktualizace systému sahat na databázi kdykoli mezi 6. a 7. hodinou
     ráno. Dnes ano; servery to od changelogu 38 přečkají, za rozehrané hry to vyzkoušené není.
+- **35 – Zásoba souborů zmizela ze zkušebního profilu prohlížeče, příčina neznámá.** Mezi
+  8. 12. 2026 0:23 a 17:05 přišel profil skrytého Chrome (`%TEMP%\hd-web-zkouska-profil`)
+  o IndexedDB i Cache Storage obou adres (místní i hostingu) a první běhy po tom stáhly celou
+  zásobu znovu (810 až 840 MB). Výměna klienta na stejné adrese to nedělá (zkoušeno oběma
+  směry, zásoba zůstala: `mel 45755`). Možná úklid úložiště prohlížečem (neověřeno); u hráče by
+  to znamenalo stahovat 800 MB znovu. Zvážit `navigator.storage.persist()` na stránce a hlášku,
+  když se zásoba stahuje celá podruhé. Kdyby se to stalo hráči, je to vidět na dlouhém prvním
+  načítání po delší době.
+- **36 – Hudba menu se zadrhne těsně před načítací obrazovkou.** Ve zkoušce (přihlášení adresou,
+  menu se jen mihne) hlásí klient `audio: glue music stream starved` 290 až 510 ms v jedné až
+  dvou sekundách před vstupem do světa, kdy stránka ještě startuje. Načítací obrazovka sama je
+  od changelogu 39 bez výpadku. Jestli je to slyšet u hráče, který v menu chvíli stojí, se
+  nezkoušelo.
 
 ## Chyby
 
