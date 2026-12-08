@@ -101,10 +101,12 @@ end
 
 -- Hrat je jen jednou, velke tlacitko u vybraneho hrdiny vpravo.
 local heroesButton = MenuButton("HdMenuHeroes", "Hrdinove", -40);
-local lanButton = MenuButton("HdMenuLan", "LAN hra", -86);
-local talentsButton = MenuButton("HdMenuTalents", "Permanentni talenty", -132);
-local boardButton = MenuButton("HdMenuBoard", "Zebricek", -178);
-local optionsButton = MenuButton("HdMenuOptions", "Nastaveni", -224);
+-- LAN hra (zakomentovano, changelog 42; tlacitka pod ni se posunula o 46 nahoru). Na prihlasovaci
+-- obrazovce zustava (HdLogin.lua): prihlaseny hrac uz na serveru je, adresu menit nepotrebuje.
+-- local lanButton = MenuButton("HdMenuLan", "LAN hra", -86);
+local talentsButton = MenuButton("HdMenuTalents", "Permanentni talenty", -86);
+local boardButton = MenuButton("HdMenuBoard", "Zebricek", -132);
+local optionsButton = MenuButton("HdMenuOptions", "Nastaveni", -178);
 local quitButton = HDG.Button("HdMenuQuit", menu, "Konec", 220, 40);
 quitButton:SetPoint("BOTTOM", menu, "BOTTOM", 0, 22);
 HDG.Divider(menu, 240, "BOTTOM", quitButton, "TOP", 0, 2);
@@ -397,11 +399,12 @@ newHero:SetScript("OnClick", function()
     PlaySound("gsCharacterSelectionCreateNew");
     SetGlueScreen("charcreate");
 end);
-lanButton:SetScript("OnClick", function()
-    -- LAN: odhlasit a na prihlaseni otevrit panel LAN hry (HdLogin.lua).
-    HDG.openLan = 1;
-    CharacterSelect_Exit();
-end);
+-- LAN hra (zakomentovano, changelog 42):
+-- lanButton:SetScript("OnClick", function()
+--     -- LAN: odhlasit a na prihlaseni otevrit panel LAN hry (HdLogin.lua).
+--     HDG.openLan = 1;
+--     CharacterSelect_Exit();
+-- end);
 talentsButton:SetScript("OnClick", function()
     ShowSoon("Permanentni talenty", "Body ziskas za zabiti bosse a dokoncenou hru. Strom talentu a jejich sprava prijdou s daty ze serveru.");
 end);

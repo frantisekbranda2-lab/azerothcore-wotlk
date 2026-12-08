@@ -3,6 +3,28 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 8. 12. 2026 (42) – František: LAN hra není v hlavním menu po přihlášení
+
+### Co se změnilo
+
+- **Tlačítko „LAN hra“ zmizelo z hlavního menu** (výběr hrdiny, po přihlášení). Přihlášený hráč
+  už na serveru je; tlačítko ho jen odhlásilo a otevřelo zadání adresy. Tlačítka pod ním
+  (Permanentní talenty, Žebříček, Nastavení) se posunula nahoru.
+- **Na přihlašovací obrazovce „LAN hra“ zůstává** beze změny (adresa serveru pro klienta pro
+  Windows).
+- Kód tlačítka je v `glue/HeroDefenseGlue/HdSelect.lua` zakomentovaný („LAN hra (zakomentovano,
+  changelog 42)“), aby šel vrátit.
+
+### Co udělat po stažení
+
+Nic se nepřekládá, SQL se nemění. Menu je v modulu: klient v prohlížeči ho dostane ze serveru
+stránky po `hd aktualizovat`, klient pro Windows z pracovní složky nebo z nového balíčku.
+
+### Co zkoušet
+
+- Hlavní menu: Hrdinové, Permanentní talenty, Žebříček, Nastavení, Konec, bez mezery po LAN hře.
+- Přihlašovací obrazovka: LAN hra dál otevře panel s adresou.
+
 ## 8. 12. 2026 (41) – František: karta lobby ukazuje i hráče, kteří jsou online mimo lobby
 
 ### Co se změnilo
