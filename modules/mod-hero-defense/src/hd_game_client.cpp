@@ -181,10 +181,11 @@ void HdGame::SendReady(Player* pPlayer) const
 //   V;... panel vybrane veze (SendTowerInfo), posila se i na pozadani addonu (HandleAddon)
 //   IN;prijem;uroven;nejvyssi;cena;zisk;zbyva vyplat;zaklad;odmena za cistou vlnu;propadla
 //     prijem hrace, Pokladnice a odmena za pristi vlnu (SendIncome, jen ve hre)
-//   O;celkem;od;jmeno:class;jmeno:class;...
+//   OL;celkem;od;jmeno:class;jmeno:class;...
 //     jen v lobby: hraci, kteri jsou na serveru online, ale do lobby se nepripojili (karta Hraci
 //     v addonu je ukazuje zvlast pod pripojenymi). Seznam muze prijit ve vice zpravach; "od" je
-//     poradi prvniho jmena zpravy (od 1), zprava s od = 1 zacina novy seznam. Bez nikoho O;0;1.
+//     poradi prvniho jmena zpravy (od 1), zprava s od = 1 zacina novy seznam. Bez nikoho OL;0;1.
+//     Ne "O": tak zacina radek moznosti vylepseni jednotky (SendTowerInfo) a addon by je spletl.
 // Dalsi zpravy mimo SendHud: N;druh;text (notifikace, Announce), L;hp (prunik z hracovy areny).
 
 // Radky O: vsichni hraci ve svete (na cele mape i mimo ni), kteri nejsou pripojeni do lobby.
@@ -213,7 +214,7 @@ std::vector<std::string> HdGame::HudOnlineLines() const
     std::vector<std::string> lines;
     for (size_t from = 0; from < online.size() || lines.empty(); from += HD_ONLINE_PER_LINE)
     {
-        std::string line = "O;" + std::to_string(total) + ";" + std::to_string(from + 1);
+        std::string line = "OL;" + std::to_string(total) + ";" + std::to_string(from + 1);
         for (size_t i = from; i < online.size() && i < from + HD_ONLINE_PER_LINE; ++i)
             line += ";" + online[i].first + ":" + std::to_string(online[i].second);
         lines.push_back(line);

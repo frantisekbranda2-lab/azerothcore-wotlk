@@ -3,6 +3,33 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 8. 12. 2026 (44) – František: Oprava – jednotky zase jdou vylepšovat
+
+### Co se změnilo
+
+- **Panel jednotky zase nabízí vylepšení** (a hodnosti). Od changelogu 41 ukazoval jen
+  „Prodat“: jednotky nešly vylepšit vůbec.
+
+### Jak to funguje
+
+Chyba z changelogu 41: seznam online hráčů u hradu dostal značku řádku `O`, kterou už používala
+možnost vylepšení jednotky (`O;pořadí;entry;jméno;cena;popis`, `HdGame::SendTowerInfo`). Addon
+(`HeroDefense.lua`) má větve za sebou a řádky vylepšení bral jako seznam hráčů. Seznam online se
+teď jmenuje `OL` (`HdGame::HudOnlineLines`, `src/hd_game_client.cpp`), `O` zůstává vylepšením.
+Zkouška addonu bez okna (`tools/vyvoj/addon_scenar.txt`) nově kontroluje, že se tlačítka
+vylepšení po řádcích `O` ukážou; na chybě z changelogu 41 padá.
+
+### Co udělat po stažení
+
+Přeložit server (mění se text řádku, který posílá) a vzít nový addon; na hostingu
+`hd aktualizovat`. Starý server s novým addonem (nebo naopak) jen neukáže seznam online u hradu.
+
+### Co zkoušet
+
+- Ve hře postavit jednotku, vybrat ji: panel nabízí vylepšení, kliknutí ji vylepší; na poslední
+  úrovni nabízí hodnost.
+- V lobby u hradu karta Hráči dál ukazuje online hráče pod připojenými.
+
 ## 8. 12. 2026 (43) – František: Nastavení v hlavním menu otevírá standardní nastavení hry
 
 ### Co se změnilo

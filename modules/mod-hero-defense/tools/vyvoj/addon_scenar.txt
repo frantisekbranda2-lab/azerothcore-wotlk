@@ -53,14 +53,14 @@
 > return "najeti mysi v lobby: " .. HDT.hoverAll()
 # Online hraci mimo lobby (zprava O): oddil pod pripojenymi, pocet, jmena, vyska karty.
 > return "pred O: oddil " .. tostring(HeroDefenseStatsOnlineTitle:IsVisible()) .. ", vyska " .. math.floor(HeroDefenseStats:GetHeight())
-@ O;0;1
+@ OL;0;1
 > return "nikdo: '" .. HeroDefenseStatsOnlineTitle:GetText() .. "', jmeno 1 videt " .. tostring(HeroDefenseStatsOnline1:IsVisible()) .. ", vyska " .. math.floor(HeroDefenseStats:GetHeight())
-@ O;5;1;Alfa:1;Beta:3;Cyril:7;Dana:8;Emil:9
+@ OL;5;1;Alfa:1;Beta:3;Cyril:7;Dana:8;Emil:9
 > return "pet: '" .. HeroDefenseStatsOnlineTitle:GetText() .. "', 1=" .. HeroDefenseStatsOnline1:GetText() .. " 5=" .. HeroDefenseStatsOnline5:GetText() .. " 6 videt " .. tostring(HeroDefenseStatsOnline6:IsVisible()) .. ", vyska " .. math.floor(HeroDefenseStats:GetHeight())
-@ O;20;1;H01:1;H02:1;H03:1;H04:1;H05:1;H06:1;H07:1;H08:1;H09:1;H10:1;H11:1;H12:1
-@ O;20;13;H13:3;H14:3;H15:3;H16:3;H17:3;H18:3;H19:3;H20:3
+@ OL;20;1;H01:1;H02:1;H03:1;H04:1;H05:1;H06:1;H07:1;H08:1;H09:1;H10:1;H11:1;H12:1
+@ OL;20;13;H13:3;H14:3;H15:3;H16:3;H17:3;H18:3;H19:3;H20:3
 > return "dvacet: 13=" .. HeroDefenseStatsOnline13:GetText() .. " 15=" .. HeroDefenseStatsOnline15:GetText() .. " 16=" .. HeroDefenseStatsOnline16:GetText() .. ", vyska " .. math.floor(HeroDefenseStats:GetHeight()) .. ", tlacitko lobby " .. tostring(HeroDefenseLobbyMain:IsVisible())
-@ O;1;1;Alfa:1
+@ OL;1;1;Alfa:1
 > return "jeden: 1=" .. HeroDefenseStatsOnline1:GetText() .. " 2 videt " .. tostring(HeroDefenseStatsOnline2:IsVisible()) .. ", vyska " .. math.floor(HeroDefenseStats:GetHeight())
 
 # ---- start hry: vyber rasy stavby a startovniho kouzla kartami ----------------------------------
@@ -141,6 +141,7 @@
 @ V;90300;Puskar;1;100000;75000;1;5;8;1500;30;2;;Strili z pusky na jeden cil
 @ O;1;90301;Ostrostrelec;150000;Vetsi dosah a poskozeni
 @ O;2;90302;Granatnik;180000;Plosne poskozeni
+> local a, b = _G["HeroDefenseUpgrade1"], _G["HeroDefenseUpgrade2"]; if not (a and a:IsShown() and b and b:IsShown()) then error("tlacitka vylepseni jednotky se neukazala (radek O)") end; return "moznosti vylepseni: 2"
 ~ 0.3
 > local s = ""; for i = 1, 3 do local b = _G["HeroDefenseUpgrade" .. i]; if b and b:IsVisible() then s = s .. i; b:Click() end end; if HeroDefenseSell:IsVisible() then HeroDefenseSell:Click() end; return "vylepseni videt " .. s .. ", prodej " .. tostring(HeroDefenseSell:IsVisible()) .. ": " .. HDT.take()
 @ V;90300;Puskar;1;100000;75000;0;5;8;1500;30;0;Behem vlny nejde vylepsovat;Strili z pusky na jeden cil
