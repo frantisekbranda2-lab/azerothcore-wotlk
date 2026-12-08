@@ -3,6 +3,32 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 8. 12. 2026 (43) – František: Nastavení v hlavním menu otevírá standardní nastavení hry
+
+### Co se změnilo
+
+- **Tlačítko „Nastavení“ v hlavním menu** (výběr hrdiny) otevře standardní okno nastavení hry:
+  Video, Sound, Reset User Options. Je to stejné okno, které otevírá Nastavení na přihlašovací
+  obrazovce, a stejná nastavení obrazu a zvuku jako ve hře pod Esc. Dřív tlačítko jen ukázalo
+  hlášku „připravujeme“.
+- Nastavení rozhraní a kláves hra v menu nemá (původní klient je nabízí až ve světě), ta
+  zůstávají ve hře pod Esc.
+
+### Jak to funguje
+
+`glue/HeroDefenseGlue/HdSelect.lua`: `optionsButton` zavře případnou hlášku a zavolá
+`OptionsSelectFrame:Show()` (okno z původního GlueXML). Kdyby okno v klientovi chybělo, ukáže
+hlášku s odkazem na nastavení ve hře.
+
+### Co udělat po stažení
+
+Nic se nepřekládá, SQL se nemění; menu je v modulu (na hostingu po `hd aktualizovat`).
+
+### Co zkoušet
+
+- Hlavní menu, Nastavení: otevře se okno Options, z něj Video a Sound; změna se uloží a platí
+  i ve hře.
+
 ## 8. 12. 2026 (42) – František: LAN hra není v hlavním menu po přihlášení
 
 ### Co se změnilo

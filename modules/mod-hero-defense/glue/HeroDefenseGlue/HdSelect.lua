@@ -414,7 +414,14 @@ boardButton:SetScript("OnClick", function()
     board:Show();
 end);
 optionsButton:SetScript("OnClick", function()
-    ShowSoon("Nastaveni", "Nastaveni hry pripravujeme. Grafika a zvuk se zatim nastavuji ve hre (Esc).");
+    -- Standardni nastaveni hry (obraz, zvuk), stejne okno jako Nastaveni na prihlasovaci obrazovce.
+    soon:Hide();
+    PlaySound("gsTitleOptions");
+    if ( OptionsSelectFrame ) then
+        OptionsSelectFrame:Show();
+    else
+        ShowSoon("Nastaveni", "Nastaveni se v menu nepodarilo otevrit. Grafika a zvuk jdou nastavit ve hre (Esc).");
+    end
 end);
 quitButton:SetScript("OnClick", function() QuitGame(); end);
 
