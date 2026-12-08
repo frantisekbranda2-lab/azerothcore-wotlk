@@ -3,6 +3,66 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 8. 12. 2026 (38) – František: výpadek hry na hostingu po automatické aktualizaci databáze, oprava služeb
+
+### Co se změnilo
+
+- **Hra na hostingu 8. 12. 2026 od 6:53 do 16:10 neběžela.** Stránka se otevřela, přihlášení ale
+  skončilo hláškou „Herní server neodpovídá. Zkus to za chvíli.“ Automatická aktualizace systému
+  (`unattended-upgrades`) v 6:53 aktualizovala MySQL a na 9 s ji zastavila. Služby `hd-auth`
+  a `hd-world` měly databázi jako `Requires`, takže je systemd zastavil s ní a po jejím startu už
+  nepustil. Počítač, databáze i stránka běžely dál, proto dohled poskytovatele nic nehlásil.
+  V 16:10 je pustil ruční start.
+- **Služby `hd-auth` a `hd-world` mají databázi jen jako `Wants`**
+  (`tools/prostredi/linux/hd-auth.service`, `hd-world.service`). Zastavení databáze je už
+  nezastaví: krátký výpadek servery přečkají a připojí se znovu, při delším se ukončí samy
+  a služba je pustí znovu.
+- **Návod pro hosting** (`tools/prostredi/linux/CTI_ME.md`): nová část Když se nejde přihlásit.
+- **Backlog:** body 32 a 33 (zvuk při načítací obrazovce a propady snímků v prohlížeči, František
+  8. 12.) a bod 34 (výpadek herních služeb nikdo nehlásí).
+
+### Jak to funguje
+
+- `Requires=mysql.service` říká systemd, že služba bez databáze běžet nemá: než databázi zastaví,
+  zastaví služby, které ji vyžadují. Aktualizace balíčku pak pustila jen `mysql`. `Restart=`
+  u služeb nepomohl, platí pro proces, který skončí sám, ne pro zastavení systémem. `Wants=`
+  spolu s `After=` nechává pořadí při startu počítače (databáze první) a zastavení databáze se na
+  služby nepřenáší.
+- Herní i přihlašovací server ztracené spojení s databází obnovují samy při dalším dotazu. Když
+  se to do půl minuty nepovede, ukončí se (`Failed to reconnect to the MySQL server, terminating
+  the server to prevent data corruption!`) a služba je po 5 s pustí znovu (`Restart=always`
+  u herního, `Restart=on-failure` u přihlašovacího serveru).
+
+**Vyzkoušeno** (hosting 8. 12. 2026 odpoledne, nikdo nehrál; databáze zastavená a puštěná příkazy
+`systemctl stop mysql` a `start`):
+
+- jednotky nainstalované ručně a načtené (`systemctl daemon-reload`) bez restartu služeb;
+  `systemctl show` u obou dává `Wants=mysql.service` a v `Requires` databáze není;
+- **databáze 9 s zastavená** (jako ráno): obě služby zůstaly `active`, stejné procesy,
+  0 restartů. Oba servery zapsaly `Lost the connection to the MySQL server!`, při dalším dotazu
+  se připojily (příkazy na konzoli herního serveru odpověděly) a přihlášení přes stránku zkušebním
+  účtem prošlo (`200 {"ok":true,…}`);
+- **databáze 40 s zastavená:** herní server po 32 s skončil a služba ho za 6 s pustila znovu,
+  2 s před startem databáze; svět naběhl. Přihlašovací server se ukončil hláškou výše a služba ho
+  pustila 7 s po startu databáze. Porty 3724 a 8085 poslouchaly, přihlášení přes stránku prošlo,
+  zkušební účet je uklizený (0 účtů, 0 hrdinů).
+
+**Nevyzkoušeno:** výpadek databáze za rozehrané hry (při delším hru ukončení herního serveru
+zruší), výpadek delší než minutu a skutečná aktualizace balíčku MySQL s novými jednotkami.
+
+**Známá vlastnost:** automatické aktualizace systému běží dál, každý den mezi 6. a 7. hodinou
+ráno, a databázi při její aktualizaci na pár sekund zastaví.
+
+### Co udělat po stažení
+
+Nic. Herní server se nepřekládá, SQL se nemění, klient je beze změny. Na hostingu jsou opravené
+jednotky od 8. 12. 2026 nainstalované ručně; `hd aktualizovat` je instaluje z gitu
+(`instalace.sh`), takže po něm zůstanou.
+
+### Co ve hře zkoušet
+
+Ve hře nic. Když se nejde přihlásit, postup je v `tools/prostredi/linux/CTI_ME.md`.
+
 ## 8. 12. 2026 (37) – František: changelog 36 nasazený na hosting, zkouška po nasazení, poznámka pro Adama
 
 ### Co se změnilo

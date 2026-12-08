@@ -1,7 +1,9 @@
 [Unit]
 Description=Hero Defense - herni server
 After=mysql.service hd-auth.service
-Requires=mysql.service
+# Databaze jen Wants, ne Requires (duvod je v hd-auth.service): zastaveni databaze nesmi zastavit
+# herni server natrvalo.
+Wants=mysql.service
 
 # Herni server bezi v tmux (vlastni socket hd-world), aby mel konzoli: "hd konzole" ji otevre,
 # "hd prikaz ..." do ni posle radek. Kdyz herni server skonci nebo spadne, sluzba ho pusti znovu;

@@ -1,8 +1,11 @@
 [Unit]
 Description=Hero Defense - prihlasovaci server
 After=mysql.service network-online.target
-Wants=network-online.target
-Requires=mysql.service
+# Databaze jen Wants, ne Requires: s Requires systemd pri zastaveni databaze zastavi i tuto
+# sluzbu a po jejim startu ji uz nepusti. Tak automaticka aktualizace MySQL 8. 12. 2026 vypnula
+# hru na devet hodin. Kratky vypadek databaze server precka (pripoji se znovu), delsi ho ukonci
+# a Restart ho pusti znovu.
+Wants=network-online.target mysql.service
 
 [Service]
 User=hd

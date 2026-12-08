@@ -27,6 +27,7 @@ Přihlášení přes SSH jako `root` (jen klíčem). Všechno dělá příkaz `h
 | `hd log [web\|hra\|hd]` | poslední řádky výpisu stránky, herního serveru nebo hry |
 
 Po restartu počítače se všechno pustí samo. Když herní server spadne, služba ho pustí znovu.
+Když služby neběží a hráči se nemůžou přihlásit, postup je níže v části Když se nejde přihlásit.
 
 `hd povolit`, `hd zakazat` a `hd restart vse` pouštějí znovu server stránky a ten při tom odpojí
 hráče, kteří právě hrají v prohlížeči.
@@ -248,6 +249,28 @@ serveru a stáhne se jen to, co chybí nebo se změnilo:
 
 Zásoba patří k prohlížeči, ne k účtu. Co se stáhlo, je vidět v `hd log web`
 (`zasoba: … z … souboru, … MB`).
+
+## Když se nejde přihlásit
+
+Stránka se otevře, ale přihlášení skončí hláškou „Herní server neodpovídá. Zkus to za chvíli.“:
+server stránky běží a nedovolal se přihlašovacího serveru (v `hd log web` řádek
+`prihlasovaci server … neodpovida`). Dohled poskytovatele v tu chvíli ukazuje, že je vše
+v pořádku, hlídá jen to, že počítač běží.
+
+```
+hd stav       # u každé služby má být active
+hd spustit    # pustí, co neběží; běžících služeb se nedotkne
+```
+
+Tak hra 8. 12. 2026 devět hodin neběžela (changelog 38): automatická aktualizace systému
+zastavila na 9 s databázi a systemd s ní zastavil i herní a přihlašovací server, které ji měly
+jako `Requires`. Od té doby ji mají jen jako `Wants`: krátký výpadek databáze servery přečkají,
+po delším (od půl minuty) se ukončí a služba je pustí znovu, hra rozehraná v tu chvíli tím končí.
+
+Automatické aktualizace systému (`unattended-upgrades`) běží každý den mezi 6. a 7. hodinou
+ráno. Co udělaly, je v `/var/log/apt/history.log`; co se v tu dobu dělo se službami, ukáže
+`journalctl --since "6:00" --until "7:10" | grep -E "mysql|hd-"`. Že výpadek služeb nikdo
+nehlásí, je bod 34 v backlogu.
 
 ## Když se hra zadrhává
 
