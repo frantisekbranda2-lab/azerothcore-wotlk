@@ -16,7 +16,7 @@ Stav k 7. 12. 2026: přibyly body 23 až 27 z provozu na hostingu a klienta v pr
 8. 12. 2026 přibyl bod 31 ze zkoušky po nasazení na hosting (changelog 37), body 32 a 33 (zvuk
 při načítací obrazovce, propady snímků v prohlížeči) a bod 34 z výpadku hry na hostingu
 (changelog 38). Bod 32 je uzavřený a z bodu 33 zbývá ověření u hráče (changelog 39); z téže práce
-jsou body 35 a 36. Další nové číslo bodu je 37.
+jsou body 35 a 36 a 8. 12. přibyl bod 37 (tětiva luků). Další nové číslo bodu je 38.
 
 ---
 
@@ -135,3 +135,7 @@ a bossové Fel Reaver a Sindragosa changelog 17, seznam vzhledů a zmenšený kl
   `benilla_web.js` se starším klientem a hra nenaběhne („… is not a function“). Do opravy se po
   návratu dává souborům stránky nový čas (`tools/prostredi/linux/CTI_ME.md`, část Nahrání nového
   klienta pro prohlížeč).
+- **37 – Tětiva luků má špatnou texturu** (František 8. 12. 2026). U luků je tětiva vykreslená
+  se špatnou texturou; opravit. Zatím nezjištěno: ve kterém klientovi (prohlížeč, Windows),
+  u kterých luků (hrdina, jednotky, nepřátelé) a jestli jde o všechny modely luků, nebo jen
+  některé.

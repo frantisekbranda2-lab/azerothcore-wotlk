@@ -21,7 +21,8 @@ Přihlášení přes SSH jako `root` (jen klíčem). Všechno dělá příkaz `h
 | `hd ucet <jméno> [heslo]` | založí herní účet; bez hesla vymyslí náhodné a vypíše ho |
 | `hd prikaz account set gmlevel <jméno> 3 -1` | udělá z účtu správce hry (příkazy `DEV;…` a příkazy GM) |
 | `hd prikaz account delete <jméno>` | smaže účet i s hrdiny |
-| `hd povolit <adresa>` | pustí ke stránce další adresu, `hd zakazat <adresa>` ji odebere |
+| `hd verejna zapnout`, `vypnout` | stránka pro všechny adresy (chrání ji přihlášení herním účtem), nebo zpět jen pro povolené |
+| `hd povolit <adresa>` | pustí ke stránce další adresu, `hd zakazat <adresa>` ji odebere; platí, když stránka není otevřená všem |
 | `hd zkouska stav`, `zaloz`, `uklid` | zkušební účet správce hry pro regresní zkoušku klienta v prohlížeči (níže, Zkouška po nasazení) |
 | `hd zaloha` | záloha účtů a postav do `/srv/hd/zalohy` (sama běží každý den v 5:15) |
 | `hd log [web\|hra\|hd]` | poslední řádky výpisu stránky, herního serveru nebo hry |
@@ -29,8 +30,11 @@ Přihlášení přes SSH jako `root` (jen klíčem). Všechno dělá příkaz `h
 Po restartu počítače se všechno pustí samo. Když herní server spadne, služba ho pustí znovu.
 Když služby neběží a hráči se nemůžou přihlásit, postup je níže v části Když se nejde přihlásit.
 
-`hd povolit`, `hd zakazat` a `hd restart vse` pouštějí znovu server stránky a ten při tom odpojí
-hráče, kteří právě hrají v prohlížeči.
+`hd verejna`, `hd povolit`, `hd zakazat` a `hd restart vse` pouštějí znovu server stránky a ten
+při tom odpojí hráče, kteří právě hrají v prohlížeči.
+
+`hd ucet` vypíše jméno a heslo, jen když účet opravdu vznikl; jinak napíše proč (účet už
+existuje, jméno má jiné znaky než písmena a číslice nebo víc než 16 znaků, herní server neběží).
 
 Nový účet nemá hrdinu: hráč si ho po přihlášení založí v menu (Hrdinové, Nový hrdina).
 
@@ -58,14 +62,30 @@ a `hd-web` (stránka). Databáze je systémová služba `mysql`.
 ## Síť a bezpečnost
 
 - Z internetu je otevřené jen SSH (port 22, přihlášení jen klíčem) a port stránky (výchozí 8443,
-  s certifikátem k doméně 443), a ten jen pro adresy přidané přes `hd povolit`. Stará se o to
-  firewall `ufw`. Port 80 se otevírá sám jen na chvíli, když se vydává nebo obnovuje certifikát.
-  Porty hry se otevírají jen kvůli hráčům s klientem pro Windows (níže).
+  s certifikátem k doméně 443). Port stránky je otevřený buď jen adresám přidaným přes
+  `hd povolit`, nebo po `hd verejna zapnout` všem. Stará se o to firewall `ufw`. Port 80 se
+  otevírá sám jen na chvíli, když se vydává nebo obnovuje certifikát. Porty hry se otevírají jen
+  kvůli hráčům s klientem pro Windows (níže).
 - Bez domény má stránka vlastní certifikát a prohlížeč před ní poprvé varuje. S doménou
   (`certifikat.sh <doména>`, viz níže) jí prohlížeč věří a adresa je `https://<doména>/`.
   Certifikát se obnovuje sám.
-- Stránka vydává data hry, takže nesmí být otevřená všem: kromě firewallu pouští jen povolené
-  adresy sám server stránky a bez přihlášení herním účtem nevydá nic než přihlašovací stránku.
+- Stránka vydává data hry, takže je nesmí dostat nikdo bez účtu: bez přihlášení herním účtem
+  server stránky nevydá nic než přihlašovací stránku. Kdo se smí aspoň připojit, má dva režimy:
+  - **Jen povolené adresy** (výchozí): kromě firewallu pouští jen adresy z `hd povolit` i sám
+    server stránky. Bezpečnější, ale hráč s proměnlivou adresou se po její změně nepřipojí.
+  - **Otevřená všem** (`hd verejna zapnout`): připojí se kdokoli a data chrání jen přihlášení.
+    Zpět `hd verejna vypnout`; seznam povolených adres při tom zůstává.
+- **Špatná hesla.** Každý třetí špatný pokus z jedné adresy ji zamkne: poprvé na 2 minuty, pak
+  pokaždé na 15 minut. Počítadlo smaže správné přihlášení nebo půl hodiny bez špatného pokusu.
+  Pravidlo platí dvakrát a každé místo počítá zvlášť: na stránce (server stránky, v paměti, po
+  jeho restartu začíná od nuly) a u přihlašovacího serveru pro klienty pro Windows (počítadlo
+  v paměti, zámek jako řádek v tabulce `acore_auth.ip_banned`, který po vypršení sám zmizí).
+  Zamčená adresa se během zámku nepřihlásí ani správným heslem. Stránka navíc ze všech adres
+  dohromady pustí nejvýš 40 špatných pokusů za 5 minut, potom přihlašování na chvíli odmítá všem.
+  Odemknout adresu ručně: u stránky `systemctl restart hd-web` (odpojí hráče v prohlížeči),
+  u klientů pro Windows `mysql -e "DELETE FROM acore_auth.ip_banned WHERE ip='<adresa>'"`.
+- Když je stránka otevřená všem, stojí všechno na heslech: účty zakládat jen s náhodným heslem
+  (`hd ucet <jméno>` bez hesla) a zvlášť účty správců hry musí mít heslo silné.
 - Herní a přihlašovací server po instalaci poslouchají jen uvnitř počítače
   (`BindIP = "127.0.0.1"`). Hráči v prohlížeči se k nim dostanou přes server stránky.
 - Databáze poslouchá jen uvnitř počítače a z internetu se neotvírá nikdy.
@@ -86,8 +106,10 @@ hd restart vse
 Hráč pak nastaví adresu nebo doménu serveru: v pracovní složce `set "WOW_HOST=<adresa>:3724"`
 v `nastaveni.bat`, v balíčku pro hráče soubor `adresa_serveru.txt` vedle `Hrat.bat`. Stránku
 tyhle porty nezpřístupní, hráčů v prohlížeči se změna netýká a `hd aktualizovat` ji nepřepíše.
-Kdo zná jméno účtu, může z internetu zkoušet hesla: účty zakládat s náhodným heslem
-(`hd ucet <jméno>` bez hesla). Zavřít zase: `BindIP = "127.0.0.1"`, `ufw delete allow 3724/tcp`,
+Kdo zná jméno účtu, může z internetu zkoušet hesla: po každém třetím špatném pokusu přihlašovací
+server adresu zamkne (výše, Špatná hesla) a klient pro Windows pak do konce zámku dostává stejnou
+odpověď jako zablokovaná adresa. Účty zakládat s náhodným heslem (`hd ucet <jméno>` bez hesla).
+Zavřít zase: `BindIP = "127.0.0.1"`, `ufw delete allow 3724/tcp`,
 `ufw delete allow 8085/tcp` a `hd restart vse`.
 
 ### Přístup dalšího člověka (nebo jeho agenta)
@@ -153,7 +175,7 @@ hd-hosting` v `%USERPROFILE%\.ssh\config`) a do souborů v repozitářích píš
 
 Pravidla pro každého, kdo na serveru něco dělá, člověka i agenta:
 
-- Restart, `hd aktualizovat`, `hd povolit` a `hd zakazat` jen když nikdo nehraje (`hd zkouska
+- Restart, `hd aktualizovat`, `hd verejna`, `hd povolit` a `hd zakazat` jen když nikdo nehraje (`hd zkouska
   stav` vypíše `ve svete: 0`) a po domluvě; hra je jedna společná a restart ji všem ukončí.
 - Nic nemazat bez domluvy (účty, hrdiny, zálohy, složky `dist-hraci.stare*`).
 - Hesla nevypisovat a neukládat: heslo databáze je jen v `/srv/hd/.db_heslo` a v konfiguraci
@@ -361,7 +383,7 @@ objekt) a mapa se přepočítává stokrát za sekundu. Osm skutečně připojen
 7. Jako root `bash azerothcore/modules/mod-hero-defense/tools/prostredi/linux/instalace.sh`:
    nainstaluje příkaz `hd`, služby, výchozí nastavení a konfiguraci serveru.
 8. Firewall: `ufw default deny incoming`, `ufw allow 22/tcp`, `ufw enable`; adresy hráčů pak přes
-   `hd povolit`.
+   `hd povolit`, nebo stránku otevřít všem přes `hd verejna zapnout`.
 9. `hd spustit`. Při prvním startu si herní server naplní databáze, trvá to asi dvě minuty.
    Potom `hd ucet <jméno>` pro každého hráče.
 10. S doménou (záznam A vede na tento počítač) jako root `bash certifikat.sh <doména>`: vydá

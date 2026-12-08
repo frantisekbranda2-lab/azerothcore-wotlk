@@ -33,8 +33,65 @@
 #include <algorithm>
 #include <boost/lexical_cast.hpp>
 #include <cctype>
+#include <ctime>
+#include <mutex>
+#include <unordered_map>
 
 using boost::asio::ip::tcp;
+
+// Hero Defense: brzda hadani hesel pro klienty, kteri se pripojuji primo (klient pro Windows).
+// Kazdy treti spatny pokus z jedne adresy ji zablokuje (tabulka ip_banned): poprve na 2 minuty,
+// pak pokazde na 15 minut. Pocitadlo adresy smaze spravne heslo z te adresy nebo 30 minut bez
+// spatneho pokusu. Adresy tohoto pocitace se nepocitaji: z nich overuje hesla server stranky
+// (klient v prohlizeci), ktery ma stejne pravidlo podle adresy hrace, a zablokovana 127.0.0.1
+// by odrizla vsechny hrace v prohlizeci. Pocitadla jsou v pameti, restart je smaze.
+namespace
+{
+    constexpr uint32 HD_WRONG_PASS_EVERY       = 3;
+    constexpr uint32 HD_WRONG_PASS_FIRST_LOCK  = 2 * 60;
+    constexpr uint32 HD_WRONG_PASS_NEXT_LOCK   = 15 * 60;
+    constexpr time_t HD_WRONG_PASS_FORGET      = 30 * 60;
+    constexpr std::size_t HD_WRONG_PASS_TRACKED = 4096;
+
+    struct HdWrongPassEntry
+    {
+        uint32 count = 0;
+        time_t last = 0;
+    };
+
+    std::mutex hdWrongPassMutex;
+    std::unordered_map<std::string, HdWrongPassEntry> hdWrongPass;
+
+    // Spatny pokus z adresy. Vraci, na kolik sekund se ma adresa zablokovat, nebo 0.
+    uint32 HdWrongPassFailed(boost::asio::ip::address const& address)
+    {
+        if (address.is_loopback())
+            return 0;
+
+        time_t const now = std::time(nullptr);
+        std::lock_guard<std::mutex> guard(hdWrongPassMutex);
+        if (hdWrongPass.size() >= HD_WRONG_PASS_TRACKED)
+            std::erase_if(hdWrongPass, [now](auto const& item) { return now - item.second.last >= HD_WRONG_PASS_FORGET; });
+        if (hdWrongPass.size() >= HD_WRONG_PASS_TRACKED)
+            hdWrongPass.clear();
+
+        HdWrongPassEntry& entry = hdWrongPass[address.to_string()];
+        if (now - entry.last >= HD_WRONG_PASS_FORGET)
+            entry.count = 0;
+        ++entry.count;
+        entry.last = now;
+        if (entry.count % HD_WRONG_PASS_EVERY != 0)
+            return 0;
+        return entry.count == HD_WRONG_PASS_EVERY ? HD_WRONG_PASS_FIRST_LOCK : HD_WRONG_PASS_NEXT_LOCK;
+    }
+
+    // Spravne heslo z adresy: pocita se ji znovu od nuly.
+    void HdWrongPassForget(boost::asio::ip::address const& address)
+    {
+        std::lock_guard<std::mutex> guard(hdWrongPassMutex);
+        hdWrongPass.erase(address.to_string());
+    }
+}
 
 enum eAuthCmd
 {
@@ -518,6 +575,8 @@ bool AuthSession::HandleLogonProof()
 
         LOG_DEBUG("server.authserver", "'{}:{}' User '{}' successfully authenticated", GetRemoteIpAddress().to_string(), GetRemotePort(), _accountInfo.Login);
 
+        HdWrongPassForget(GetRemoteIpAddress());
+
         // Update the sessionkey, last_ip, last login time and reset number of failed logins in the account table for this account
         // No SQL injection (escaped user name) and IP address as received by socket
 
@@ -572,6 +631,18 @@ bool AuthSession::HandleLogonProof()
 
         LOG_INFO("server.authserver.hack", "'{}:{}' [AuthChallenge] account {} tried to login with invalid password!",
             GetRemoteIpAddress().to_string(), GetRemotePort(), _accountInfo.Login);
+
+        // Hero Defense: kazdy treti spatny pokus adresu zablokuje (HdWrongPassFailed nahore).
+        if (uint32 const hdLockSeconds = HdWrongPassFailed(GetRemoteIpAddress()))
+        {
+            LoginDatabasePreparedStatement* hdBan = LoginDatabase.GetPreparedStatement(LOGIN_INS_IP_AUTO_BANNED);
+            hdBan->SetData(0, GetRemoteIpAddress().to_string());
+            hdBan->SetData(1, hdLockSeconds);
+            LoginDatabase.Execute(hdBan);
+
+            LOG_INFO("server.authserver.hack", "'{}:{}' [AuthChallenge] address blocked for {} seconds after repeated wrong passwords (last account {})",
+                GetRemoteIpAddress().to_string(), GetRemotePort(), hdLockSeconds, _accountInfo.Login);
+        }
 
         uint32 MaxWrongPassCount = sConfigMgr->GetOption<int32>("WrongPass.MaxCount", 0);
 

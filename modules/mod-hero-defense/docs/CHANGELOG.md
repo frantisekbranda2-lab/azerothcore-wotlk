@@ -3,6 +3,102 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 8. 12. 2026 (40) – František: stránka s hrou otevřená všem adresám a zámek po třech špatných heslech
+
+Stránka s klientem v prohlížeči už nemusí být jen pro vyjmenované adresy: jde otevřít všem a data
+hry pak chrání přihlášení herním účtem. K tomu přísnější pravidlo pro špatná hesla, na stránce
+i u přihlašovacího serveru, a pohodlnější zakládání účtů.
+
+### Co se změnilo
+
+- **Nové pravidlo pro špatná hesla:** každý třetí špatný pokus z jedné adresy ji zamkne, poprvé
+  na 2 minuty, pak pokaždé na 15 minut. Během zámku neprojde ani správné heslo. Počítadlo smaže
+  správné přihlášení nebo půl hodiny bez špatného pokusu. Dřív stránka zamykala po pátém pokusu
+  na 30 s se zdvojováním a přihlašovací server nezamykal vůbec.
+- **Pravidlo platí na obou vstupech:** na stránce (hráči v prohlížeči) i u přihlašovacího serveru
+  (hráči s klientem pro Windows, port 3724). Každý vstup počítá zvlášť.
+- **`hd verejna zapnout | vypnout`** na hostingu: stránka pro všechny adresy, nebo zpět jen pro
+  adresy z `hd povolit`. Seznam povolených adres při tom zůstává uložený.
+- **`hd ucet <jméno>`** vypíše jméno a heslo, jen když účet opravdu vznikl. Dřív je vypsal vždy
+  a výsledek se musel hledat v konzoli. Kontroluje jméno (písmena a číslice, nejvýš 16 znaků),
+  odmítne účet, který už existuje, a zadané heslo jiné délky než 8 až 16 znaků.
+- **`hd stav`** píše, jestli je stránka otevřená všem, nebo jen povoleným adresám.
+
+### Jak to funguje
+
+**Server stránky** (repozitář klienta, `crates/benilla-web-host`):
+
+- `auth.rs`: `LOCK_EVERY = 3`, `LOCK_FIRST` 2 minuty, `LOCK_NEXT` 15 minut. Zámek se nastaví při
+  každém špatném pokusu, jehož pořadí je násobek tří; při třetím `LOCK_FIRST`, jinak `LOCK_NEXT`.
+  Počítadlo adresy maže správné přihlášení a `FORGET_AFTER` (30 minut). Strop pro všechny adresy
+  dohromady (40 špatných pokusů za 5 minut) zůstal.
+- `allow.rs`: `Allow::everyone()` (`0.0.0.0/0` a `::/0`). Přepínač `--allow` dál širší veřejný
+  rozsah odmítá; všechny adresy jdou jen přepínačem `--public`.
+- `main.rs`: `--public` jde jen s `--auth --tls` a nejde s `--allow`. Server při startu vypíše
+  `povolene site: VSECHNY (--public), data chrani jen prihlaseni hernim uctem`.
+- Brána (`auth::gate`) je beze změny: bez platného sezení server nevydá nic než přihlašovací
+  stránku a `/api/session`; klient, data hry, soubory Hero Defense i `/ws` odpoví 401.
+
+**Přihlašovací server** (`src/server/apps/authserver/Server/AuthSession.cpp`, zásah do jádra):
+
+- `HdWrongPassFailed(adresa)` počítá špatná hesla podle adresy v paměti procesu (pod zámkem,
+  nejvýš 4096 adres, záznam se po 30 minutách bez pokusu zahodí) a při každém třetím vrátí délku
+  zámku: 120 s, pak 900 s. `HandleLogonProof` s ní zapíše řádek do `acore_auth.ip_banned`
+  připraveným dotazem `LOGIN_INS_IP_AUTO_BANNED`; prošlé řádky jádro maže samo při dalším
+  přihlášení. Do `Auth.log` jde řádek `address blocked for <s> seconds after repeated wrong
+  passwords`.
+- Správné přihlášení počítadlo adresy smaže (`HdWrongPassForget`).
+- **Adresy tohoto počítače (`127.0.0.1`, `::1`) se nepočítají a nezamykají.** Server stránky
+  ověřuje hesla hráčů z prohlížeče u přihlašovacího serveru právě z `127.0.0.1`; zámek této adresy
+  by odřízl všechny hráče v prohlížeči. Jejich pokusy hlídá server stránky podle skutečné adresy.
+- Vestavěné `WrongPass.MaxCount` zůstává vypnuté (0): počítá podle účtu, ne podle adresy, a nezná
+  dvě délky zámku.
+
+**Hosting** (`tools/prostredi/linux`):
+
+- `hd verejna zapnout` zapíše `HDW_WEB_VEREJNA="1"` do `/srv/hd/nastaveni`, přidá do `ufw`
+  pravidlo pro port stránky bez omezení adres a pustí znovu server stránky; `web_start.sh` mu
+  pak dá `--public` místo `--allow`. `hd verejna vypnout` pravidlo odebere a hodnotu vyprázdní.
+  Pravidla jednotlivých adres z `hd povolit` zůstávají.
+- `hd ucet` po příkazu na konzoli čeká až 10 s, než se účet objeví v databázi. Chyby píše na
+  chybový výstup a končí kódem 1 (špatné jméno nebo heslo, server neběží), 4 (účet existuje)
+  nebo 5 (účet nevznikl).
+
+### Známá omezení
+
+- Zamyká se adresa, ne účet: útočník s mnoha adresami zkouší dál, jen pomalu (z každé adresy tři
+  pokusy, po dvou minutách další tři a pak tři za čtvrt hodiny). Proto účty jen s náhodným heslem (`hd ucet <jméno>` bez
+  hesla); účty správců hry zvlášť.
+- Hráči za jednou veřejnou adresou (jedna domácnost) sdílejí počítadlo i zámek.
+- Strop 40 špatných pokusů za 5 minut ze všech adres chrání před hádáním z mnoha adres, ale kdo
+  jich má aspoň sedm, umí jím přihlašování na stránce na chvíli zavřít všem. Kdo už hraje,
+  toho se to netýká.
+- Klient pro Windows dostane při zámku odpověď jako pro zablokovanou adresu (hlášení o uzavřeném
+  účtu), ne „špatné heslo“. S klientem pro Windows zkoušené není, jen voláním přihlášení.
+- Počítadla jsou v paměti: restart serveru stránky nebo přihlašovacího serveru je vynuluje. Už
+  zapsaný zámek přihlašovacího serveru restart přežije (je v databázi).
+
+### Co udělat po stažení
+
+SQL se nemění. Přeložit je potřeba **přihlašovací server** (herní server se nemění, ale překlad
+ho projde) a **server stránky** (`cargo build --release -p benilla-web-host` ve větvi
+`web_client`). Klient v prohlížeči ani klient pro Windows se nemění.
+
+Na hostingu: `hd aktualizovat` (když nikdo nehraje) a potom podle potřeby `hd verejna zapnout`.
+
+Místně (Windows) zůstává všechno jako dřív: `Spustit web pro kamarady.bat` bere povolené adresy
+z `nastaveni.bat` a `--public` nepoužívá.
+
+### Co zkoušet
+
+- Na stránce třikrát špatné heslo: formulář má hlásit čekání kolem dvou minut a správné heslo
+  během něj nesmí projít. Po vypršení se správným heslem přihlásit; další tři špatná mají dát
+  čtvrt hodiny.
+- `hd stav` po `hd verejna zapnout`: řádek `stranka` má říkat „otevrena vsem adresam“, `ufw
+  status` má mít port stránky povolený odkudkoli a `hd log web` řádek `povolene site: VSECHNY`.
+- Bez přihlášení z cizí adresy: stránka se načte, `/data/...` odpoví 401.
+- `hd ucet <jméno>` dvakrát po sobě: podruhé „Ucet <jméno> uz existuje.“ a žádné heslo.
+
 ## 8. 12. 2026 (39) – František: klient v prohlížeči, zvuk při načítací obrazovce a propady snímků za boje
 
 Backlog 32 a 33. Změny jsou v repozitáři klienta (větev `web_client`) a v dokumentaci; herní

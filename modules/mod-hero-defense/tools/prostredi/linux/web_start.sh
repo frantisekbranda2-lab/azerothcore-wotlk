@@ -2,7 +2,8 @@
 # Spusti server stranky pro kamarady (klient Hero Defense v prohlizeci) na hostingu. Pousti ho
 # sluzba hd-web; obdoba "Spustit web pro kamarady.bat". Nastaveni je v /srv/hd/nastaveni.
 #  - Prihlaseni hernim uctem a HTTPS jsou vzdy zapnute.
-#  - Klienty pousti jen z adres v HDW_WEB_ALLOW: server vydava data hry a nesmi byt verejny.
+#  - Klienty pousti jen z adres v HDW_WEB_ALLOW, nebo s HDW_WEB_VEREJNA="1" odkudkoli: data hry
+#    pak chrani jen prihlaseni (tri spatna hesla z jedne adresy ji zamknou).
 set -u
 HD="${HD_KOREN:-/srv/hd}"
 MODUL="$HD/azerothcore/modules/mod-hero-defense"
@@ -20,7 +21,11 @@ else
         ARGS+=(--tls-name "$jmeno")
     done
 fi
-for adresa in ${HDW_WEB_ALLOW:-}; do
-    ARGS+=(--allow "$adresa")
-done
+if [ "${HDW_WEB_VEREJNA:-}" = 1 ]; then
+    ARGS+=(--public)
+else
+    for adresa in ${HDW_WEB_ALLOW:-}; do
+        ARGS+=(--allow "$adresa")
+    done
+fi
 exec "$HD/benilla-wotlk-web/target/release/benilla-web-host" "${ARGS[@]}"

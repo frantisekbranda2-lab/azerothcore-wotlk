@@ -4,9 +4,14 @@
 # Port stranky. S 443 je adresa bez cisla portu.
 HDW_WEB_PORT="8443"
 
-# Adresy, ze kterych smi klient v prohlizeci, oddelene mezerou. Server vydava data hry, takze
-# nesmi byt otevreny vsem. Pridava a ubira je "hd povolit <adresa>" a "hd zakazat <adresa>"
-# (zapisou adresu sem i do firewallu).
+# "1" = stranka je otevrena vsem adresam a data hry chrani jen prihlaseni hernim uctem (tri
+# spatna hesla z jedne adresy ji zamknou na 2 minuty, kazda dalsi tri na 15 minut). Prazdne =
+# jen adresy z HDW_WEB_ALLOW. Prepina "hd verejna zapnout | vypnout" (zapise i firewall).
+HDW_WEB_VEREJNA=""
+
+# Adresy, ze kterych smi klient v prohlizeci, kdyz stranka neni otevrena vsem; oddelene mezerou.
+# Pridava a ubira je "hd povolit <adresa>" a "hd zakazat <adresa>" (zapisou adresu sem i do
+# firewallu).
 HDW_WEB_ALLOW=""
 
 # Dalsi jmena do vlastniho certifikatu (napr. domena), oddelena mezerou. Verejne adresy

@@ -34,7 +34,11 @@ stav() {
     for s in mysql hd-auth hd-world hd-web; do
         printf '  %-9s %s\n' "$s" "$(systemctl is-active "$s" 2> /dev/null)"
     done
-    echo "  stranka:  port $(nastaveni HDW_WEB_PORT), povolene adresy: $(nastaveni HDW_WEB_ALLOW)"
+    if [ "$(nastaveni HDW_WEB_VEREJNA)" = 1 ]; then
+        echo "  stranka:  port $(nastaveni HDW_WEB_PORT), otevrena vsem adresam (chrani ji prihlaseni hernim uctem)"
+    else
+        echo "  stranka:  port $(nastaveni HDW_WEB_PORT), povolene adresy: $(nastaveni HDW_WEB_ALLOW)"
+    fi
     echo "  verze:    $(jako_hd git -C "$HD/azerothcore" log -1 --format='%h %cd %s' --date=format:'%d.%m. %H:%M' | cut -c1-90)"
     free -m | awk 'NR==2 {printf "  pamet:    %d z %d MB\n", $3, $2}'
     df -h "$HD" | awk 'NR==2 {printf "  disk:     %s z %s\n", $3, $2}'
@@ -76,14 +80,34 @@ prikaz)
     ;;
 ucet)
     # hd ucet <jmeno> [heslo]: zalozi herni ucet; bez hesla vymysli nahodne a vypise ho.
-    [ -n "${1:-}" ] || { echo "Pouziti: hd ucet <jmeno> [heslo]"; exit 1; }
-    svet_bezi || { echo "Herni server nebezi."; exit 1; }
+    # Jmeno a heslo vypise, jen kdyz ucet opravdu vznikl. Chyby jdou na chybovy vystup.
+    [ -n "${1:-}" ] || { echo "Pouziti: hd ucet <jmeno> [heslo]" >&2; exit 1; }
+    case "$1" in *[!a-zA-Z0-9]*) echo "Jmeno uctu smi mit jen pismena bez hacku a carek a cislice." >&2; exit 1 ;; esac
+    [ ${#1} -le 16 ] || { echo "Jmeno uctu smi mit nejvys 16 znaku." >&2; exit 1; }
+    svet_bezi || { echo "Herni server nebezi." >&2; exit 1; }
     heslo="${2:-$(tr -dc 'a-km-z2-9' < /dev/urandom | head -c 12)}"
+    # Hra bere z hesla nejvys 16 znaku; mezera by ho na konzoli rozdelila.
+    case "$heslo" in *[!a-zA-Z0-9]* | "") echo "Heslo smi mit jen pismena bez hacku a carek a cislice." >&2; exit 1 ;; esac
+    [ ${#heslo} -ge 8 ] && [ ${#heslo} -le 16 ] || { echo "Heslo ma mit 8 az 16 znaku." >&2; exit 1; }
+    # Pocet uctu toho jmena; bez pristupu k databazi (jiny uzivatel nez root) nevypise nic.
+    uctu() { mysql -N -e "select count(*) from acore_auth.account where username = upper('$1')" 2> /dev/null; }
+    pred="$(uctu "$1")"
+    [ "$pred" != 1 ] || { echo "Ucet $1 uz existuje." >&2; exit 4; }
     konzole send-keys -t world -l "account create $1 $heslo"
     konzole send-keys -t world Enter
-    echo "Ucet: $1"
-    echo "Heslo: $heslo"
-    echo "Vysledek je videt v konzoli (hd konzole)."
+    if [ -n "$pred" ]; then
+        for _ in $(seq 1 10); do
+            [ "$(uctu "$1")" = 1 ] && break
+            sleep 1
+        done
+        [ "$(uctu "$1")" = 1 ] || { echo "Ucet se nezalozil (hd konzole ukaze proc)." >&2; exit 5; }
+        echo "Ucet: $1"
+        echo "Heslo: $heslo"
+    else
+        echo "Ucet: $1"
+        echo "Heslo: $heslo"
+        echo "Vysledek je videt v konzoli (hd konzole)."
+    fi
     ;;
 zkouska)
     # Zkusebni ucet pro regresni zkousku klienta v prohlizeci (docs/WEB_ZKOUSKA.md v repozitari
@@ -167,9 +191,34 @@ _zastav_svet)
     fi
     exit 0
     ;;
+verejna)
+    # hd verejna zapnout | vypnout: stranka s klientem v prohlizeci pro vsechny adresy, nebo zpet
+    # jen pro adresy z "hd povolit" (seznam i jeho pravidla ve firewallu zustavaji). Otevrenou
+    # stranku chrani prihlaseni hernim uctem: bez nej server nevyda nic nez prihlasovaci formular.
+    # Restart stranky odpoji hrace, kteri prave hraji v prohlizeci.
+    jen_root
+    port="$(nastaveni HDW_WEB_PORT)"
+    port="${port:-8443}"
+    case "${1:-}" in
+    zapnout)
+        ufw allow "$port/tcp" comment 'HD stranka vsem' > /dev/null
+        nastav HDW_WEB_VEREJNA "1"
+        ;;
+    vypnout)
+        ufw delete allow "$port/tcp" > /dev/null 2>&1
+        nastav HDW_WEB_VEREJNA ""
+        ;;
+    *)
+        echo "Pouziti: hd verejna zapnout | vypnout"
+        exit 1
+        ;;
+    esac
+    systemctl restart hd-web
+    stav
+    ;;
 povolit | zakazat)
-    # Adresa, ze ktere smi klient v prohlizeci: zapise se do nastaveni a do firewallu.
-    # Restart stranky odpoji hrace, kteri prave hraji.
+    # Adresa, ze ktere smi klient v prohlizeci: zapise se do nastaveni a do firewallu. Plati,
+    # kdyz stranka neni otevrena vsem (hd verejna). Restart stranky odpoji hrace, kteri prave hraji.
     jen_root
     [ -n "${1:-}" ] || { echo "Pouziti: hd $PRIKAZ <adresa>"; exit 1; }
     case "$1" in *[!0-9a-fA-F:.]*) echo "Tohle neni adresa: $1"; exit 1 ;; esac
@@ -235,9 +284,11 @@ Hero Defense na hostingu:
   hd aktualizovat         stahne novinky z gitu, prelozi a pusti znovu
   hd konzole              okno herniho serveru (odejit: Ctrl+B a pak D)
   hd prikaz <radek>       posle radek na konzoli, napr. hd prikaz server info
-  hd ucet <jmeno> [heslo] zalozi herni ucet
+  hd ucet <jmeno> [heslo] zalozi herni ucet; bez hesla vymysli nahodne a vypise ho
   hd zkouska stav | zaloz | uklid
                           zkusebni ucet spravce hry pro regresni zkousku klienta v prohlizeci
+  hd verejna zapnout | vypnout
+                          stranka pro vsechny adresy (chrani ji prihlaseni), nebo jen pro povolene
   hd povolit <adresa>     pusti ke strance dalsi adresu (zakazat ji zase odebere)
   hd zaloha               zaloha uctu a postav
   hd log [web|hra|hd]     posledni radky vypisu
