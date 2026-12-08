@@ -51,6 +51,17 @@
 ~ 0.6
 > HeroDefenseLobbyMain:Click(); return HDT.take()
 > return "najeti mysi v lobby: " .. HDT.hoverAll()
+# Online hraci mimo lobby (zprava O): oddil pod pripojenymi, pocet, jmena, vyska karty.
+> return "pred O: oddil " .. tostring(HeroDefenseStatsOnlineTitle:IsVisible()) .. ", vyska " .. math.floor(HeroDefenseStats:GetHeight())
+@ O;0;1
+> return "nikdo: '" .. HeroDefenseStatsOnlineTitle:GetText() .. "', jmeno 1 videt " .. tostring(HeroDefenseStatsOnline1:IsVisible()) .. ", vyska " .. math.floor(HeroDefenseStats:GetHeight())
+@ O;5;1;Alfa:1;Beta:3;Cyril:7;Dana:8;Emil:9
+> return "pet: '" .. HeroDefenseStatsOnlineTitle:GetText() .. "', 1=" .. HeroDefenseStatsOnline1:GetText() .. " 5=" .. HeroDefenseStatsOnline5:GetText() .. " 6 videt " .. tostring(HeroDefenseStatsOnline6:IsVisible()) .. ", vyska " .. math.floor(HeroDefenseStats:GetHeight())
+@ O;20;1;H01:1;H02:1;H03:1;H04:1;H05:1;H06:1;H07:1;H08:1;H09:1;H10:1;H11:1;H12:1
+@ O;20;13;H13:3;H14:3;H15:3;H16:3;H17:3;H18:3;H19:3;H20:3
+> return "dvacet: 13=" .. HeroDefenseStatsOnline13:GetText() .. " 15=" .. HeroDefenseStatsOnline15:GetText() .. " 16=" .. HeroDefenseStatsOnline16:GetText() .. ", vyska " .. math.floor(HeroDefenseStats:GetHeight()) .. ", tlacitko lobby " .. tostring(HeroDefenseLobbyMain:IsVisible())
+@ O;1;1;Alfa:1
+> return "jeden: 1=" .. HeroDefenseStatsOnline1:GetText() .. " 2 videt " .. tostring(HeroDefenseStatsOnline2:IsVisible()) .. ", vyska " .. math.floor(HeroDefenseStats:GetHeight())
 
 # ---- start hry: vyber rasy stavby a startovniho kouzla kartami ----------------------------------
 @ S;R;0;30;45;0;1000;1000;0;1;4;;1;1

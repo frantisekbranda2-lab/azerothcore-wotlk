@@ -3,6 +3,46 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 8. 12. 2026 (41) – František: karta lobby ukazuje i hráče, kteří jsou online mimo lobby
+
+### Co se změnilo
+
+- **Karta Hráči v lobby má dva oddíly.** Nahoře jako dřív hráči připojení do lobby, tedy ti,
+  kteří budou hrát (záhlaví sloupce „V lobby, budou hrat“). Pod nimi nový oddíl „Online mimo
+  lobby: N“ se jmény všech ostatních hráčů, kteří jsou právě na serveru, ale do lobby se
+  nepřipojili. Jména jsou v barvě class, ve čtyřech sloupcích; vejde se jich 16, při větším počtu
+  je na posledním místě „a dalsich N“. Když nikdo další online není, oddíl to řekne.
+- Ve hře a u výsledků poslední hry se karta nemění (statistiky).
+
+### Jak to funguje
+
+- **Server** (`src/hd_game_client.cpp`, `HdGame::HudOnlineLines`): ve fázi lobby přidá ke
+  zprávám HUD řádky `O;celkem;od;jméno:class;…`. Bere všechny hráče ve světě (ne jen u hradu),
+  kteří nejsou připojení do lobby, seřazené podle jména. Na jednu zprávu jde nejvýš 12 jmen
+  (zpráva addonu má 255 znaků), celkem nejvýš 60; `celkem` je skutečný počet. Zpráva s `od` = 1
+  začíná nový seznam, bez nikoho přijde `O;0;1`. Chodí se stavem lobby jednou za sekundu a hned
+  po připojení nebo odchodu z lobby.
+- **Addon** (`addon/HeroDefense/HeroDefense.lua`): zpráva `O` plní `HD.online`, `LayoutOnline`
+  rozloží oddíl pod řádky připojených a karta podle něj roste. Jména jsou jen text, na kliknutí
+  nereagují.
+- Kartu lobby (a tím i nový oddíl) vidí jako dřív jen hráč u hradu nebo připojený do lobby.
+
+### Co udělat po stažení
+
+Přeložit herní server (SQL se nemění). Addon je v modulu: klient v prohlížeči ho dostane ze
+serveru stránky po `hd aktualizovat`, klient pro Windows s novým addonem z pracovní složky nebo
+z nového balíčku. Starý addon zprávu `O` nezná a přeskočí ji, nový addon se starým serverem
+ukáže „Online mimo lobby: nikdo dalsi“.
+
+### Co zkoušet
+
+- Dva hráči u hradu, nikdo připojený: oba se navzájem vidí v oddílu „Online mimo lobby“ (sám
+  sebe tam nepřipojený hráč vidí taky).
+- Jeden se připojí: přesune se nahoru mezi připojené a z dolního oddílu zmizí; po „Odejít
+  z lobby“ se vrátí dolů.
+- Tlačítka lobby pod kartou musí zůstat celá a klikatelná i s plným dolním oddílem.
+- `node tools/vyvoj/addon_bez_okna.js` (scénář má nové kroky se zprávou `O`).
+
 ## 8. 12. 2026 (40) – František: stránka s hrou otevřená všem adresám a zámek po třech špatných heslech
 
 Stránka s klientem v prohlížeči už nemusí být jen pro vyjmenované adresy: jde otevřít všem a data

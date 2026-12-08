@@ -408,6 +408,8 @@ namespace HeroDefense
         void SendHud(char const* result = nullptr);
         // Casti SendHud (hd_game_client.cpp).
         std::vector<std::string> HudSharedLines(bool counting, int32& bossDist);
+        // Radky O: hraci online na serveru, kteri nejsou v lobby (jen ve fazi lobby).
+        std::vector<std::string> HudOnlineLines() const;
         bool HudEnforceRules(Player* pPlayer);
         void SendHudPosition(Player* pPlayer, int32 bossDist);
         void SendBuildList(Player* pPlayer);

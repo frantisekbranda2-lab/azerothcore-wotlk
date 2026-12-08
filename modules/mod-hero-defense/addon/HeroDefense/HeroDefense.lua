@@ -396,6 +396,72 @@ stats.empty = Text(stats, "GameFontHighlightSmall", "TOPLEFT", stats, "TOPLEFT",
 stats.empty:SetText("Zatim zadni hraci.")
 stats.empty:Hide()
 
+-- V lobby pod pripojenymi hraci: kdo je na serveru online, ale do lobby se nepripojil (zprava O ze
+-- serveru). Jmena v barve class ve ctyrech sloupcich; co se nevejde, shrne radek "a dalsich N".
+local ONLINE_COLS = 4
+local ONLINE_SLOTS = 16
+local ONLINE_GAP = 10       -- mezera nad oddilem
+stats.onlineTitle = stats:CreateFontString("HeroDefenseStatsOnlineTitle", "OVERLAY", "GameFontNormalSmall")
+stats.onlineTitle:Hide()
+stats.onlineNames = {}
+for i = 1, ONLINE_SLOTS do
+    local fs = stats:CreateFontString("HeroDefenseStatsOnline" .. i, "OVERLAY", "GameFontHighlightSmall")
+    fs:SetWidth((statsWidth - 2 * STATS_PAD) / ONLINE_COLS)
+    fs:SetHeight(14)
+    fs:SetJustifyH("LEFT")
+    fs:Hide()
+    stats.onlineNames[i] = fs
+end
+
+-- Rozlozi oddil online hracu od vysky top (px od horniho okraje karty) a vrati, kolik zabral.
+local function LayoutOnline(lobby, top)
+    local list = HD.online or {}
+    if not lobby then
+        stats.onlineTitle:Hide()
+        for i = 1, ONLINE_SLOTS do stats.onlineNames[i]:Hide() end
+        return 0
+    end
+    local total = HD.onlineTotal or 0
+    local y = -(top + ONLINE_GAP)
+    stats.onlineTitle:ClearAllPoints()
+    stats.onlineTitle:SetPoint("TOPLEFT", stats, "TOPLEFT", STATS_PAD, y)
+    if total == 0 then
+        stats.onlineTitle:SetText("Online mimo lobby: nikdo dalsi")
+    else
+        stats.onlineTitle:SetText("Online mimo lobby: " .. total .. "  |cffaaaaaa(nepripojeni, hrat nebudou)|r")
+    end
+    stats.onlineTitle:Show()
+    local shown = table.getn(list)
+    -- Kdyz se vsichni nevejdou, posledni misto rekne, kolik jich zbyva.
+    local more = total > ONLINE_SLOTS and (total - (ONLINE_SLOTS - 1)) or 0
+    if shown > ONLINE_SLOTS then shown = ONLINE_SLOTS end
+    if more > 0 then shown = ONLINE_SLOTS end
+    local colWidth = (statsWidth - 2 * STATS_PAD) / ONLINE_COLS
+    for i = 1, ONLINE_SLOTS do
+        local fs = stats.onlineNames[i]
+        if i <= shown then
+            local col = math.fmod(i - 1, ONLINE_COLS)
+            local row = math.floor((i - 1) / ONLINE_COLS)
+            fs:ClearAllPoints()
+            fs:SetPoint("TOPLEFT", stats, "TOPLEFT", STATS_PAD + col * colWidth, y - ROW_HEIGHT * (row + 1))
+            if more > 0 and i == ONLINE_SLOTS then
+                fs:SetText("a dalsich " .. more)
+                fs:SetTextColor(0.67, 0.67, 0.67)
+            else
+                local p = list[i]
+                local cc = p and CLASS_COLORS[p.class]
+                fs:SetText(p and p.name or "")
+                if cc then fs:SetTextColor(cc[1], cc[2], cc[3]) else fs:SetTextColor(1, 1, 1) end
+            end
+            fs:Show()
+        else
+            fs:Hide()
+        end
+    end
+    local rows = math.floor((shown + ONLINE_COLS - 1) / ONLINE_COLS)
+    return ONLINE_GAP + ROW_HEIGHT * (rows + 1)
+end
+
 -- Spodek karty v lobby: tlacitka lobby (prikazy serveru join / start / leave, jadro ChatHandler.cpp).
 stats.note = Text(stats, "GameFontHighlightSmall", "BOTTOM", stats, "BOTTOM", 0, 44)
 stats.note:SetText("Hru spusti kdokoli z pripojenych, vsichni se pak teleportuji do svych aren.")
@@ -948,6 +1014,7 @@ function HD.UpdateStats()
     if lobby then
         footer = LOBBY_FOOTER
         stats.title:SetText(HD.frozen and "Lobby - posledni hra" or ("Lobby - hraci " .. n .. " / " .. MAX_PLAYERS))
+        stats.header.name:SetText(HD.frozen and "Hrac (arena)" or "V lobby, budou hrat")
         stats.main:SetText(joined and "Start hry" or "Pripojit se")
         stats.main:Show()
         stats.leave:Show()
@@ -960,6 +1027,7 @@ function HD.UpdateStats()
         HeroDefenseStatsClose:Hide()
     else
         stats.title:SetText("Statistiky")
+        stats.header.name:SetText("Hrac (arena)")
         stats.main:Hide()
         stats.leave:Hide()
         stats.note:Hide()
@@ -973,9 +1041,10 @@ function HD.UpdateStats()
         end
         SetRow(stats.total, {})
         stats.result:SetText("")
-        stats.empty:SetText(lobby and "Zatim zadni hraci. Pripoj se tlacitkem dole." or "Zatim zadni hraci.")
+        stats.empty:SetText(lobby and "V lobby zatim nikdo neni. Pripoj se tlacitkem dole." or "Zatim zadni hraci.")
         stats.empty:Show()
-        stats:SetHeight(32 + ROW_HEIGHT * 2 + 14 + footer)
+        local top = 32 + ROW_HEIGHT * 2
+        stats:SetHeight(top + LayoutOnline(lobby, top) + 14 + footer)
         stats:Show()
         return
     end
@@ -1046,7 +1115,8 @@ function HD.UpdateStats()
         gold = money(tot.gold),
         kills = thousands(tot.kills),
     })
-    stats:SetHeight(32 + ROW_HEIGHT * (n + 2) + 14 + footer)
+    local top = 32 + ROW_HEIGHT * (n + 2)
+    stats:SetHeight(top + LayoutOnline(lobby, top) + 14 + footer)
 
     if HD.frozen and HD.result then
         stats.result:SetText("|cffffd100Konec hry: " .. HD.result .. "|r")
@@ -1561,6 +1631,23 @@ function HD.OnMessage(msg)
             }
             HD.UpdateStats()
         end
+    elseif f[1] == "O" then
+        -- Online hraci mimo lobby: O;celkem;od;jmeno:class;... (od = 1 zacina novy seznam).
+        local from = tonumber(f[3]) or 1
+        if from <= 1 or not HD.online then
+            HD.online = {}
+        end
+        HD.onlineTotal = tonumber(f[2]) or 0
+        for i = 4, table.getn(f) do
+            local colon = string.find(f[i], ":", 1, 1)
+            if colon then
+                HD.online[from + i - 4] = {
+                    name = string.sub(f[i], 1, colon - 1),
+                    class = tonumber(string.sub(f[i], colon + 1)) or 0,
+                }
+            end
+        end
+        HD.UpdateStats()
     elseif f[1] == "B" then
         HD.towerCount = tonumber(f[2]) or 0
         HD.race = f[3] or ""
