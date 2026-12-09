@@ -31,6 +31,9 @@ namespace
     // Strop radku jednoho seznamu ve stavu pro menu.
     size_t const LOBBY_LIST_MAX = 300;
     size_t const LOBBY_NOTICES_MAX = 5;
+    // Strop pratel jednoho uctu a radku jednoho seznamu posilaneho do hry (radky addonu).
+    size_t const LOBBY_FRIENDS_MAX = 100;
+    size_t const LOBBY_GAME_LIST_MAX = 100;
 
     // Misto, kde hrdina v instanci zacina (stejne jako playercreateinfo, hd_29_mapa_instance.sql).
     float const LOBBY_START_X = -6180.0f;
@@ -65,6 +68,11 @@ namespace
     uint32 g_timer = 0;
     // Instance zaniklych lobby: zrusi se, az v nich nikdo neni.
     std::vector<uint32> g_resetQueue;
+
+    // Pratele uctu: ucet -> (ucet pritele -> jeho jmeno). Tabulka hd_friends databaze postav,
+    // nacte se cela pri prvnim pouziti.
+    std::map<uint32, std::map<uint32, std::string>> g_friends;
+    bool g_friendsLoaded = false;
 
     // Prikazy ze hry (vlakno mapy) cekaji na Update (vlakno sveta).
     std::mutex g_queueMutex;
@@ -132,6 +140,28 @@ namespace
             if (SameName(account.name, name) && SessionOf(accountId))
                 return accountId;
         return 0;
+    }
+
+    std::map<uint32, std::string> const& FriendsOf(uint32 accountId)
+    {
+        if (!g_friendsLoaded)
+        {
+            g_friendsLoaded = true;
+            if (QueryResult result = CharacterDatabase.Query("SELECT `account`, `friend`, `friend_name` FROM `hd_friends`"))
+            {
+                do
+                {
+                    Field* pFields = result->Fetch();
+                    g_friends[pFields[0].Get<uint32>()][pFields[1].Get<uint32>()] = Clean(pFields[2].Get<std::string>());
+                } while (result->NextRow());
+            }
+        }
+        return g_friends[accountId];
+    }
+
+    bool IsFriend(uint32 accountId, uint32 other)
+    {
+        return FriendsOf(accountId).count(other) != 0;
     }
 
     // Hlaska uctu: ve hre hned do banneru, v menu s pristim stavem.
@@ -467,6 +497,49 @@ namespace
                 }
                 break;
             }
+            case 'F':
+            {
+                FriendsOf(accountId);
+                std::map<uint32, std::string>& friends = g_friends[accountId];
+                uint32 target = FindOnline(arg);
+                if (!target)
+                    target = AccountMgr::GetId(arg);
+                std::string name;
+                if (!target || target == accountId || !AccountMgr::GetName(target, name))
+                {
+                    Notice(accountId, "Takovy ucet neni.");
+                    break;
+                }
+                if (friends.count(target))
+                    break;
+                if (friends.size() >= LOBBY_FRIENDS_MAX)
+                {
+                    Notice(accountId, "Seznam pratel je plny.");
+                    break;
+                }
+                name = Clean(name);
+                friends[target] = name;
+                std::string escaped = name;
+                CharacterDatabase.EscapeString(escaped);
+                CharacterDatabase.Execute("REPLACE INTO `hd_friends` (`account`, `friend`, `friend_name`) VALUES ({}, {}, '{}')",
+                    accountId, target, escaped);
+                Notice(accountId, name + " je v pratelich.");
+                break;
+            }
+            case 'U':
+            {
+                FriendsOf(accountId);
+                std::map<uint32, std::string>& friends = g_friends[accountId];
+                for (auto it = friends.begin(); it != friends.end(); ++it)
+                    if (SameName(it->second, arg))
+                    {
+                        CharacterDatabase.Execute("DELETE FROM `hd_friends` WHERE `account` = {} AND `friend` = {}", accountId, it->first);
+                        Notice(accountId, it->second + " uz neni v pratelich.");
+                        friends.erase(it);
+                        break;
+                    }
+                break;
+            }
             default:
                 break;
         }
@@ -533,13 +606,48 @@ namespace
                 break;
             Account const& other = Acc(id);
             Line(pSession, "LO;" + MemberFields(id) + ";" + std::to_string(other.lobby) + ";" + std::to_string(StateOf(id)) + ";"
-                + (pMine && pMine->invited.count(id) ? "1" : "0"));
+                + (pMine && pMine->invited.count(id) ? "1" : "0") + ";" + (IsFriend(accountId, id) ? "1" : "0"));
         }
 
         for (std::string const& notice : me.notices)
             Line(pSession, "LN;" + Clean(notice));
         me.notices.clear();
         Line(pSession, "LE");
+    }
+}
+
+namespace
+{
+    // Seznamy pro okno Hraci ve hre (addon Social.lua), odpoved na prikazy S, I, F a U ze hry.
+    void SendGameState(Player* pPlayer)
+    {
+        uint32 const accountId = pPlayer->GetSession()->GetAccountId();
+        Account& me = Acc(accountId);
+        Lobby* pMine = me.lobby ? FindLobby(me.lobby) : nullptr;
+
+        HdSendAddonTo(pPlayer, "LBB;" + std::to_string(me.lobby));
+        size_t count = 0;
+        for (auto const& [id, pOther] : sWorldSessionMgr->GetAllSessions())
+        {
+            if (!pOther || id == accountId)
+                continue;
+            if (++count > LOBBY_GAME_LIST_MAX)
+                break;
+            Account const& other = Acc(id);
+            HdSendAddonTo(pPlayer, "LBO;" + MemberFields(id) + ";" + std::to_string(other.lobby) + ";" + std::to_string(StateOf(id)) + ";"
+                + (pMine && pMine->invited.count(id) ? "1" : "0") + ";" + (IsFriend(accountId, id) ? "1" : "0"));
+        }
+        // Pratele i odpojeni; o odpojenem server vi jen jmeno uctu.
+        for (auto const& [id, name] : FriendsOf(accountId))
+        {
+            auto it = g_accounts.find(id);
+            if (it != g_accounts.end() && SessionOf(id))
+                HdSendAddonTo(pPlayer, "LBF;" + MemberFields(id) + ";" + std::to_string(it->second.lobby) + ";" + std::to_string(StateOf(id)) + ";"
+                    + (pMine && pMine->invited.count(id) ? "1" : "0"));
+            else
+                HdSendAddonTo(pPlayer, "LBF;" + name + ";;0;0;0;0");
+        }
+        HdSendAddonTo(pPlayer, "LBE");
     }
 }
 
@@ -617,8 +725,15 @@ void HdLobby::Update(uint32 diff)
         queue.swap(g_queue);
     }
     for (auto const& [accountId, command] : queue)
-        if (SessionOf(accountId))
-            Execute(accountId, command);
+    {
+        if (!SessionOf(accountId))
+            continue;
+        Execute(accountId, command);
+        char const op = command[0];
+        if (op == 'S' || op == 'I' || op == 'F' || op == 'U')
+            if (Player* pPlayer = PlayerOf(accountId))
+                SendGameState(pPlayer);
+    }
 
     g_timer += diff;
     if (g_timer < LOBBY_UPDATE_MS)

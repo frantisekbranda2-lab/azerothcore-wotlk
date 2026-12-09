@@ -3,6 +3,43 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 9. 12. 2026 (47) – František: Přátelé, okno Hráči ve hře a ztmavení pod okny menu
+
+### Co se změnilo
+
+- **Ztmavení pod aktivním oknem v menu.** Okna menu (Lobby a jeho dotaz, Žebříček, okno
+  „připravujeme“, LAN hra) mají pod sebou přes celou obrazovku lehce ztmavenou plochu
+  (`HDG.Dim` v `HdCommon.lua`). Plocha nepouští kliknutí na menu pod sebou; u Lobby, Žebříčku
+  a okna „připravujeme“ kliknutí mimo okno okno zavře.
+- **Přátelé.** Přátelství je mezi účty, jednostranné a ukládá se na serveru (tabulka
+  `hd_friends` databáze postav), nejvýš 100 přátel na účet.
+- **Menu, záložka Hráči online:** hráč se vybere kliknutím na řádek a tlačítko vlevo dole
+  (jinde Založit lobby / Odejít z lobby) se změní na Přidat do přátel nebo Odebrat z přátel.
+  Přátelé jsou v seznamu vždy první, podle abecedy, zlatě a s poznámkou „(pritel)“.
+- **Ve hře okno Hráči** (`addon/HeroDefense/Social.lua`): tlačítko Hráči v okně chatu,
+  klávesa společenského okna (O) nebo `/hraci`. Záložka Online (všichni přihlášení, i ti
+  v menu a v jiných hrách, přátelé první) a záložka Přátelé (i odpojení, šedě). U hráče jde
+  začít chat (šepot hrdinovi; jen když je ve hře), poslat pozvánku do lobby a přidat ho do
+  přátel nebo odebrat; přítele jde přidat i jménem účtu. Delší seznam se posouvá kolečkem.
+- Protokol (`src/hd_lobby.h`): příkazy `F;ucet` a `U;ucet`, řádek `LO` má na konci pole přítel,
+  do hry chodí na příkaz `S` seznamy `LBB` / `LBO` / `LBF` / `LBE`.
+
+### Co udělat po stažení
+
+1. Přeložit server; SQL `db-characters/hd_03_pratele.sql` se použije samo při startu.
+2. Klient v prohlížeči: nový soubor addonu je v `web/zasoba.txt` (repozitář klienta); program
+   klienta se nemění, nové sestavení není potřeba.
+
+### Co zkoušet
+
+- Menu: otevřít Lobby (pozadí ztmavne), na záložce Hráči online vybrat hráče, Přidat do přátel,
+  přítel se zařadí nahoru; Odebrat z přátel.
+- Ve hře: tlačítko Hráči u chatu, obě záložky, Chat, Pozvat, Přítel +, Odebrat, přidání jménem.
+- Vyzkoušeno 9. 12. 2026 na místním serveru: sonda `hd_lobby_probe` (37 kontrol, nově přátelé
+  v menu i ve hře), `node tools/vyvoj/addon_bez_okna.js` (206 kroků, nově okno Hráči), snímky
+  klientem pro Windows (menu se ztmavením a přítelem, okno Hráči ve hře) a regresní hra
+  v prohlížeči (16 bodů z 16). Chat (šepot) jsem nezkoušel: boti sondy byli jen v menu.
+
 ## 9. 12. 2026 (46) – František: Okno Lobby v menu má záložky
 
 Okno Lobby v hlavním menu bylo se třemi sloupci vedle sebe nepřehledné. Teď má tři záložky

@@ -146,6 +146,7 @@ local lan = HDG.Panel("HdLanPanel", AccountLoginUI, 420, 290);
 lan:SetPoint("CENTER", AccountLoginUI, "CENTER", 0, 40);
 lan:SetFrameStrata("DIALOG");
 lan:Hide();
+HDG.Dim(lan);
 HDG.Header(lan, "LAN hra", 260);
 
 local lanText = HDG.Text(lan, "GlueFontHighlightSmall", "TOPLEFT", lan, "TOPLEFT", 28, -40);

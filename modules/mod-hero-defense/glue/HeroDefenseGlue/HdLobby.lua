@@ -3,6 +3,9 @@
 -- videt je vzdy jedna pres cele okno: Moje lobby (clenove: ucet a hrdina, zadosti o vstup),
 -- Hraci online (hledani, Pozvat) a Lobby na serveru (hledani, Pozadat o vstup). Pozvanka
 -- a zadost o vstup vyskoci jako dotaz i mimo okno.
+-- Pratele (changelog 47): na zalozce Hraci online se hrac vybere kliknutim na radek a tlacitko
+-- vlevo dole (jinde Zalozit lobby / Odejit z lobby) ho prida do pratel nebo z nich odebere.
+-- Pratele jsou v seznamu vzdy prvni, podle abecedy.
 --
 -- Klient v menu sam ze site necte: menu se serveru pta prikazem "LB;S" kazde 2 s, odpoved je
 -- cely stav v radcich HD_GLUE_DATA (LB zacatek ... LE konec). Ptat se smi jen serveru, ktery
@@ -77,10 +80,12 @@ panel:SetFrameStrata("DIALOG");
 panel:EnableMouse(true);
 panel:Hide();
 Opaque(panel);
+HDG.Dim(panel, function() panel:Hide(); end);
 HDG.Header(panel, "Lobby", 220);
 
 local Redraw;
 local activeTab = TAB_MINE;
+local selected;     -- ucet vybrany na zalozce Hraci online
 
 -- Zalozky: tri prepinace pres sirku okna, vybrana je zvyraznena jako vybrany hrdina v seznamu.
 local TAB_GAP = 8;
@@ -96,6 +101,7 @@ for i = 1, 3 do
     t.label = HDG.Text(t, "GlueFontNormalSmall", "CENTER", t, "CENTER", 0, 0);
     t:SetScript("OnClick", function()
         activeTab = i;
+        selected = nil;
         Redraw();
     end);
     tabs[i] = t;
@@ -124,7 +130,17 @@ local searchHint = HDG.Text(search, "GlueFontDisableSmall", "LEFT", search, "LEF
 -- Tentyz radek slouzi i jako mezititulek (bez ramecku, zlaty text).
 local rows = {};
 for i = 1, ROWS do
-    local r = HDG.Slot("HdLobbyRow"..i, panel, LIST_W, 32);
+    local r = CreateFrame("Button", "HdLobbyRow"..i, panel);
+    r:SetWidth(LIST_W);
+    r:SetHeight(32);
+    r:SetBackdrop(HDG.SLOT_BACKDROP);
+    HDG.SlotColors(r, false);
+    r:SetScript("OnClick", function(self)
+        if ( self.key ) then
+            selected = selected ~= self.key and self.key or nil;
+            Redraw();
+        end
+    end);
     r:SetPoint("TOPLEFT", panel, "TOPLEFT", 20, -112 - (i - 1) * 34);
     r.a = HDG.Text(r, "GlueFontHighlightSmall", "LEFT", r, "LEFT", 10, 0);
     r.b = HDG.Text(r, "GlueFontHighlightSmall", "LEFT", r, "LEFT", 230, 0);
@@ -168,6 +184,7 @@ ask:SetFrameStrata("FULLSCREEN_DIALOG");
 ask:EnableMouse(true);
 ask:Hide();
 Opaque(ask);
+HDG.Dim(ask);
 local _, askTitle = HDG.Header(ask, "", 240);
 local askText = HDG.Text(ask, "GlueFontHighlight", "TOP", ask, "TOP", 0, -56);
 askText:SetWidth(390);
@@ -287,9 +304,18 @@ local function MineItems(L)
     return items, #items;
 end
 
+-- Pratele prvni, v obou skupinach podle abecedy.
+local function OnlineOrder(a, b)
+    if ( a.friend ~= b.friend ) then return a.friend; end
+    return string.lower(a.name) < string.lower(b.name);
+end
+
 local function OnlineItems(L, needle)
     local items = {};
-    for _, e in ipairs(L.online) do
+    local list = {};
+    for _, e in ipairs(L.online) do table.insert(list, e); end
+    table.sort(list, OnlineOrder);
+    for _, e in ipairs(list) do
         if ( Matches(needle, e.name, e.hero) ) then
             local state, color = StateText(e);
             local action;
@@ -300,7 +326,8 @@ local function OnlineItems(L, needle)
             else
                 action = { text = "Pozvat", command = "I;"..e.name };
             end
-            table.insert(items, { a = e.name, b = HeroText(e), c = state, color = color, actions = { action } });
+            table.insert(items, { a = e.name..( e.friend and "  (pritel)" or "" ), b = HeroText(e), c = state, color = color,
+                                  actions = { action }, key = e.name, friend = e.friend });
         end
     end
     return items, #L.online;
@@ -360,14 +387,6 @@ Redraw = function()
         end
     end
 
-    if ( L.lobby > 0 ) then
-        mineButton:SetText("Odejit z lobby");
-        mineButton:SetScript("OnClick", function() Send("L"); end);
-    else
-        mineButton:SetText("Zalozit lobby");
-        mineButton:SetScript("OnClick", function() Send("N"); end);
-    end
-
     local needle = string.lower(search:GetText() or "");
     shownNeedle = needle;
     local items, total, empty;
@@ -396,8 +415,40 @@ Redraw = function()
         end
     end
 
+    -- Tlacitko vlevo dole: na zalozce Hraci online pratele (pro vybraneho hrace), jinde lobby.
+    local picked;
+    if ( activeTab == TAB_ONLINE ) then
+        for _, e in ipairs(items) do
+            if ( e.key == selected ) then picked = e; end
+        end
+        if ( not picked ) then selected = nil; end
+        if ( picked and picked.friend ) then
+            mineButton:SetText("Odebrat z pratel");
+            mineButton:SetScript("OnClick", function() Send("U;"..picked.key); end);
+            mineButton:Enable();
+        elseif ( picked ) then
+            mineButton:SetText("Pridat do pratel");
+            mineButton:SetScript("OnClick", function() Send("F;"..picked.key); end);
+            mineButton:Enable();
+        else
+            mineButton:SetText("Pridat do pratel");
+            mineButton:SetScript("OnClick", function() end);
+            mineButton:Disable();
+        end
+    else
+        mineButton:Enable();
+        if ( L.lobby > 0 ) then
+            mineButton:SetText("Odejit z lobby");
+            mineButton:SetScript("OnClick", function() Send("L"); end);
+        else
+            mineButton:SetText("Zalozit lobby");
+            mineButton:SetScript("OnClick", function() Send("N"); end);
+        end
+    end
+
     for i = 1, ROWS do
         local r, e = rows[i], items[i];
+        rows[i].key = e and activeTab == TAB_ONLINE and e.key or nil;
         if ( not e ) then
             r:Hide();
         elseif ( e.header ) then
@@ -411,9 +462,13 @@ Redraw = function()
             SetButton(r.buttons[2]);
             r:Show();
         else
-            HDG.SlotColors(r, false);
+            HDG.SlotColors(r, picked == e);
             r.a:SetText(e.a);
-            r.a:SetTextColor(1, 1, 1);
+            if ( e.friend ) then
+                r.a:SetTextColor(GOLD[1], GOLD[2], GOLD[3]);
+            else
+                r.a:SetTextColor(1, 1, 1);
+            end
             r.b:SetText(e.b or "");
             r.c:SetText(e.c or "");
             local c = e.color or STATE_COLOR[1];
@@ -425,6 +480,8 @@ Redraw = function()
     end
     if ( #items > ROWS ) then
         moreText:SetText("a dalsich "..( #items - ROWS )..( activeTab == TAB_MINE and "" or ", zpresni hledani" ));
+    elseif ( activeTab == TAB_ONLINE and #items > 0 and not picked ) then
+        moreText:SetText("Kliknutim vyber hrace; tlacitkem vlevo dole ho pridas do pratel.");
     else
         moreText:SetText("");
     end
@@ -465,7 +522,8 @@ dataFrame:SetScript("OnEvent", function(self, event, line)
         table.insert(incoming.lobbies, { id = tonumber(f[2]) or 0, leader = f[3] or "?", count = f[4] or "?", mark = tonumber(f[5]) or 0 });
     elseif ( kind == "LO" ) then
         table.insert(incoming.online, { name = f[2] or "?", hero = f[3], class = tonumber(f[4]) or 0,
-                                        lobby = tonumber(f[5]) or 0, state = tonumber(f[6]) or 0, invited = f[7] == "1" });
+                                        lobby = tonumber(f[5]) or 0, state = tonumber(f[6]) or 0, invited = f[7] == "1",
+                                        friend = f[8] == "1" });
     elseif ( kind == "LN" ) then
         noticeText:SetText(f[2] or "");
         noticeFor = 8;

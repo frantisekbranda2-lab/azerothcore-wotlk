@@ -14,6 +14,7 @@ Hud.lua
 Character.lua
 Layout.lua
 Chat.lua
+Social.lua
 Spellbook.lua
 Unit.lua
 Blizzard.lua

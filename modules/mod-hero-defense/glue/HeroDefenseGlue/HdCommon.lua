@@ -284,3 +284,37 @@ end
 function HDG.ClassInfo(file)
     return HDG.CLASS[strupper(file or "")];
 end
+
+-- Ztmaveni pod aktivnim oknem: okno menu (panel ve vrstve DIALOG) dostane pod sebe pres celou
+-- obrazovku lehce pruhlednou cernou plochu, aby vystoupilo z pozadi. Plocha lezi o vrstvu niz
+-- nez okno, je videt jen s nim (hlida ji OnUpdate, okna si skripty OnShow nastavuji sama)
+-- a nepousti kliknuti na menu pod sebou; s onOutside kliknuti mimo okno zavola tuto funkci
+-- (zavreni okna). Volat az po SetFrameStrata okna.
+local DIM_ALPHA = 0.45;
+local DIM_STRATA = { DIALOG = "HIGH", FULLSCREEN_DIALOG = "FULLSCREEN" };
+local dims = {};
+function HDG.Dim(f, onOutside)
+    local d = CreateFrame("Button", nil, f:GetParent());
+    d:SetFrameStrata(DIM_STRATA[f:GetFrameStrata()] or "HIGH");
+    d:SetAllPoints(GlueParent);
+    d:EnableMouse(true);
+    local t = d:CreateTexture(nil, "BACKGROUND");
+    t:SetTexture(HDG.WHITE);
+    t:SetVertexColor(0, 0, 0, DIM_ALPHA);
+    t:SetAllPoints(d);
+    if ( onOutside ) then d:SetScript("OnClick", onOutside); end
+    d:Hide();
+    table.insert(dims, { f = f, d = d });
+    return d;
+end
+
+local dimDriver = CreateFrame("Frame", "HdgDimDriver", GlueParent);
+dimDriver:SetScript("OnUpdate", function()
+    for _, e in pairs(dims) do
+        if ( e.f:IsVisible() ) then
+            if ( not e.d:IsShown() ) then e.d:Show(); end
+        elseif ( e.d:IsShown() ) then
+            e.d:Hide();
+        end
+    end
+end);

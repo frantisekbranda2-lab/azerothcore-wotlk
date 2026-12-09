@@ -245,3 +245,22 @@
 ! MERCHANT_CLOSED
 ~ 6
 > return "konec scenare"
+
+# ---- okno Hraci ve hre (changelog 47): online, pratele, pozvanka, chat, Social.lua -----------------
+> HDT.take(); HeroDefense_ToggleSocial(); if not HeroDefenseSocial:IsShown() then error("okno Hraci se neotevrelo") end; local sent = HDT.take(); if sent ~= "LB;S" then error("cekal jsem LB;S, prislo " .. sent) end; return sent
+@ LBB;3
+@ LBO;ZDENEK;Zdenda;1;0;2;0;0
+@ LBO;ADAM;Adamek;8;5;2;0;1
+@ LBO;BORIS;;0;0;1;1;0
+@ LBF;ADAM;Adamek;8;5;2;0
+@ LBF;CYRIL;;0;0;0;0
+@ LBE
+> local n = HeroDefenseSocialRow1.name:GetText(); if n ~= "ADAM" then error("pritel ma byt prvni, je " .. tostring(n)) end; return n .. " / " .. HeroDefenseSocialRow2.name:GetText() .. " / " .. HeroDefenseSocialRow3.name:GetText()
+> if HeroDefenseSocialRow1B1:GetText() ~= "Odebrat" or HeroDefenseSocialRow3B1:GetText() ~= "Pritel +" then error("tlacitka pratel: " .. tostring(HeroDefenseSocialRow1B1:GetText()) .. ", " .. tostring(HeroDefenseSocialRow3B1:GetText())) end; return "tlacitka pratel sedi"
+> HeroDefenseSocialRow3B1:GetScript("OnClick")(HeroDefenseSocialRow3B1); local sent = HDT.take(); if sent ~= "LB;F;ZDENEK" then error("cekal jsem LB;F;ZDENEK, prislo " .. sent) end; return sent
+> HeroDefenseSocialRow3B2:GetScript("OnClick")(HeroDefenseSocialRow3B2); local sent = HDT.take(); if sent ~= "LB;I;ZDENEK" then error("cekal jsem LB;I;ZDENEK, prislo " .. sent) end; return sent
+> if HeroDefenseSocialRow2B2:IsEnabled() == 1 then error("pozvany hrac ma mit tlacitko Pozvan vypnute") end; if HeroDefenseSocialRow2B3:IsShown() then error("hrac v menu nema mit Chat") end; return "pozvany a v menu sedi"
+> HeroDefenseSocialTab2:GetScript("OnClick")(HeroDefenseSocialTab2); local a, b = HeroDefenseSocialRow1.name:GetText(), HeroDefenseSocialRow2.name:GetText(); if a ~= "ADAM" or b ~= "CYRIL" then error("pratele: " .. tostring(a) .. ", " .. tostring(b)) end; return a .. " / " .. b
+> HeroDefenseSocialRow2B1:GetScript("OnClick")(HeroDefenseSocialRow2B1); local sent = HDT.take(); if sent ~= "LB;U;CYRIL" then error("cekal jsem LB;U;CYRIL, prislo " .. sent) end; return sent
+> HeroDefenseSocialAdd:SetText("Dana"); HeroDefenseSocialAddButton:GetScript("OnClick")(HeroDefenseSocialAddButton); local sent = HDT.take(); if sent ~= "LB;F;Dana" then error("cekal jsem LB;F;Dana, prislo " .. sent) end; return sent
+> HeroDefense_ToggleSocial(); if HeroDefenseSocial:IsShown() then error("okno Hraci se nezavrelo") end; return "zavreno"

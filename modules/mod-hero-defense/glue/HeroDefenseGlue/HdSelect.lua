@@ -191,6 +191,7 @@ local soon = HDG.Panel("HdSoonPanel", root, 440, 230);
 soon:SetPoint("CENTER", root, "CENTER", 0, 0);
 soon:SetFrameStrata("DIALOG");
 soon:Hide();
+HDG.Dim(soon, function() soon:Hide(); end);
 local _, soonTitle = HDG.Header(soon, "", 280);
 local soonText = HDG.Text(soon, "GlueFontHighlight", "TOP", soon, "TOP", 0, -56);
 soonText:SetWidth(380);
@@ -211,6 +212,7 @@ local board = HDG.Panel("HdBoardPanel", root, 560, 470);
 board:SetPoint("CENTER", root, "CENTER", 0, 10);
 board:SetFrameStrata("DIALOG");
 board:Hide();
+HDG.Dim(board, function() board:Hide(); end);
 HDG.Header(board, "Zebricek", 260);
 
 -- Sloupce: poradi, hrdina, class, her, vyher, nejvyssi vlna.

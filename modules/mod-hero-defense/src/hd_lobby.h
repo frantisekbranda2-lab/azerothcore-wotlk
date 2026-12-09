@@ -19,6 +19,8 @@
  *   K;ucet         vlastnik: vyradit clena
  *   L              odejit z lobby
  *   H;jmeno        hrdina vybrany v menu (ukazuje se ostatnim)
+ *   F;ucet         pridat ucet do pratel (changelog 47; pratelstvi je jednostranne, tabulka hd_friends)
+ *   U;ucet         odebrat ucet z pratel
  *
  * Stav pro menu, radky SMSG_DBLOOKUP (udalost Lua HD_GLUE_DATA), posila se jako odpoved na kazdy
  * prikaz z menu; menu se pta prikazem S, protoze klient v menu sam ze site necte:
@@ -28,13 +30,19 @@
  *   LI;lobby;vlastnik;clenu                  pozvanka pro me
  *   LQ;ucet;hrdina;class                     zadost o vstup do meho lobby (jen vlastnikovi)
  *   LL;lobby;vlastnik;clenu;znak             lobby na serveru (znak 1 = zadam o vstup, 2 = mam pozvanku)
- *   LO;ucet;hrdina;class;lobby;stav;znak     hrac online (znak 1 = pozvan do meho lobby)
+ *   LO;ucet;hrdina;class;lobby;stav;znak;pritel   hrac online (znak 1 = pozvan do meho lobby, pritel 0/1)
  *   LN;text                                  hlaska (jednou)
  *   LE                                       konec
  *
  * Hraci ve hre prijdou jen udalosti, radky addonu:
  *   LBI;lobby;vlastnik       pozvanka
  *   LBQ;ucet;hrdina          zadost o vstup do meho lobby
+ *
+ * Okno Hraci ve hre (addon Social.lua) se pta prikazem S; na prikazy S, I, F a U ze hry prijde:
+ *   LBB;moje lobby                                zacatek
+ *   LBO;ucet;hrdina;class;lobby;stav;znak;pritel  hrac online (jako LO)
+ *   LBF;ucet;hrdina;class;lobby;stav;znak         pritel, i odpojeny (stav 0, bez hrdiny)
+ *   LBE                                           konec
  */
 
 #ifndef HD_LOBBY_H
