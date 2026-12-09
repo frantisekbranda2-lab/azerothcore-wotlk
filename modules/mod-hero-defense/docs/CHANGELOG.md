@@ -3,6 +3,45 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 10. 12. 2026 (59) – František: Odhlásit v menu, okna a ovládací prvky WoW v našem vzhledu
+
+- **Tlačítko „Konec“ v hlavním menu je „Odhlasit“.** V prohlížeči dřív nedělalo nic (klient tam
+  nemá co ukončit). Teď odhlásí stránku a vrátí hráče na její přihlášení; totéž udělá „Exit Game“
+  v nabídce Esc ve hře. Klient na Windows se odpojí od serveru a vrátí se na přihlašovací
+  obrazovku (tam je dál „Konec“).
+  - Klient v prohlížeči při každém ukončení zavolá `window.__benilla_quit` stránky
+    (`hero_defense.rs`, `web/index.html`): `POST /api/logout` a nové načtení stránky.
+- **Okna WoW ve hře, která ještě neměla náš vzhled:** nastavení grafiky, zvuku a rozhraní
+  (ve 3.3.5a se jmenují jinak než v 1.12, proto zůstala původní), nastavení chatu, výběr barvy,
+  rozbalovací nabídky (pravé tlačítko, pole v nastavení), nabídky chatu, další tooltipy, hod
+  o kořist, dělení hromádky, obchod mezi hráči, náhled vybavení (`Blizzard.lua`).
+- **Ovládací prvky** v oknech už nejsou obrázky z WoW: zaškrtávátka, posuvníky, rolovací lišty,
+  rozbalovací pole, textová pole a malé šipky mají plochý tmavý podklad s matně zlatým rámem
+  (`SkinControls.lua`). Kreslí se jen plnými plochami, žádný obrázek nepotřebují: zaškrtnutí je
+  zlatý čtvereček, šipka trojúhelník z proužků. Okna se, dokud jsou vidět, jednou za vteřinu
+  projdou znovu, aby se převlékly i prvky vzniklé až po otevření.
+- Červená tlačítka potvrzovacích oken (Yes / No) mají náš vzhled a modré zvýraznění vybrané
+  kategorie v nastavení je zlaté.
+- **Menu před hrou:** nastavení grafiky a zvuku, jeho rozcestník, hlášky a potvrzení (okno
+  „Connecting“) a rozbalovací nabídky mají naše panely, tlačítka a ovládací prvky
+  (`glue/HeroDefenseGlue/HdOptions.lua`, `HdControls.lua` je kopie `SkinControls.lua`).
+- Nové soubory menu a addonu jsou v zásobě klienta v prohlížeči (`web/zasoba.txt`).
+- **Zůstává z WoW:** mapa světa (M), sloty předmětů, záložky a pole chatu, ikony v liště.
+
+### Zkoušeno a nezkoušeno
+
+Zkouška addonu bez okna prochází (235 kroků, 0 chyb). Na snímcích z klienta na Windows
+(místní server) zkontrolováno: v menu tlačítko Odhlasit, rozcestník nastavení, okna Video
+a Sound, potvrzovací okno; ve hře nabídka Esc, okna Video, Sound, Interface a nastavení chatu,
+potvrzovací okno, dělení hromádky, rozbalovací nabídka, výběr barvy a tooltip.
+**Nezkoušeno:** klient v prohlížeči (odhlášení stránky tlačítkem Odhlasit a „Exit Game“), kliknutí
+na Odhlasit v klientovi na Windows, hod o kořist, obchod mezi hráči a náhled vybavení.
+
+### Co udělat po stažení
+
+Klient v prohlížeči je potřeba znovu sestavit (`web/build.sh play`); klientovi na Windows stačí
+nový addon a menu, odhlášení stránky se ho netýká.
+
 ## 9. 12. 2026 (57) – František: Bez přihlašovací obrazovky WoW v prohlížeči, stránka jen pod svým jménem
 
 - **Hráč v prohlížeči už nevidí přihlašovací obrazovku WoW.** Přihlásí se na stránce, klient se

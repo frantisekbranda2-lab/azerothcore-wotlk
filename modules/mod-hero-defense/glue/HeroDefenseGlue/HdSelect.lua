@@ -1,6 +1,6 @@
 -- Hero Defense: hlavni menu a vyber hrdiny (obrazovka vyberu postavy, po prihlaseni).
 -- Uprostred zustava 3D model vybraneho hrdiny. Vlevo bud menu (Lobby, Hrdinove,
--- Permanentni talenty, Zebricek, Nastaveni, Konec), nebo seznam hrdinu. Vpravo vybrany
+-- Permanentni talenty, Zebricek, Nastaveni, Odhlasit), nebo seznam hrdinu. Vpravo vybrany
 -- hrdina a statistiky. Statistiky a permanentni talenty zatim neposila server, ukazuji "-".
 
 HdSelect = { mode = "menu" };
@@ -111,7 +111,7 @@ local boardButton = MenuButton("HdMenuBoard", "Zebricek", -178);
 local optionsButton = MenuButton("HdMenuOptions", "Nastaveni", -224);
 -- Encyklopedie (HdWiki.lua, changelog 50) az pod ostatnimi, at se tlacitka nad ni neposouvaji.
 local wikiButton = MenuButton("HdMenuWiki", "Encyklopedie", -270);
-local quitButton = HDG.Button("HdMenuQuit", menu, "Konec", 220, 40);
+local quitButton = HDG.Button("HdMenuQuit", menu, "Odhlasit", 220, 40);
 quitButton:SetPoint("BOTTOM", menu, "BOTTOM", 0, 22);
 HDG.Divider(menu, 240, "BOTTOM", quitButton, "TOP", 0, 2);
 
@@ -440,7 +440,20 @@ optionsButton:SetScript("OnClick", function()
         ShowSoon("Nastaveni", "Nastaveni se v menu nepodarilo otevrit. Grafika a zvuk jdou nastavit ve hre (Esc).");
     end
 end);
-quitButton:SetScript("OnClick", function() QuitGame(); end);
+-- Odhlasit. Klient v prohlizeci (prihlasil se sam uctem ze stranky, CVar hdAutoLogin): QuitGame,
+-- ktery tam odhlasi stranku a vrati hrace na jeji prihlaseni (klient hero_defense.rs,
+-- web/index.html). Klient na Windows: odpojit od serveru a zpet na prihlasovaci obrazovku, kde je
+-- i Konec.
+quitButton:SetScript("OnClick", function()
+    if ( HeroDefense_GetCVar and HeroDefense_GetCVar("hdAutoLogin") == "1" ) then
+        QuitGame();
+    elseif ( CharacterSelect_Exit ) then
+        CharacterSelect_Exit();
+    else
+        DisconnectFromServer();
+        SetGlueScreen("login");
+    end
+end);
 
 -- ---- napojeni na puvodni obrazovku ----------------------------------------------------
 

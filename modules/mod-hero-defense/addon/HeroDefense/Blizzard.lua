@@ -4,8 +4,9 @@
 -- portret) a misto ni se nakresli panel jako nase okna: na celou plochu okna (okna s backdropem),
 -- na pevnou oblast (okna 384 x 512 s pruhlednymi okraji: kniha kouzel, obchod, rozhovor) nebo na
 -- oblast podle obsahu (batoh, loot, nastaveni rozhrani; prepocitava se). Nadpis jde na stitek,
--- krizek do rohu, tlacitka sablony UIPanelButtonTemplate a zalozky dostanou nas styl. Ovladani
--- (zaskrtavatka, posuvniky, rolovani, sloty predmetu) zustava z WoW. Logika oken je porad z WoW.
+-- krizek do rohu, tlacitka sablony UIPanelButtonTemplate a zalozky dostanou nas styl, ovladaci
+-- prvky (zaskrtavatka, posuvniky, rolovaci listy, rozbalovaci pole) take (SkinControls.lua). Sloty
+-- predmetu zustavaji z WoW. Logika oken je porad z WoW.
 -- Okna nactena az na pozadani (klavesy, makra) se predelaji pri ADDON_LOADED.
 
 -- Grafika oken, ktera se schova (cesta textury obsahuje nektery z textu).
@@ -13,7 +14,8 @@ local ART = {
     "DialogFrame\\UI%-DialogBox", "Tooltips\\UI%-Tooltip", "ContainerFrame\\UI%-Bag", "Spellbook\\UI%-Spellbook",
     "Spellbook\\Spellbook%-Icon", "MerchantFrame\\UI%-", "LootFrame\\UI%-LootPanel", "TargetingFrame\\TargetDead",
     "QuestFrame\\UI%-Quest", "OptionsFrame\\UIOptionsFrame", "KeyBindingFrame\\", "MacroFrame\\",
-    "PaperDollInfoFrame\\", "HelpFrame\\", "BankFrame\\",
+    "PaperDollInfoFrame\\", "HelpFrame\\", "BankFrame\\", "MoneyFrame\\UI%-MoneyFrame", "TradeFrame\\UI%-TradeFrame%-[TB]o",
+    "ReadyCheckFrame",
 }
 
 local function IsArt(path)
@@ -40,7 +42,7 @@ local function HideArt(f, extra)
 end
 
 -- Tlacitka a zalozky v okne (i hloubeji): sablona UIPanelButtonTemplate, krizek, zalozky.
-local function SkinButtons(f, skipClose)
+local function SkinButtons(f, skipClose, lists)
     local kids = { f:GetChildren() }
     for _, c in pairs(kids) do
         local t = c:GetObjectType()
@@ -52,22 +54,44 @@ local function SkinButtons(f, skipClose)
             local path = nt and nt:GetTexture() or ""
             if string.find(midTex, "Tab") or string.find(path, "Tab") then
                 HeroDefense_SkinTab(c)
-            elseif string.find(path, "UI%-Panel%-Button") then
+            elseif string.find(path, "UI%-Panel%-Button") or string.find(path, "UI%-DialogBox%-Button") then
                 HeroDefense_SkinButton(c)
-            elseif string.find(path, "UI%-Panel%-MinimizeButton") and c ~= skipClose then
+            elseif string.find(path, "UI%-Panel%-MinimizeButton") and c ~= skipClose and not c.hdButton then
                 HeroDefense_SkinClose(c)
+            elseif lists and not c.hdTint then
+                -- Radek seznamu kategorii nastaveni: modre zvyrazneni WoW do zlata.
+                local h = c.GetHighlightTexture and c:GetHighlightTexture()
+                local hp = h and h:GetTexture()
+                if type(hp) == "string" and string.find(hp, "Highlight") then
+                    c.hdTint = true
+                    h:SetVertexColor(0.85, 0.6, 0.25)
+                end
             end
         end
-        SkinButtons(c, skipClose)
+        SkinButtons(c, skipClose, lists)
     end
 end
 
 -- Vnitrni ramecky (skupiny v nastaveni: backdrop s ramem tooltipu) jako tmave vnitrni panely.
+-- Ve 3.3.5a maji seznamy kategorii nastaveni ram tooltipu jako vlastni textury (ne backdrop).
+local function TooltipRing(c)
+    local bd = c.GetBackdrop and c:GetBackdrop()
+    if type(bd) == "table" and bd.edgeFile and string.find(bd.edgeFile, "Tooltip") then return true end
+    local regions = { c:GetRegions() }
+    for _, r in pairs(regions) do
+        if r:GetObjectType() == "Texture" then
+            local p = r:GetTexture()
+            if type(p) == "string" and string.find(p, "UI%-Tooltip%-Border") then return true end
+        end
+    end
+    return false
+end
+
 local function SkinBoxes(f)
     local kids = { f:GetChildren() }
     for _, c in pairs(kids) do
-        local bd = c.GetBackdrop and c:GetBackdrop()
-        if type(bd) == "table" and bd.edgeFile and string.find(bd.edgeFile, "Tooltip") then
+        if not c.hdSkin and not c.hdBlizzard and TooltipRing(c) then
+            HideArt(c)
             HeroDefense_Skin(c, { shadow = false, glow = false })
         end
         SkinBoxes(c)
@@ -83,6 +107,7 @@ local function Area(f, l, t, r, b)
 end
 
 local fits = {}     -- okna s oblasti podle obsahu
+local windows = {}  -- predelana okna: dokud jsou videt, doplnuji se prvky vznikle pozdeji
 
 -- Oblast podle obsahu: obdelnik pres vybrane deti (i skryte, maji polohu) + okraj.
 local function Fit(e)
@@ -152,8 +177,19 @@ local function SkinWindow(name, spec)
             close:SetPoint("TOPRIGHT", area or f, "TOPRIGHT", -6, -6)
         end
     end
-    SkinButtons(f, close)
+    SkinButtons(f, close, spec.lists)
     SkinBoxes(f)
+    HeroDefense_SkinControls(f)
+    table.insert(windows, { f = f, close = close, lists = spec.lists })
+end
+
+-- Plovouci nabidka nebo bublina: jen panel bez zare (ram a podklad tooltipu pryc).
+local function Flat(name)
+    local f = getglobal(name)
+    if not f or f.hdBlizzard then return end
+    f.hdBlizzard = true
+    HideArt(f)
+    HeroDefense_Skin(f, { glow = false })
 end
 
 -- Nadpis pod bannerem dialogu (FontString kotveny k texture <jmeno>Header).
@@ -185,8 +221,16 @@ local function Dialog(name, extra)
 end
 
 local function SkinAll()
-    -- Menu (Esc) a nastaveni.
+    -- Menu (Esc) a nastaveni. Ve 3.3.5a: grafika, zvuk, rozhrani, chat; pod nimi nazvy z 1.12.
     Dialog("GameMenuFrame")
+    Dialog("VideoOptionsFrame", { lists = true })
+    Dialog("AudioOptionsFrame", { lists = true })
+    Dialog("InterfaceOptionsFrame", { lists = true })
+    Dialog("ChatConfigFrame", { lists = true })
+    Dialog("ColorPickerFrame")
+    Dialog("OpacityFrame")
+    Dialog("BasicScriptErrors")
+    Dialog("AddFriendFrame")
     Dialog("OptionsFrame")
     Dialog("SoundOptionsFrame")
     SkinWindow("UIOptionsFrame", {
@@ -206,13 +250,29 @@ local function SkinAll()
         SkinWindow("StaticPopup" .. i, { glow = false })
     end
     -- Tooltipy.
-    for _, t in pairs({ "GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2", "WorldMapTooltip" }) do
-        if getglobal(t) and not getglobal(t).hdBlizzard then
-            getglobal(t).hdBlizzard = true
-            HideArt(getglobal(t))
-            HeroDefense_Skin(getglobal(t), { glow = false })
-        end
+    for _, t in pairs({ "GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2", "ShoppingTooltip3",
+                        "ItemRefShoppingTooltip1", "ItemRefShoppingTooltip2", "ItemRefShoppingTooltip3",
+                        "WorldMapTooltip", "SmallTextTooltip", "ConsolidatedBuffsTooltip", "PartyMemberBuffTooltip",
+                        "FriendsTooltip" }) do
+        Flat(t)
     end
+    -- Rozbalovaci nabidky (prave tlacitko, pole v nastaveni) a nabidky chatu.
+    for i = 1, 3 do
+        Flat("DropDownList" .. i .. "Backdrop")
+        Flat("DropDownList" .. i .. "MenuBackdrop")
+    end
+    for _, t in pairs({ "ChatMenu", "EmoteMenu", "LanguageMenu", "VoiceMacroMenu", "AutoCompleteBox" }) do
+        Flat(t)
+    end
+    -- Hod o korist (bossove): bez zlateho draka a rohu.
+    for i = 1, 4 do
+        SkinWindow("GroupLootFrame" .. i, { glow = false })
+    end
+    -- Deleni hromadky a vyber minci: maly panel pres obrazek s policky.
+    SkinWindow("StackSplitFrame", { insets = { 6, 6, 6, 8 }, glow = false })
+    SkinWindow("CoinPickupFrame", { insets = { 6, 6, 6, 8 }, glow = false })
+    -- Kontrola pripravenosti (vede ji vudce skupiny).
+    SkinWindow("ReadyCheckListenerFrame", { insets = { 40, 4, 4, 4 }, glow = false })
     -- Batohy.
     for i = 1, 12 do
         local n = "ContainerFrame" .. i
@@ -236,6 +296,9 @@ local function SkinAll()
         insets = PANEL, title = "GossipFrameNpcNameText", close = "GossipFrameCloseButton",
         sweep = { "GossipFrameGreetingPanel" },
     })
+    -- Obchod mezi hraci a nahled vybaveni (Ctrl + klik na predmet).
+    SkinWindow("TradeFrame", { insets = PANEL, close = "TradeFrameCloseButton" })
+    SkinWindow("DressUpFrame", { insets = PANEL, title = "DressUpFrameTitleText", close = "DressUpFrameCloseButton" })
     -- Loot: oblast podle tlacitek predmetu a krizku (krizek zustava, je v rohu podkladu).
     SkinWindow("LootFrame", {
         close = "LootCloseButton", moveClose = false,
@@ -315,13 +378,25 @@ events:SetScript("OnEvent", function()
 end)
 
 -- Oblasti podle obsahu se prepocitaji (batoh meni velikost, nastaveni zalozky).
-local elapsed = 0
+local elapsed, sweep = 0, 0
 events:SetScript("OnUpdate", function()
     elapsed = elapsed + arg1
     if elapsed < 0.2 then return end
+    sweep = sweep + elapsed
     elapsed = 0
     for _, e in pairs(fits) do
         if e.f:IsVisible() then Fit(e) end
+    end
+    -- Prvky, ktere okno vyrobi az po otevreni (zaskrtavatka nastaveni chatu, panely doplnku):
+    -- viditelna okna se jednou za vterinu projdou znovu, hotove prvky se preskoci.
+    if sweep < 1 then return end
+    sweep = 0
+    for _, w in pairs(windows) do
+        if w.f:IsVisible() then
+            SkinButtons(w.f, w.close, w.lists)
+            SkinBoxes(w.f)
+            HeroDefense_SkinControls(w.f)
+        end
     end
 end)
 

@@ -6,6 +6,7 @@
 ## Version: 0.1
 ## SavedVariables: HeroDefenseDB
 Skin.lua
+SkinControls.lua
 HeroDefense.lua
 Lobby.lua
 LobbyAsk.lua

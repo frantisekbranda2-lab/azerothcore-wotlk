@@ -1,6 +1,8 @@
 ## Title: Argent Stand - menu
 ## Notes: Hlavni menu, vyber a tvorba hrdiny. Vrstva nad puvodnim GlueXML, nacita ji nas klient Benilla (HD_GLUE nebo core/glue).
 HdCommon.lua
+HdControls.lua
+HdOptions.lua
 HdLogin.lua
 HdCreate.lua
 HdSelect.lua
