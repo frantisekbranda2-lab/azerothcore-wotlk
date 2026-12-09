@@ -352,6 +352,10 @@ namespace
             // Kazda hra je nova instance (changelog 45): omezeni WoW na 5 novych instanci za hodinu
             // by hrace po pate hre nepustilo do dalsi.
             sWorld->setIntConfig(CONFIG_MAX_INSTANCES_PER_HOUR, 1000000);
+            // Sepot (chat z okna Hraci) musi dojit i hraci s pravy spravce hry: jadro jim ho ve
+            // vychozim stavu (GM.WhisperingTo = 2, posledni ulozeny stav) nedorucuje a odesilateli
+            // napise, ze takovy hrac nehraje. 1 = pri kazdem prihlaseni sepot prijima.
+            sWorld->setIntConfig(CONFIG_GM_WHISPERING_TO, 1);
         }
 
         // Spolecny svet u hradu neni (changelog 45): mapa hradu je instance, kterou jadro nahraje

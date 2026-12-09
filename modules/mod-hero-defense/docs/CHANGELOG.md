@@ -3,6 +3,25 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 9. 12. 2026 (49) – František: Oprava – šepot dojde i hráči s právy správce hry
+
+Šepot (tlačítko Chat v okně Hráči nebo `/w`) hráči v jiném lobby končil hláškou, že takový
+hráč nehraje. Nebylo to jiným lobby: jádro ve výchozím nastavení (`GM.WhisperingTo = 2`)
+nedoručuje šepot účtům s právy správce hry a odesílateli napíše, že hráč není online. Modul
+teď při startu nastaví, že tyto účty šepot při každém přihlášení přijímají
+(`hd_core_bridge.cpp`). Hráč, který je přihlášený už při nasazení, se musí přihlásit znovu
+(nasazení server stejně pouští znovu).
+
+### Co udělat po stažení
+
+Přeložit server.
+
+### Co zkoušet
+
+- Šepot hráči s právy správce hry, i z jiného lobby.
+- Sonda `hd_lobby_probe` má na to kontrolu (38 kontrol): na serveru před opravou neprošla,
+  po opravě ano (9. 12. 2026, místní server).
+
 ## 9. 12. 2026 (48) – František: Spustit klienta.bat pouští klienta, který umí instance
 
 Klient pro Windows ze složky `benilla-wotlk` (větev `hero-defense` klienta) neumí instance her
