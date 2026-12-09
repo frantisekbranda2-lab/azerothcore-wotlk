@@ -8,6 +8,21 @@ Nástroje v této složce z plné instalace udělají kopii jen s tím (asi 1,5 
 Zmenšený klient obsahuje data Blizzardu: do gitu nepatří, předává se mimo něj (kopie složky).
 Hráčům se dává v balíčku spolu s hrou: `Pripravit balicek.bat` (`tools/prostredi`, changelog 11).
 
+## Stav: balíček pro Windows je neaktuální (od 9. 12. 2026, changelog 51)
+
+Changelog 51 přidal goblinský tank (vzhled 26403), jehož model ve starším zmenšeném klientovi
+není. Proti stavu ze 7. 12. 2026 se změnil jediný archiv, `Data\lichking.MPQ`.
+
+- **Hosting (klient v prohlížeči): aktuální.** Archiv je vyměněný, původní leží vedle jako
+  `lichking.MPQ.stare`.
+- **`klient\WoW` a balíček pro hráče (`balicek\HeroDefense_WotLK.exe`): neaktuální.** Hráč s tímto
+  klientem neuvidí správně goblinský tank na závodišti; všechno ostatní funguje.
+- Nový zmenšený klient leží v `klient\WoW_51`. Náprava: vyměnit v `klient\WoW` soubor
+  `Data\lichking.MPQ` za ten z `klient\WoW_51` (nebo složku nahradit celou) a znovu pustit
+  `Pripravit balicek.bat`. Hráčům, kteří balíček už mají, stačí poslat jen `lichking.MPQ`.
+
+Až bude balíček znovu vyrobený, tento oddíl smazat.
+
 ## Výroba
 
 Na Windows v pracovní složce: `Zmensit klienta.bat` (z `tools/prostredi`; vezme plnou instalaci

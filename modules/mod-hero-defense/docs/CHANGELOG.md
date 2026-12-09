@@ -3,6 +3,50 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 9. 12. 2026 (52) – František: Tanky – kouzla v běžné liště, střelba a zničení
+
+- **Kouzla tanku jsou v běžné spodní liště** na místech 1 až 3 (jako postoje válečníka), fungují
+  i klávesami lišty. Panel „Tank“ s tlačítky Vpřed a Vystoupit z changelogu 51 je pryč.
+  1. **Speed Boost** – zrychlení na dvojnásobek na 5 s.
+  2. **Cannon** – střela, 4 s cooldown.
+  3. **Eject All Passengers** – vystoupit.
+- **Střelba** zasahuje jen druhý tank: nejbližší tank v kuželu 90° před střelcem do 60 yd.
+  Na nic jiného (hráče, závodníky, vlastní tank) nepůsobí. Zásah ubere **25 % plných životů**
+  (`HD_TANK_SHOT_PCT` v `hd_raceway.cpp`), čtvrtý zásah tank zničí.
+- **Zničený tank** vysadí řidiče, po 2 s zmizí a **15 s po zničení** se na svém místě objeví nový.
+- Životy tanku se samy nedoplňují. Opuštěný poškozený tank, který stojí na svém místě, se opraví
+  20 s po posledním zásahu; tank opuštěný jinde se jako dřív po 20 s vrátí na místo (celý).
+
+### Jak to funguje
+
+- Střela je kouzlo 34154 Cannon (tonky z Darkmoon Faire; ve světě ho žádný tvor nepoužívá): míří
+  kuželem před sebe a cíle bere podle podmínek, tedy bez označování cíle. `hd_31_tank_strelba.sql`
+  mu nastavuje podmínky (jen šablony 91000 a 91001), kužel 90° (`spell_cone`) a skript
+  `spell_hd_tank_cannon`; ten vybere nejbližší cizí tank, zruší poškození kouzla a ubere pevný díl
+  životů bez boje a bez odměny za zabití. Dostřel 60 yd místo 20 yd nastavuje `HdTankSpells`
+  v paměti serveru při načtení kouzel.
+- Vystoupení je kouzlo 50630, které jádro už umí (`spell_gen_eject_all_passengers`).
+- Šablony tanků mají `RegenHealth = 0` a spawny `curhealth` nad maximem (tvor bez doplňování
+  životů se jinak načte s 1 životem).
+- Addon `Tank.lua` už jen vypíná výměnu spodní lišty za lištu vozidel WoW
+  (`MainMenuBar_ToVehicleArt`): kouzla vozidla pak WoW sám ukáže v druhé sadě tlačítek
+  (`BonusActionButton`), kterou `Layout.lua` drží na místě kouzel hrdiny.
+
+### Zkoušeno
+
+Místně na snímcích jednoho klienta: kouzla v liště po nástupu a původní lišta po výstupu, Speed
+Boost, čtyři zásahy (80 130 → 60 097 → 40 064 → 20 031 → zničen), zmizení a nový tank na místě
+16 až 17 s po zničení, oprava opuštěného tanku, střela nezasahuje vlastní tank. Zkouška addonu
+bez okna: 235 kroků bez chyby. Data klienta se nezměnila (zmenšený klient vyšel stejně jako
+u changelogu 51). Nezkoušeno: dva hráči proti sobě (zničení tanku s řidičem), klávesy 1 až 3,
+klient v prohlížeči.
+
+### Soubory
+
+- Server: nové `data/sql/db-world/hd_31_tank_strelba.sql`; upravené `src/hd_raceway.cpp`,
+  `tools/klient/pouziva_hra.json` (dvě kouzla navíc).
+- Addon: přepsaný `Tank.lua`.
+
 ## 9. 12. 2026 (51) – František: Závodiště v lobby – závod a dva tanky k řízení
 
 Na závodní dráze jižně od hradu (u šachovnicového transparentu s tribunami) je před hrou živo.
@@ -38,12 +82,12 @@ po rovince a v okolí, za hranicí hra hráče vrátí k hradu a tank se vrátí
 - Addon `Tank.lua`: panel s tlačítky; „Vpřed“ pouští první kouzlo vozidla (slot akce 121).
   Lištu vozidel WoW schovává, překrývala by okno lobby.
 
-### Před nasazením
+### Data klienta
 
-Tanky používají model, který zmenšený klient zatím nemá (vzhled 26403). `pouziva_hra.json` je
-doplněný; před nasazením je potřeba znovu zmenšit klienta (`zmensit_klienta.js`), pustit
-`zasoba_webu.js` a nová data dát na hosting i hráčům s klientem pro Windows. Bez toho hráč
-se zmenšeným klientem tank neuvidí správně.
+Goblinský tank používá model, který starší zmenšený klient nemá (vzhled 26403). Změnil se jediný
+archiv, `Data\lichking.MPQ`. Na hostingu je vyměněný (klient v prohlížeči je aktuální) a seznam
+stránky `web/zasoba.txt` je doplněný. **Balíček pro Windows a `klient\WoW` zůstávají staré**:
+hráč s nimi neuvidí správně goblinský tank. Stav a nápravu popisuje `tools/klient/CTI_ME.md`.
 
 ### Zkoušeno
 

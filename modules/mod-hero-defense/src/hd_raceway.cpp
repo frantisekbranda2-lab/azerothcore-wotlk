@@ -6,13 +6,20 @@
 #include "hd_compat.h"
 #include "hd_defs.h"
 #include "Creature.h"
+#include "DBCStores.h"
 #include "CreatureAI.h"
 #include "Map.h"
 #include "Player.h"
 #include "ScriptedCreature.h"
+#include "ScriptMgr.h"
+#include "SpellInfo.h"
+#include "SpellScript.h"
+#include "SpellScriptLoader.h"
 #include "Vehicle.h"
 
+#include <algorithm>
 #include <ctime>
+#include <list>
 #include <vector>
 
 using namespace HeroDefense;
@@ -31,6 +38,15 @@ namespace
     // Opusteny tank se po teto dobe vrati na sve misto (kdyz stoji jinde).
     uint32 const HD_TANK_RETURN_MS = 20 * IN_MILLISECONDS;
     float const  HD_TANK_HOME_DIST = 3.0f;
+    // Strela (34154 Cannon) ubere tanku tento dil plnych zivotu: ctvrty zasah ho znici.
+    uint32 const HD_TANK_SHOT_PCT = 25;
+    uint32 const SPELL_HD_TANK_CANNON = 34154;
+    // Dostrel strely: SpellRadius.dbc 48 = 60 yd (kouzlo tonku ma jen 20 yd). Kuzel mireni je 90 stupnu (spell_cone, hd_31_tank_strelba.sql).
+    uint32 const HD_TANK_SHOT_RADIUS = 48;
+    // Zniceny tank po chvili zmizi a novy se objevi na svem miste 15 s po zniceni: 2 s vrak,
+    // 10 s cekani a asi 3 s, nez jadro spawn obnovi (zmereno: s cekanim 15 s to bylo 19 az 20 s).
+    uint32 const HD_TANK_WRECK_MS  = 2 * IN_MILLISECONDS;
+    uint32 const HD_TANK_RESPAWN_S = 10;
 
     bool IsTank(Creature const* pCreature)
     {
@@ -96,14 +112,15 @@ namespace
     /*######
     ## hd_tank - riditelny tank na zavodisti
     ##
-    ## Vozidlo jadra: nastup kliknutim (npc_spellclick_spells), ridi hrac. Skript jen vraci
-    ## opusteny tank na jeho misto.
+    ## Vozidlo jadra: nastup kliknutim (npc_spellclick_spells), ridi hrac. Skript vraci
+    ## opusteny tank na jeho misto a opravuje opusteny tank, ktery na svem miste stoji poskozeny.
     ######*/
     struct hd_tankAI : public ScriptedAI
     {
-        explicit hd_tankAI(Creature* pCreature) : ScriptedAI(pCreature), m_emptyMs(0) {}
+        explicit hd_tankAI(Creature* pCreature) : ScriptedAI(pCreature), m_emptyMs(0), m_lastHealth(0) {}
 
         uint32 m_emptyMs;
+        uint32 m_lastHealth;
 
         void Reset() override { m_emptyMs = 0; }
         void AttackStart(Unit*) override {}
@@ -114,8 +131,12 @@ namespace
         void UpdateAI(uint32 const diff) override
         {
             Vehicle* pKit = me->GetVehicleKit();
-            if (!me->IsAlive() || !pKit || pKit->IsVehicleInUse()
-                || me->GetExactDist(me->GetHomePosition()) < HD_TANK_HOME_DIST)
+            bool const home = me->GetExactDist(me->GetHomePosition()) < HD_TANK_HOME_DIST;
+            // Zasah odpocet nuluje: tank, na ktery se strili, se neopravi uprostred boje.
+            if (me->GetHealth() < m_lastHealth)
+                m_emptyMs = 0;
+            m_lastHealth = me->GetHealth();
+            if (!me->IsAlive() || !pKit || pKit->IsVehicleInUse() || (home && me->IsFullHealth()))
             {
                 m_emptyMs = 0;
                 return;
@@ -124,7 +145,10 @@ namespace
             if (m_emptyMs >= HD_TANK_RETURN_MS)
             {
                 m_emptyMs = 0;
-                me->DespawnOrUnsummon(0ms, 1s);
+                if (home)
+                    me->SetFullHealth();
+                else
+                    me->DespawnOrUnsummon(0ms, 1s);
             }
         }
     };
@@ -133,6 +157,85 @@ namespace
     {
         return new hd_tankAI(pCreature);
     }
+
+    /*######
+    ## spell_hd_tank_cannon - strela tanku (34154 Cannon)
+    ##
+    ## Kouzlo miri kuzelem pred tank a podle podminek (hd_31_tank_strelba.sql) zasahuje jen tanky
+    ## hry. Misto poskozeni kouzla ubere pevny dil plnych zivotu: bez boje, bez odmeny za zabiti.
+    ## Zniceny tank vysadi ridice, zmizi a po HD_TANK_RESPAWN_S se objevi novy na svem miste.
+    ######*/
+    class spell_hd_tank_cannon : public SpellScript
+    {
+        PrepareSpellScript(spell_hd_tank_cannon);
+
+        // Cil: nejblizsi cizi zivy tank v kuzelu. Vlastni tank jadro do kuzele pocita take a kouzlo
+        // smi zasahnout jen jeden cil, bez vyberu by strela obcas "trefila" strelce.
+        void FilterTargets(std::list<WorldObject*>& targets)
+        {
+            Unit* pCaster = GetCaster();
+            WorldObject* pBest = nullptr;
+            for (WorldObject* pObject : targets)
+            {
+                Creature* pCreature = pObject ? pObject->ToCreature() : nullptr;
+                if (!pCreature || pCreature == pCaster || !IsTank(pCreature) || !pCreature->IsAlive())
+                    continue;
+                if (!pBest || pCaster->GetExactDist(pCreature) < pCaster->GetExactDist(pBest))
+                    pBest = pCreature;
+            }
+            targets.clear();
+            if (pBest)
+                targets.push_back(pBest);
+        }
+
+        // Poskozeni kouzla se pocita uz pri vystrelu (strela leti), proto se rusi tady i pri zasahu.
+        void HandleLaunch(SpellEffIndex effIndex)
+        {
+            PreventHitDefaultEffect(effIndex);
+        }
+
+        void HandleHit(SpellEffIndex effIndex)
+        {
+            PreventHitDefaultEffect(effIndex);
+            SetHitDamage(0);
+            Unit* pCaster = GetCaster();
+            Creature* pTarget = GetHitCreature();
+            if (!pCaster || !pTarget || pTarget == pCaster || !IsTank(pTarget) || !pTarget->IsAlive())
+                return;
+
+            // Zaokrouhleno nahoru, at 100 / HD_TANK_SHOT_PCT zasahu tank opravdu znici.
+            uint32 const damage = std::max<uint32>(1, (pTarget->GetMaxHealth() * HD_TANK_SHOT_PCT + 99) / 100);
+            if (pTarget->GetHealth() > damage)
+            {
+                pTarget->SetHealth(pTarget->GetHealth() - damage);
+                return;
+            }
+            if (Vehicle* pKit = pTarget->GetVehicleKit())
+                pKit->RemoveAllPassengers();
+            pTarget->KillSelf();
+            pTarget->DespawnOrUnsummon(Milliseconds(HD_TANK_WRECK_MS), Seconds(HD_TANK_RESPAWN_S));
+        }
+
+        void Register() override
+        {
+            OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_hd_tank_cannon::FilterTargets, EFFECT_0, TARGET_UNIT_CONE_ENTRY);
+            OnEffectLaunchTarget += SpellEffectFn(spell_hd_tank_cannon::HandleLaunch, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+            OnEffectHitTarget += SpellEffectFn(spell_hd_tank_cannon::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+        }
+    };
+
+    // Delsi dostrel strely: uprava v pameti serveru pri nacteni kouzel, jako hd_spells.cpp.
+    class HdTankSpells : public GlobalScript
+    {
+    public:
+        HdTankSpells() : GlobalScript("hd_tank_spells") {}
+
+        void OnLoadSpellCustomAttr(SpellInfo* pSpell) override
+        {
+            if (pSpell && pSpell->Id == SPELL_HD_TANK_CANNON)
+                pSpell->Effects[EFFECT_0].RadiusEntry = sSpellRadiusStore.LookupEntry(HD_TANK_SHOT_RADIUS);
+        }
+    };
 }
 
 void HdRaceway::Hide(Map* pMap)
@@ -166,4 +269,7 @@ void AddSC_hd_raceway()
     newscript->Name = "hd_tank";
     newscript->GetAI = &GetAI_hd_tank;
     newscript->RegisterSelf();
+
+    RegisterSpellScript(spell_hd_tank_cannon);
+    new HdTankSpells();
 }
