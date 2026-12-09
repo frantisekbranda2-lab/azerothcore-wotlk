@@ -3,6 +3,21 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 9. 12. 2026 (48) – František: Spustit klienta.bat pouští klienta, který umí instance
+
+Klient pro Windows ze složky `benilla-wotlk` (větev `hero-defense` klienta) neumí instance her
+ani lobby v menu (changelog 45) a na současný server se s ním hrát nedá. `Spustit klienta.bat`
+proto pustí sestavení ze složky `benilla-wotlk-web` (větev `web_client`), když tam je; jinak
+jako dosud to z `benilla-wotlk`. Nastavení, cache a addony klienta zůstávají ve složce
+`benilla-wotlk\target\play\benilla-config`, pokud už existuje. Okno navíc vypíše, který klient
+se pouští.
+
+### Co udělat po stažení
+
+Zkopírovat `tools\prostredi\Spustit klienta.bat` do pracovní složky. Kdo chce klienta pro
+Windows, přeloží ho ve složce `benilla-wotlk-web`:
+`cargo build --profile play -p benilla --no-default-features --target x86_64-pc-windows-msvc`.
+
 ## 9. 12. 2026 (47) – František: Přátelé, okno Hráči ve hře a ztmavení pod okny menu
 
 ### Co se změnilo
