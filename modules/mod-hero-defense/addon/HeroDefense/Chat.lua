@@ -135,8 +135,8 @@ SlashCmdList["HERODEFENSELOG"] = function()
             end
         end
     end
-    ChatFrame1:AddMessage(on and "Hero Defense: bojovy log hrdiny zapnuty (/hdlog ho vypne)."
-        or "Hero Defense: bojovy log hrdiny vypnuty.", 1, 0.82, 0)
+    ChatFrame1:AddMessage(on and "Argent Stand: bojovy log hrdiny zapnuty (/hdlog ho vypne)."
+        or "Argent Stand: bojovy log hrdiny vypnuty.", 1, 0.82, 0)
 end
 
 Layout()

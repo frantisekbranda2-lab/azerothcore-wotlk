@@ -152,7 +152,7 @@ HDG.Header(lan, "LAN hra", 260);
 local lanText = HDG.Text(lan, "GlueFontHighlightSmall", "TOPLEFT", lan, "TOPLEFT", 28, -40);
 lanText:SetWidth(364);
 lanText:SetJustifyH("LEFT");
-lanText:SetText("Adresa pocitace se serverem Hero Defense v mistni siti.");
+lanText:SetText("Adresa pocitace se serverem Argent Stand v mistni siti.");
 
 local addr = CreateFrame("EditBox", "HdLanAddress", lan);
 addr:SetWidth(240);

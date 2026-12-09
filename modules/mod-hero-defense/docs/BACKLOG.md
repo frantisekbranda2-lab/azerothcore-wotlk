@@ -13,7 +13,7 @@ kouzel, je changelog 15, bod 20, modely jednotek, changelog 16, bod 21, nepřát
 
 Stav k 7. 12. 2026: přibyly body 23 až 27 z provozu na hostingu a klienta v prohlížeči (changelog
 33 až 35) a body 28 až 30 z hledání záseků v prohlížeči a z regresní zkoušky (changelog 36).
-8. 12. 2026 přibyl bod 31 ze zkoušky po nasazení na hosting (changelog 37), body 32 a 33 (zvuk
+9. 12. 2026 přibyl bod 40 (úvodní stránka). 8. 12. 2026 přibyl bod 31 ze zkoušky po nasazení na hosting (changelog 37), body 32 a 33 (zvuk
 při načítací obrazovce, propady snímků v prohlížeči) a bod 34 z výpadku hry na hostingu
 (changelog 38). Bod 32 je uzavřený a z bodu 33 zbývá ověření u hráče (changelog 39); z téže práce
 jsou body 35 a 36 a 8. 12. přibyl bod 37 (tětiva luků). Další nové číslo bodu je 38.
@@ -118,6 +118,19 @@ a bossové Fel Reaver a Sindragosa changelog 17, seznam vzhledů a zmenšený kl
   dvou sekundách před vstupem do světa, kdy stránka ještě startuje. Načítací obrazovka sama je
   od changelogu 39 bez výpadku. Jestli je to slyšet u hráče, který v menu chvíli stojí, se
   nezkoušelo.
+- **40 – Úvodní stránka s popisem hry a přihlášením** (František 9. 12. 2026). Místo holé
+  přihlašovací stránky veřejná úvodní stránka po vzoru stránek jiných her v prohlížeči: popis
+  hry, hrdinové, průběh hry, časté otázky a vedle toho přihlášení a žádost o účet. Návrh
+  (klikací maketa, 9. 12. 2026) je na plátně u Františka
+  (soukromé, vidí ho jen František): hlavička, úvod s kartou Přihlášení / Nový účet, čísla
+  (8 hráčů, 30 vln, 5 hrdinů, 6 ras), čtyři karty o hře, místa na snímky, hrdinové se stromy
+  talentů, pět kroků hry, co je potřeba, otázky, patička. Před stavbou rozhodnout:
+  - snímky ze hry (kdo je dodá; budou vidět bez přihlášení a jsou to data hry),
+  - kontaktní e-mail v patičce, nebo bez něj,
+  - texty, které jsou v maketě domyšlené: popisy hrdinů, odpovědi v otázkách (zdarma, hra pro
+    jednoho, prohlížeče), titulek.
+  Stránka nahradí `web/index.html`; hra se dál spustí až po přihlášení a server nepřihlášenému
+  nevydá nic dalšího (případné obrázky stránky by musely přibýt do volných cest v `auth.rs`).
 
 ## Chyby
 

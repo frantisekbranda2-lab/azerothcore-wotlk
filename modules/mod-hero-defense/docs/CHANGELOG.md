@@ -3,6 +3,23 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 9. 12. 2026 (54) – František: Hra se jmenuje Argent Stand
+
+- **Nový název hry je Argent Stand**; Hero Defense byl pracovní. Mění se to, co vidí hráč:
+  titulek a nadpis přihlašovací stránky, stránky žádosti a správy účtů, e-maily o žádostech,
+  nadpis výběru hrdiny v menu, text u adresy serveru na přihlašovací obrazovce, hlášky addonu
+  v chatu (`Argent Stand: …`), záhlaví kláves v nastavení a nadpis žebříčku.
+- **Nemění se** názvy uvnitř: modul `mod-hero-defense`, addon `HeroDefense`, příkazy `/hd…`,
+  tabulky `hd_*`, příkaz `hd` na hostingu ani názvy v dokumentaci a komentářích.
+- Hosting přechází na novou doménu a schránku (adresy jsou jen v souborech na serveru, ne
+  v gitu): záznam A domény, certifikát rozšířený o nové jméno, `adresa_stranky`, `smtp_uzivatel`
+  a `posta_od` v `/srv/hd/ucty` a heslo nové schránky v `/srv/hd/.smtp_heslo`.
+
+### Zkoušeno a nezkoušeno
+
+Server stránky i herní server přeloženy, zkoušky serveru stránky procházejí. Obrázky s nápisem
+(načítací obrazovka, pozadí menu) se neměnily a nekontrolovaly.
+
 ## 9. 12. 2026 (53) – František: Žádosti o účet a správa účtů na stránce hry
 
 - **Registrace na přihlašovací stránce.** Odkaz *Požádej o něj* vede na formulář (jméno účtu,

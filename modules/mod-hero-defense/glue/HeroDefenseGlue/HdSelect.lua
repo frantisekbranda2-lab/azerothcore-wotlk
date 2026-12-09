@@ -85,7 +85,7 @@ bg:SetScript("OnUpdate", LayoutBackground);
 bg:SetScript("OnShow", function() bgW = nil; bgBar = nil; LayoutBackground(); end);
 
 local heading = HDG.Title(root, 40, "TOP", root, "TOP", 0, -30);
-heading:SetText("Hero Defense");
+heading:SetText("Argent Stand");
 
 -- ---- menu vlevo -----------------------------------------------------------------------
 

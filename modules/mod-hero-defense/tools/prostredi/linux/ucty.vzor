@@ -19,7 +19,7 @@ smtp_server =
 smtp_port = 465
 smtp_uzivatel =
 smtp_heslo_soubor = /srv/hd/.smtp_heslo
-posta_od = Hero Defense <hd@example.com>
+posta_od = Argent Stand <hd@example.com>
 
 # Zpravy o zadostech chodi na e-maily uctu s pravy spravce hry (spravce bez e-mailu ho musi
 # zadat po prihlaseni). Tady jsou jen adresy navic, oddelene carkou; smi zustat prazdne.

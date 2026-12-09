@@ -1804,7 +1804,7 @@ events:SetScript("OnUpdate", function()
 end)
 
 -- Klavesove zkratky (Bindings.xml, v menu Key Bindings pod Hero Defense).
-BINDING_HEADER_HERODEFENSE = "Hero Defense"
+BINDING_HEADER_HERODEFENSE = "Argent Stand"
 BINDING_NAME_HERODEFENSE_TOWER1 = "Jednotka 1"
 BINDING_NAME_HERODEFENSE_TOWER2 = "Jednotka 2"
 BINDING_NAME_HERODEFENSE_TOWER3 = "Jednotka 3"
@@ -1832,7 +1832,7 @@ SLASH_HDVIS1 = "/hdvis"
 SlashCmdList["HDVIS"] = function(msg)
     local _, _, id, rest = string.find(msg or "", "^%s*(%d+)%s*(%a*)")
     if not id then
-        DEFAULT_CHAT_FRAME:AddMessage("Hero Defense: /hdvis <cislo kouzla> [start]")
+        DEFAULT_CHAT_FRAME:AddMessage("Argent Stand: /hdvis <cislo kouzla> [start]")
         return
     end
     SendAddonMessage("HD", "Z;" .. id .. ";" .. (rest == "start" and "1" or "0"), "PARTY")

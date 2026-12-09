@@ -1,8 +1,8 @@
 ## Interface: 30300
 ## Secure: 1
-## Title: Hero Defense
-## Notes: Horni lista (HP hradu, vlna, odpocet), goldy a statistiky hracu pro Hero Defense.
-## Author: Hero Defense
+## Title: Argent Stand
+## Notes: Horni lista (HP hradu, vlna, odpocet), goldy a statistiky hracu pro Argent Stand.
+## Author: Argent Stand
 ## Version: 0.1
 ## SavedVariables: HeroDefenseDB
 Skin.lua

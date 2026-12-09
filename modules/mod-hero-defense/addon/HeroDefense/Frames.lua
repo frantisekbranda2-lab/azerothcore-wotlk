@@ -542,22 +542,22 @@ SlashCmdList["HERODEFENSEUI"] = function(msg)
     if msg == "reset" then
         DB().pos = {}
         Relayout()
-        DEFAULT_CHAT_FRAME:AddMessage("Hero Defense: rozlozeni oken vraceno na vychozi.")
+        DEFAULT_CHAT_FRAME:AddMessage("Argent Stand: rozlozeni oken vraceno na vychozi.")
     elseif string.find(msg, "^scale") then
         local _, _, n = string.find(msg, "^scale%s+(%d+)")
         n = tonumber(n)
         if n and n >= 50 and n <= 150 then
             DB().uiScale = n
             ApplyUiScale()
-            DEFAULT_CHAT_FRAME:AddMessage("Hero Defense: velikost UI " .. n .. " %.")
+            DEFAULT_CHAT_FRAME:AddMessage("Argent Stand: velikost UI " .. n .. " %.")
         else
-            DEFAULT_CHAT_FRAME:AddMessage("Hero Defense: /hdui scale 50 az 150 (ted " .. (DB().uiScale or UI_SCALE_PCT) .. " %).")
+            DEFAULT_CHAT_FRAME:AddMessage("Argent Stand: /hdui scale 50 az 150 (ted " .. (DB().uiScale or UI_SCALE_PCT) .. " %).")
         end
     elseif msg == "lock" then
         local db = DB()
         db.locked = not db.locked
-        DEFAULT_CHAT_FRAME:AddMessage("Hero Defense: presouvani oken " .. (db.locked and "zamceno." or "odemceno."))
+        DEFAULT_CHAT_FRAME:AddMessage("Argent Stand: presouvani oken " .. (db.locked and "zamceno." or "odemceno."))
     else
-        DEFAULT_CHAT_FRAME:AddMessage("Hero Defense: okna se presouvaji tazenim. /hdui reset = vychozi rozlozeni, /hdui lock = zamknout, /hdui scale 85 = velikost UI v %.")
+        DEFAULT_CHAT_FRAME:AddMessage("Argent Stand: okna se presouvaji tazenim. /hdui reset = vychozi rozlozeni, /hdui lock = zamknout, /hdui scale 85 = velikost UI v %.")
     end
 end

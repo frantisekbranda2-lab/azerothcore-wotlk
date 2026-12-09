@@ -331,7 +331,7 @@ void ShowLeaderboard(Player* pPlayer)
         "SELECT `player_name`, SUM(`kills`), SUM(`leaks`), COUNT(*) FROM `hd_game_player` "
         "GROUP BY `player_guid`, `player_name` ORDER BY SUM(`kills`) DESC LIMIT 5");
 
-    HdSysText(pPlayer, "--- Zebricek Hero Defense: nejlepsi hry ---");
+    HdSysText(pPlayer, "--- Zebricek Argent Stand: nejlepsi hry ---");
     if (!games)
         HdSysText(pPlayer, "Zatim zadna dohrana hra.");
     else
