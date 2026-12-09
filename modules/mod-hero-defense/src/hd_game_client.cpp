@@ -188,7 +188,7 @@ void HdGame::SendReady(Player* pPlayer) const
 //     Ne "O": tak zacina radek moznosti vylepseni jednotky (SendTowerInfo) a addon by je spletl.
 // Dalsi zpravy mimo SendHud: N;druh;text (notifikace, Announce), L;hp (prunik z hracovy areny).
 
-// Radky O: vsichni hraci ve svete (na cele mape i mimo ni), kteri nejsou pripojeni do lobby.
+// Radky O: hraci v instanci (clenove lobby, hd_lobby.h), kteri nejsou pripojeni do hry u hradu.
 // Zprava addonu ma nejvys 255 znaku, proto po HD_ONLINE_PER_LINE jmenech (jmeno ma nejvys 12 znaku).
 std::vector<std::string> HdGame::HudOnlineLines() const
 {
@@ -196,15 +196,12 @@ std::vector<std::string> HdGame::HudOnlineLines() const
     static constexpr size_t HD_ONLINE_MAX = 60;
 
     std::vector<std::pair<std::string, uint32>> online;
+    for (auto const& ref : m_castle->GetMap()->GetPlayers())
     {
-        std::shared_lock<std::shared_mutex> lock(*HashMapHolder<Player>::GetLock());
-        for (auto const& item : ObjectAccessor::GetPlayers())
-        {
-            Player* pPlayer = item.second;
-            if (!pPlayer || !pPlayer->IsInWorld() || IsJoined(pPlayer->GetGUID()))
-                continue;
-            online.emplace_back(pPlayer->GetName(), uint32(pPlayer->getClass()));
-        }
+        Player* pPlayer = ref.GetSource();
+        if (!pPlayer || !pPlayer->IsInWorld() || IsJoined(pPlayer->GetGUID()))
+            continue;
+        online.emplace_back(pPlayer->GetName(), uint32(pPlayer->getClass()));
     }
     std::sort(online.begin(), online.end());
     size_t const total = online.size();

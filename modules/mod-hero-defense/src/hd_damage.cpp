@@ -45,7 +45,7 @@ float HdEnemyDamageTaken(Unit const* pVictim, Unit* pSource, uint32 spellId, HdD
 float HdEnemyDamageTakenHook(Unit const* pVictim, Unit const* pCaster, uint32 schoolMask)
 {
     // Pauza: zadne poskozeni (DoTy a kouzla, ktera uz letela), jen duel hrace s hracem.
-    if (HdGamePaused())
+    if (HdGamePaused(pVictim))
     {
         Unit const* pFrom = pCaster ? pCaster->ToUnit() : nullptr;
         bool const duel = pVictim && pVictim->IsPlayer() && pFrom && pFrom->GetCharmerOrOwnerPlayerOrPlayerItself();

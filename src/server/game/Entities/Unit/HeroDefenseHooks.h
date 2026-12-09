@@ -32,6 +32,12 @@ AC_GAME_API extern void (*HeroDefense_SpellHitDamage)(Unit* pCaster, Unit* pVict
 // Rana zbrani hrace po vypoctu poskozeni.
 AC_GAME_API extern void (*HeroDefense_MeleeHit)(Player* pPlayer, Unit* pVictim, uint8 attackType, uint32 damage, bool crit);
 
+// Mapa instanci her (kopie okoli hradu, typ dungeon; modul hd_defs.h HD_INSTANCE_MAP). Do jedne
+// instance vstupuji clenove jednoho lobby bez skupiny WoW: jadro pro ni vynechava pravidlo
+// "v instanci bez skupiny smi byt jen jeden hrac" (Map.cpp, PlayerStorage.cpp). Kdo do ktere
+// instance patri, urcuje modul vazbou postavy na instanci (hd_lobby.cpp).
+inline constexpr uint32 HERO_DEFENSE_INSTANCE_MAP = 900;
+
 // true = utok pCaster na pVictim je "jisty zasah" (HeroDefense_SureHit), i s pCaster == nullptr.
 inline bool HeroDefenseSureHit(Unit const* pCaster, Unit const* pVictim)
 {

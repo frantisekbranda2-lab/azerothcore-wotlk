@@ -93,11 +93,12 @@ namespace HeroDefense
         HD_RING_SLOTS           = HD_ARENA_COUNT + 1
     };
 
-    // Misto hradu (mapa 1, Kalimdor, zapadni rovina Shimmering Flats) a jeho natoceni (cesta
+    // Misto hradu (mapa instance 900 = vyrez mapy 1, Kalimdor, zapadni rovina Shimmering Flats;
+    // HD_INSTANCE_MAP nize) a jeho natoceni (cesta
     // bosse na vychod). Teren v klientu (benilla-assets hd_zone.rs, hd_terrain.rs) je postaveny
     // presne pro tohle misto, proto si hrad po startu srovna polohu sam (hd_castleAI::SnapToPlace)
     // a nezalezi na tom, jak kdo stal pri .npc spawn add.
-    static uint32 const HD_CASTLE_MAP      = 1;
+    static uint32 const HD_CASTLE_MAP      = 900;
     static float const HD_CASTLE_X         = -6180.0f;
     static float const HD_CASTLE_Y         = -3710.0f;
     static float const HD_CASTLE_Z         = -58.75f;
@@ -723,6 +724,10 @@ namespace HeroDefense
     // Oblast sveta, ve ktere hra bezi (plan Shimmering Flats s okrajem 150 yd, core/tools/region/region.json).
     // Server ma data map jen tady a teleport jinam odmitne (hook HeroDefense_TeleportAllowed).
     static uint32 const HD_REGION_MAP  = 1;
+    // Mapa instance hry (changelog 45): vyrez Kalimdoru kolem hradu jako mapa typu dungeon, kazde
+    // lobby ma vlastni kopii (data/sql/db-world/hd_29_mapa_instance.sql, tools/data/mapa_instance.sh).
+    // Souradnice jsou stejne jako na mape 1.
+    static uint32 const HD_INSTANCE_MAP = 900;
     static float const  HD_REGION_MIN_X = -7000.0f;
     static float const  HD_REGION_MAX_X = -5200.0f;
     static float const  HD_REGION_MIN_Y = -4700.0f;

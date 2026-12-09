@@ -33,6 +33,7 @@
 
 #include "hd_compat.h"
 #include "hd_defs.h"
+#include "hd_lobby.h"
 #include "WorldSessionMgr.h"
 
 // hd_spells.cpp
@@ -89,6 +90,11 @@ namespace
                     pDest ? pDest->GetPositionX() : 0.0f, pDest ? pDest->GetPositionY() : 0.0f,
                     pDest ? pDest->GetPositionZ() : 0.0f);
             }
+        }
+
+        void OnPlayerLogin(Player* pPlayer) override
+        {
+            HdLobby::OnPlayerLogin(pPlayer);
         }
 
         bool OnPlayerBeforeTeleport(Player* pPlayer, uint32 mapId, float x, float y, float z, float /*o*/,
@@ -175,6 +181,29 @@ namespace
 
         bool CanPacketReceive(WorldSession* pSession, WorldPacket const& packet) override
         {
+            // Lobby (hd_lobby.h): prikaz z menu si bere modul cely, pred vstupem do sveta svaze
+            // postavu s instanci jejiho lobby.
+            if (pSession && packet.GetOpcode() == CMSG_DBLOOKUP)
+            {
+                std::string text;
+                if (packet.size() <= 256)
+                {
+                    WorldPacket copy(packet);
+                    copy >> text;
+                }
+                HdLobby::HandleMenu(pSession, text);
+                return false;
+            }
+            if (pSession && packet.GetOpcode() == CMSG_PLAYER_LOGIN && packet.size() >= 8 && !pSession->GetPlayer()
+                && !pSession->PlayerLoading())
+            {
+                WorldPacket copy(packet);
+                uint64 guid = 0;
+                copy >> guid;
+                HdLobby::BeforeEnterWorld(pSession, guid);
+                return true;
+            }
+
             Player* pPlayer = pSession ? pSession->GetPlayer() : nullptr;
             if (!pPlayer || !pPlayer->IsInWorld())
                 return true;
@@ -320,10 +349,13 @@ namespace
             sWorld->setBoolConfig(CONFIG_ALLOW_TWO_SIDE_INTERACTION_CHAT, true);
             sWorld->setBoolConfig(CONFIG_ALLOW_TWO_SIDE_INTERACTION_CHANNEL, true);
             sWorld->setBoolConfig(CONFIG_ALLOW_TWO_SIDE_INTERACTION_GROUP, true);
+            // Kazda hra je nova instance (changelog 45): omezeni WoW na 5 novych instanci za hodinu
+            // by hrace po pate hre nepustilo do dalsi.
+            sWorld->setIntConfig(CONFIG_MAX_INSTANCES_PER_HOUR, 1000000);
         }
 
-        // Okoli hradu se nahraje hned po startu serveru: hrad (aktivni objekt) pak mapu drzi
-        // nahranou a lobby existuje driv, nez prijde prvni hrac.
+        // Spolecny svet u hradu neni (changelog 45): mapa hradu je instance, kterou jadro nahraje
+        // s prvnim hracem lobby.
         void OnStartup() override
         {
             // Kontrola uprav kouzel (hd_spells.cpp): mene nez cekany pocet = nektery nosic v Spell.dbc
@@ -334,15 +366,13 @@ namespace
                 HdLogInfo("HeroDefense: upraveno %u kouzel (stavba jednotek, vizualni aury, kouzla hrdinu).", changed);
             else
                 HdLogErr("HeroDefense: upraveno jen %u z %u kouzel, nektery nosic v Spell.dbc chybi.", changed, expected);
-
-            if (Map* pMap = sMapMgr->CreateBaseMap(HeroDefense::HD_CASTLE_MAP))
-                pMap->LoadGrid(HeroDefense::HD_CASTLE_X, HeroDefense::HD_CASTLE_Y);
         }
 
-        void OnUpdate(uint32 /*diff*/) override
+        void OnUpdate(uint32 diff) override
         {
             if (g_serverBridge)
                 g_serverBridge->Flush();
+            HdLobby::Update(diff);
         }
     };
 }

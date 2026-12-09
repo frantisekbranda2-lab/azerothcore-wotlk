@@ -33,6 +33,7 @@
 #include "GameTime.h"
 #include "GridNotifiers.h"
 #include "Group.h"
+#include "HeroDefenseHooks.h"
 #include "GroupMgr.h"
 #include "Guild.h"
 #include "InstanceSaveMgr.h"
@@ -7200,7 +7201,8 @@ bool Player::CheckInstanceLoginValid()
     else
     {
         // cannot be in normal instance without a group and more players than 1 in instance
-        if (!GetGroup() && GetMap()->GetPlayersCountExceptGMs() > 1)
+        // Hero Defense: v instanci hry jsou clenove lobby bez skupiny (HeroDefenseHooks.h).
+        if (!GetGroup() && GetMap()->GetPlayersCountExceptGMs() > 1 && GetMap()->GetId() != HERO_DEFENSE_INSTANCE_MAP)
             return false;
     }
 

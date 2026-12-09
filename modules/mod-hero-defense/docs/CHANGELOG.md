@@ -3,6 +3,79 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 8. 12. 2026 (45) – František: Instance her a lobby v menu
+
+Na větvi `instance_lobby` (server i klient). Ověřeno síťovou sondou bez grafiky, zkouškou addonu
+bez okna a 9. 12. 2026 klientem pro Windows i v prohlížeči na místním serveru (část Co zkoušet).
+
+### Co se změnilo
+
+- **Každá hra běží ve vlastní instanci.** Okolí hradu už není společný svět: je to mapa 900,
+  kopie výřezu Kalimdoru typu dungeon, a každé lobby má vlastní kopii s vlastním hradem a hrou.
+  Žádné místo na mapě není sdílené mezi instancemi.
+- **Lobby se skládá v hlavním menu** (tlačítko Lobby). Lobby založí kdokoli, není kapacitně
+  omezené; ukazuje jméno účtu a vybraného hrdinu každého člena. V okně je seznam hráčů online
+  s hledáním a tlačítkem Pozvat a seznam lobby na serveru s tlačítkem Požádat o vstup.
+- **Pozvánka a žádost o vstup** vyskočí jako dotaz v menu i ve hře. Žádost potvrzuje nebo
+  zamítá vlastník lobby. Kdo pozvánku přijme ve hře, odejde ze své instance do menu.
+- **Hrát** vstoupí do instance lobby, i když ostatní už hrají. Kdo lobby nemá, dostane vlastní
+  o jednom hráči. U hradu zůstává Připojit se / Start hry / Odejít.
+- Lobby žije, dokud je aspoň jeden člen online (odpojený člen má 60 s na návrat); vedení přejde
+  na dalšího, s posledním odchodem zaniká lobby i instance.
+- Pauza je po hrách (dřív jedna pro celý server). Seznam „online“ u hradu ukazuje hráče
+  v instanci, kteří nejsou připojeni do hry.
+- **Klient pro Windows s touto verzí serveru nefunguje** (nezná mapu 900); jen klient
+  v prohlížeči.
+
+### Jak to funguje
+
+- Mapa: `data/sql/db-world/hd_29_mapa_instance.sql` (`map_dbc`, `mapdifficulty_dbc`,
+  `instance_template`, hrad na mapě 900, vchod mapy `areatrigger_teleport` 90000),
+  `tools/data/mapa_instance.sh` (kopie souborů terénu mapy 1 pod číslem 900). Klient mapu 900
+  kreslí z dat Kalimdoru (`hero_defense.rs` `data_map`).
+- Lobby: `src/hd_lobby.cpp`, protokol v `src/hd_lobby.h`. Stav je jen v paměti serveru. Před
+  `CMSG_PLAYER_LOGIN` modul postavu sváže s instancí lobby (`InstanceSaveMgr`), přepíše ji na
+  mapu 900 a jádro ji do instance posadí samo.
+- Menu → server: `CMSG_DBLOOKUP` s textem `LB;…` (klient `HeroDefense_LobbySend`), odpověď je
+  celý stav v řádcích `SMSG_DBLOOKUP`. Klient v menu sám ze sítě nečte, proto se menu ptá každé
+  2 s (`glue/HeroDefenseGlue/HdLobby.lua`). Ve hře jdou příkazy přes addon (`LobbyAsk.lua`).
+- Úpravy jádra: `Opcodes.cpp` (`CMSG_DBLOOKUP` přijímaný po přihlášení), `Map.cpp` a
+  `PlayerStorage.cpp` (do instance mapy 900 smí víc hráčů bez skupiny), konstanta
+  v `HeroDefenseHooks.h`.
+- `MapUpdate.Threads` musí zůstat 1: modul má stavy společné pro všechny instance.
+
+### Co udělat po stažení
+
+1. Přeložit server (nový soubor: nejdřív `cmake -S azerothcore -B build`).
+2. Vyrobit terén mapy 900: `tools/data/mapa_instance.sh <složka data serveru>`.
+3. SQL se použije samo při startu (svět i postavy; postavy z mapy 1 se přepíší na mapu 900).
+4. Sestavit a nahrát klienta v prohlížeči z větve `instance_lobby`.
+
+### Co zkoušet
+
+- Sonda bez grafiky (tři účty proti místnímu serveru), 32 kontrol:
+  `HD_PROBE_A=ucet:heslo HD_PROBE_B=… HD_PROBE_C=… cargo run -p benilla-protocol --example hd_lobby_probe`
+  (v klientovi; zkušební účet založí `… -- sql <ucet> <heslo>`).
+- `node tools/vyvoj/addon_bez_okna.js`: dotazy lobby ve hře.
+- `node web/zkousky/hra.mjs` a totéž s `--hrdina Zkousec --novy-hrdina` (klient v prohlížeči):
+  hra v instanci od přihlášení po devátou vlnu, založení hrdiny a vstup tlačítkem Hrát.
+- Sonda umí i `… -- drz <vteřin> <ucet>`: dva účty zůstanou v menu, jeden pozve zadaný účet
+  a přijme jeho žádost, druhý si založí vlastní lobby (protistrana pro zkoušku klientem).
+
+Vyzkoušeno 9. 12. 2026 na místním serveru: sonda 32/32, addon 189 kroků bez chyby, klient pro
+Windows (okno Lobby, dotaz na pozvánku a její přijetí, hledání, vstup do instance a start hry,
+odchod z lobby ze hry zpět do menu), klient v prohlížeči (obě zkoušky výše, 16 bodů z 16).
+Zbývá vyzkoušet: dva skuteční klienti v jedné instanci, pozvánka přijatá ve hře klientem,
+zátěž serveru při více běžících hrách.
+
+### Opravy ze zkoušky klientem
+
+- Po návratu ze hry do menu (odchod z lobby, vyhození serverem) zůstávala přes menu nabídka
+  karet „Vyber rasu“: klient ji při opuštění světa zavře (`hero_defense/cards.rs`).
+- Okno Lobby a jeho dotaz mají neprůhledné pozadí (prosvítalo menu pod nimi).
+- `HdLobby.lua` a `LobbyAsk.lua` jsou v seznamu zásoby stránky (`web/zasoba.txt`).
+- Regresní zkouška: tlačítko Hrdinové je v menu o řádek níž (`web/zkousky/hra.mjs`).
+
 ## 8. 12. 2026 (44) – František: Oprava – jednotky zase jdou vylepšovat
 
 ### Co se změnilo

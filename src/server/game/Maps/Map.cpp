@@ -24,6 +24,7 @@
 #include "GameTime.h"
 #include "Geometry.h"
 #include "GridNotifiers.h"
+#include "HeroDefenseHooks.h"
 #include "Group.h"
 #include "InstanceScript.h"
 #include "IVMapMgr.h"
@@ -2046,8 +2047,9 @@ Map::EnterState InstanceMap::CannotEnter(Player* player, bool loginCheck)
             }
 
     // cannot enter if instance is in use by another party/soloer that have a permanent save in the same instance id
+    // Hero Defense: v instanci hry jsou clenove lobby bez skupiny (HeroDefenseHooks.h).
     PlayerList const& playerList = GetPlayers();
-    if (!playerList.IsEmpty())
+    if (GetId() != HERO_DEFENSE_INSTANCE_MAP && !playerList.IsEmpty())
         for (PlayerList::const_iterator i = playerList.begin(); i != playerList.end(); ++i)
             if (Player* iPlayer = i->GetSource())
             {

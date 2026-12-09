@@ -8,6 +8,7 @@
 Skin.lua
 HeroDefense.lua
 Lobby.lua
+LobbyAsk.lua
 Talents.lua
 Hud.lua
 Character.lua
