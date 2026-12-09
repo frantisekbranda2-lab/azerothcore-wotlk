@@ -3,6 +3,32 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 9. 12. 2026 (46) – František: Okno Lobby v menu má záložky
+
+Okno Lobby v hlavním menu bylo se třemi sloupci vedle sebe nepřehledné. Teď má tři záložky
+a vidět je vždy jedna přes celé okno.
+
+### Co se změnilo
+
+- Záložky **Moje lobby**, **Hráči online** a **Lobby na serveru**, každá s počtem v názvu;
+  Moje lobby ukazuje vedoucímu i počet čekajících žádostí o vstup.
+- Řádek seznamu je přes celou šířku okna: účet, hrdina a class, stav, tlačítko vpravo.
+- Hledání je i na záložce Lobby na serveru (podle jména vedoucího).
+- Hráč, který už je v mém lobby, má v seznamu online stav „v mem lobby“ místo tlačítka Pozvat;
+  lobby, do kterého mám pozvánku, má poznámku „pozvanka“ a tlačítko Vstoupit.
+- Protokol ani server se nemění, jen `glue/HeroDefenseGlue/HdLobby.lua`.
+
+### Co udělat po stažení
+
+Nic: menu čte klient ze složky modulu (na hostingu po `hd aktualizovat`).
+
+### Co zkoušet
+
+- Tlačítko Lobby v menu, přepnutí všech tří záložek, hledání na druhé a třetí.
+- Vyzkoušeno 9. 12. 2026 klientem pro Windows na místním serveru se dvěma účty sondy
+  (`hd_lobby_probe -- drz`): všechny tři záložky, bez chyb Lua. Žádosti o vstup na záložce
+  Moje lobby (mezititulek a tlačítka Přijmout a Zamítnout) vidět nebyly, zkouška je nevyvolala.
+
 ## 8. 12. 2026 (45) – František: Instance her a lobby v menu
 
 Na větvi `instance_lobby` (server i klient). Ověřeno síťovou sondou bez grafiky, zkouškou addonu

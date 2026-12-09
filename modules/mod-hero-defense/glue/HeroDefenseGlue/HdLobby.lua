@@ -1,7 +1,8 @@
--- Hero Defense: lobby v menu (changelog 45, protokol v src/hd_lobby.h).
--- Lobby je skupina uctu s vlastni instanci hry. Okno Lobby (tlacitko v menu) ma tri sloupce:
--- moje lobby (clenove: ucet a hrdina, zadosti o vstup), hraci online (hledani, Pozvat) a lobby
--- na serveru (Pozadat o vstup). Pozvanka a zadost o vstup vyskoci jako dotaz i mimo okno.
+-- Hero Defense: lobby v menu (changelog 45, zalozky changelog 46; protokol v src/hd_lobby.h).
+-- Lobby je skupina uctu s vlastni instanci hry. Okno Lobby (tlacitko v menu) ma tri zalozky,
+-- videt je vzdy jedna pres cele okno: Moje lobby (clenove: ucet a hrdina, zadosti o vstup),
+-- Hraci online (hledani, Pozvat) a Lobby na serveru (hledani, Pozadat o vstup). Pozvanka
+-- a zadost o vstup vyskoci jako dotaz i mimo okno.
 --
 -- Klient v menu sam ze site necte: menu se serveru pta prikazem "LB;S" kazde 2 s, odpoved je
 -- cely stav v radcich HD_GLUE_DATA (LB zacatek ... LE konec). Ptat se smi jen serveru, ktery
@@ -16,13 +17,15 @@ HdLobby = {
 
 local POLL_SECONDS = 2;
 local POLL_RETRY_SECONDS = 10;
-local MEMBER_ROWS, REQUEST_ROWS, ONLINE_ROWS, LOBBY_ROWS = 7, 3, 9, 10;
-local COL_W = 280;
+local ROWS = 10;
+local LIST_W = 680;
+local TAB_MINE, TAB_ONLINE, TAB_LOBBIES = 1, 2, 3;
 local root = CharacterSelectUI;
 
 local CLASS_BY_ID = { [1] = "WARRIOR", [3] = "HUNTER", [7] = "SHAMAN", [8] = "MAGE", [9] = "WARLOCK" };
 local STATE_TEXT = { [0] = "odpojen", [1] = "v menu", [2] = "ve hre" };
 local STATE_COLOR = { [0] = { 0.5, 0.5, 0.5 }, [1] = { 1, 1, 1 }, [2] = { 0.4, 1, 0.4 } };
+local GOLD = { 1, 0.82, 0 };
 
 local function Split(s)
     local t = {};
@@ -68,7 +71,7 @@ local function Opaque(f)
     f:SetScript("OnHide", function() b:Hide(); end);
 end
 
-local panel = HDG.Panel("HdLobbyPanel", root, 3 * COL_W + 60, 520);
+local panel = HDG.Panel("HdLobbyPanel", root, LIST_W + 40, 520);
 panel:SetPoint("CENTER", root, "CENTER", 0, 0);
 panel:SetFrameStrata("DIALOG");
 panel:EnableMouse(true);
@@ -76,78 +79,37 @@ panel:Hide();
 Opaque(panel);
 HDG.Header(panel, "Lobby", 220);
 
-local function ColumnX(col)
-    return 20 + (col - 1) * (COL_W + 10);
+local Redraw;
+local activeTab = TAB_MINE;
+
+-- Zalozky: tri prepinace pres sirku okna, vybrana je zvyraznena jako vybrany hrdina v seznamu.
+local TAB_GAP = 8;
+local TAB_W = ( LIST_W - 2 * TAB_GAP ) / 3;
+local tabs = {};
+for i = 1, 3 do
+    local t = CreateFrame("Button", "HdLobbyTab"..i, panel);
+    t:SetWidth(TAB_W);
+    t:SetHeight(32);
+    t:SetPoint("TOPLEFT", panel, "TOPLEFT", 20 + (i - 1) * (TAB_W + TAB_GAP), -36);
+    t:SetBackdrop(HDG.SLOT_BACKDROP);
+    HDG.SlotColors(t, false);
+    t.label = HDG.Text(t, "GlueFontNormalSmall", "CENTER", t, "CENTER", 0, 0);
+    t:SetScript("OnClick", function()
+        activeTab = i;
+        Redraw();
+    end);
+    tabs[i] = t;
 end
 
-local function ColumnTitle(col, text)
-    local t = HDG.Text(panel, "GlueFontNormal", "TOPLEFT", panel, "TOPLEFT", ColumnX(col) + 4, -40);
-    t:SetText(text);
-    return t;
-end
+-- Pod zalozkami: u Moje lobby veta o lobby, u seznamu hledani.
+local infoText = HDG.Text(panel, "GlueFontHighlightSmall", "TOPLEFT", panel, "TOPLEFT", 24, -84);
+infoText:SetWidth(LIST_W - 8);
+infoText:SetJustifyH("LEFT");
 
--- Radek seznamu: text vlevo (dva radky), az dve mala tlacitka vpravo.
-local function Row(name, col, y, buttons)
-    local r = HDG.Slot(name, panel, COL_W, 34);
-    r:SetPoint("TOPLEFT", panel, "TOPLEFT", ColumnX(col), y);
-    r.text = HDG.Text(r, "GlueFontHighlightSmall", "TOPLEFT", r, "TOPLEFT", 8, -5);
-    r.sub = HDG.Text(r, "GlueFontDisableSmall", "BOTTOMLEFT", r, "BOTTOMLEFT", 8, 5);
-    r.buttons = {};
-    local right = -4;
-    for i = 1, buttons or 0 do
-        local b = HDG.Button(name.."B"..i, r, "", 76, 24);
-        b:SetPoint("RIGHT", r, "RIGHT", right, 0);
-        right = right - 80;
-        r.buttons[i] = b;
-    end
-    r:Hide();
-    return r;
-end
-
-local function SetButton(b, text, onClick)
-    if ( text ) then
-        b:SetText(text);
-        b:SetScript("OnClick", onClick);
-        b:Show();
-    else
-        b:Hide();
-    end
-end
-
-local function HeroText(e)
-    local file = CLASS_BY_ID[e.class or 0];
-    local cinfo = file and HDG.CLASS[file];
-    if ( not e.hero or e.hero == "" ) then
-        return "hrdina nevybran";
-    end
-    return e.hero..( cinfo and "  -  "..cinfo.name or "" );
-end
-
--- Sloupec 1: moje lobby.
-local mineTitle = ColumnTitle(1, "Moje lobby");
-local mineInfo = HDG.Text(panel, "GlueFontHighlightSmall", "TOPLEFT", panel, "TOPLEFT", ColumnX(1) + 4, -60);
-mineInfo:SetWidth(COL_W - 8);
-mineInfo:SetJustifyH("LEFT");
-local memberRows = {};
-for i = 1, MEMBER_ROWS do
-    memberRows[i] = Row("HdLobbyMember"..i, 1, -84 - (i - 1) * 36, 1);
-end
-local memberMore = HDG.Text(panel, "GlueFontDisableSmall", "TOPLEFT", panel, "TOPLEFT", ColumnX(1) + 4, -84 - MEMBER_ROWS * 36);
-local requestTitle = HDG.Text(panel, "GlueFontNormalSmall", "TOPLEFT", panel, "TOPLEFT", ColumnX(1) + 4, -354);
-requestTitle:SetText("Zadosti o vstup");
-local requestRows = {};
-for i = 1, REQUEST_ROWS do
-    requestRows[i] = Row("HdLobbyRequest"..i, 1, -370 - (i - 1) * 36, 2);
-end
-local mineButton = HDG.Button("HdLobbyMineButton", panel, "Zalozit lobby", 180, 34);
-mineButton:SetPoint("BOTTOMLEFT", panel, "BOTTOMLEFT", ColumnX(1), 16);
-
--- Sloupec 2: hraci online.
-local onlineTitle = ColumnTitle(2, "Hraci online");
 local search = CreateFrame("EditBox", "HdLobbySearch", panel);
-search:SetWidth(COL_W);
+search:SetWidth(LIST_W);
 search:SetHeight(28);
-search:SetPoint("TOPLEFT", panel, "TOPLEFT", ColumnX(2), -58);
+search:SetPoint("TOPLEFT", panel, "TOPLEFT", 20, -76);
 search:SetBackdrop(HDG.SLOT_BACKDROP);
 HDG.SlotColors(search, false);
 search:SetFontObject(GlueEditBoxFont);
@@ -157,26 +119,46 @@ search:SetAutoFocus(false);
 search:SetScript("OnEscapePressed", function(self) self:SetText(""); self:ClearFocus(); end);
 search:SetScript("OnEnterPressed", function(self) self:ClearFocus(); end);
 local searchHint = HDG.Text(search, "GlueFontDisableSmall", "LEFT", search, "LEFT", 10, 0);
-searchHint:SetText("Hledat ucet nebo hrdinu");
-local onlineRows = {};
-for i = 1, ONLINE_ROWS do
-    onlineRows[i] = Row("HdLobbyOnline"..i, 2, -92 - (i - 1) * 36, 1);
-end
-local onlineMore = HDG.Text(panel, "GlueFontDisableSmall", "TOPLEFT", panel, "TOPLEFT", ColumnX(2) + 4, -92 - ONLINE_ROWS * 36 - 2);
 
--- Sloupec 3: lobby na serveru.
-local lobbiesTitle = ColumnTitle(3, "Lobby na serveru");
-local lobbyRows = {};
-for i = 1, LOBBY_ROWS do
-    lobbyRows[i] = Row("HdLobbyList"..i, 3, -60 - (i - 1) * 36, 1);
+-- Radek seznamu pres sirku okna: tri sloupce textu (kdo, hrdina, stav) a az dve tlacitka vpravo.
+-- Tentyz radek slouzi i jako mezititulek (bez ramecku, zlaty text).
+local rows = {};
+for i = 1, ROWS do
+    local r = HDG.Slot("HdLobbyRow"..i, panel, LIST_W, 32);
+    r:SetPoint("TOPLEFT", panel, "TOPLEFT", 20, -112 - (i - 1) * 34);
+    r.a = HDG.Text(r, "GlueFontHighlightSmall", "LEFT", r, "LEFT", 10, 0);
+    r.b = HDG.Text(r, "GlueFontHighlightSmall", "LEFT", r, "LEFT", 230, 0);
+    r.c = HDG.Text(r, "GlueFontHighlightSmall", "LEFT", r, "LEFT", 420, 0);
+    r.buttons = {};
+    for j = 1, 2 do
+        local b = HDG.Button("HdLobbyRow"..i.."B"..j, r, "", 84, 24);
+        b:SetPoint("RIGHT", r, "RIGHT", -4 - (j - 1) * 88, 0);
+        b:Hide();
+        r.buttons[j] = b;
+    end
+    r:Hide();
+    rows[i] = r;
 end
-local lobbiesMore = HDG.Text(panel, "GlueFontDisableSmall", "TOPLEFT", panel, "TOPLEFT", ColumnX(3) + 4, -60 - LOBBY_ROWS * 36 - 2);
+local moreText = HDG.Text(panel, "GlueFontDisableSmall", "TOPLEFT", panel, "TOPLEFT", 24, -112 - ROWS * 34);
+local emptyText = HDG.Text(panel, "GlueFontDisable", "TOP", panel, "TOP", 0, -200);
+emptyText:SetWidth(LIST_W - 80);
 
+local mineButton = HDG.Button("HdLobbyMineButton", panel, "Zalozit lobby", 180, 34);
+mineButton:SetPoint("BOTTOMLEFT", panel, "BOTTOMLEFT", 20, 16);
 local noticeText = HDG.Text(panel, "GlueFontNormalSmall", "BOTTOM", panel, "BOTTOM", 0, 26);
-noticeText:SetWidth(COL_W + 60);
+noticeText:SetWidth(LIST_W - 380);
 local closeButton = HDG.Button("HdLobbyClose", panel, "Zavrit", 150, 34);
 closeButton:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -20, 16);
 closeButton:SetScript("OnClick", function() panel:Hide(); end);
+
+local function HeroText(e)
+    local file = CLASS_BY_ID[e.class or 0];
+    local cinfo = file and HDG.CLASS[file];
+    if ( not e.hero or e.hero == "" ) then
+        return "hrdina nevybran";
+    end
+    return e.hero..( cinfo and "  -  "..cinfo.name or "" );
+end
 
 -- ---- dotaz (pozvanka, zadost o vstup) ---------------------------------------------------
 
@@ -253,14 +235,102 @@ askNo:SetScript("OnClick", function() if ( asking ) then Answer(asking.no); end 
 
 -- ---- vykresleni -----------------------------------------------------------------------
 
-local function Matches(e, needle)
+local function Matches(needle, ...)
     if ( needle == "" ) then return true; end
-    return string.find(string.lower(e.name), needle, 1, true) or string.find(string.lower(e.hero or ""), needle, 1, true);
+    for i = 1, select("#", ...) do
+        local s = select(i, ...);
+        if ( s and string.find(string.lower(s), needle, 1, true) ) then return true; end
+    end
+    return false;
+end
+
+local function SetButton(b, action)
+    if ( not action ) then
+        b:Hide();
+        return;
+    end
+    b:SetText(action.text);
+    if ( action.command ) then
+        local command = action.command;
+        b:SetScript("OnClick", function() Send(command); end);
+        b:Enable();
+    else
+        b:SetScript("OnClick", function() end);
+        b:Disable();
+    end
+    b:Show();
+end
+
+local function StateText(e)
+    return STATE_TEXT[e.state] or "", STATE_COLOR[e.state] or STATE_COLOR[1];
+end
+
+-- Polozky zalozky: { a, b, c, color (sloupce c), actions = { vpravo, vlevo od nej }, header }.
+local function MineItems(L)
+    local items = {};
+    for _, e in ipairs(L.members) do
+        local state, color = StateText(e);
+        table.insert(items, {
+            a = e.name..( e.name == L.leader and "  (vede)" or "" ), b = HeroText(e), c = state, color = color,
+            actions = { L.amLeader and e.name ~= L.leader and { text = "Vyradit", command = "K;"..e.name } or nil },
+        });
+    end
+    if ( L.amLeader and #L.requests > 0 ) then
+        table.insert(items, { header = "Zadosti o vstup" });
+        for _, e in ipairs(L.requests) do
+            table.insert(items, {
+                a = e.name, b = HeroText(e), c = "",
+                actions = { { text = "Zamitnout", command = "X;"..e.name }, { text = "Prijmout", command = "Y;"..e.name } },
+            });
+        end
+    end
+    return items, #items;
+end
+
+local function OnlineItems(L, needle)
+    local items = {};
+    for _, e in ipairs(L.online) do
+        if ( Matches(needle, e.name, e.hero) ) then
+            local state, color = StateText(e);
+            local action;
+            if ( L.lobby > 0 and e.lobby == L.lobby ) then
+                state = "v mem lobby";
+            elseif ( e.invited ) then
+                action = { text = "Pozvan" };
+            else
+                action = { text = "Pozvat", command = "I;"..e.name };
+            end
+            table.insert(items, { a = e.name, b = HeroText(e), c = state, color = color, actions = { action } });
+        end
+    end
+    return items, #L.online;
+end
+
+local function LobbyItems(L, needle)
+    local items = {};
+    for _, e in ipairs(L.lobbies) do
+        if ( Matches(needle, e.leader) ) then
+            local action;
+            local note = "";
+            if ( e.id == L.lobby ) then
+                note = "moje";
+            elseif ( e.mark == 2 ) then
+                note = "pozvanka";
+                action = { text = "Vstoupit", command = "A;"..e.id };
+            elseif ( e.mark == 1 ) then
+                action = { text = "Zadano" };
+            else
+                action = { text = "Pozadat", command = "J;"..e.id };
+            end
+            table.insert(items, { a = "Lobby hrace "..e.leader, b = "Hracu: "..e.count, c = note, color = GOLD, actions = { action } });
+        end
+    end
+    return items, #L.lobbies;
 end
 
 local shownNeedle;
 
-local function Redraw()
+Redraw = function()
     local L = HdLobby;
 
     -- Stitek tlacitka v menu a poznamka u vybraneho hrdiny.
@@ -275,120 +345,90 @@ local function Redraw()
         end
     end
 
-    -- Moje lobby.
+    -- Zalozky s pocty; u Moje lobby navic pocet cekajicich zadosti.
+    local waitingRequests = L.amLeader and #L.requests or 0;
+    tabs[TAB_MINE].label:SetText("Moje lobby"..( L.lobby > 0 and " ("..#L.members..")" or "" )
+        ..( waitingRequests > 0 and "  -  zadosti: "..waitingRequests or "" ));
+    tabs[TAB_ONLINE].label:SetText("Hraci online ("..#L.online..")");
+    tabs[TAB_LOBBIES].label:SetText("Lobby na serveru ("..#L.lobbies..")");
+    for i = 1, 3 do
+        HDG.SlotColors(tabs[i], i == activeTab);
+        if ( i == activeTab ) then
+            tabs[i].label:SetTextColor(1, 1, 1);
+        else
+            tabs[i].label:SetTextColor(GOLD[1], GOLD[2], GOLD[3]);
+        end
+    end
+
     if ( L.lobby > 0 ) then
-        mineInfo:SetText("Vede "..L.leader..". Do hry vstoupi kazdy clen tlacitkem Hrat"..( L.playing > 0 and "; ve hre uz je "..L.playing.."." or "." ));
         mineButton:SetText("Odejit z lobby");
         mineButton:SetScript("OnClick", function() Send("L"); end);
     else
-        mineInfo:SetText("Nejsi v zadnem lobby. Zaloz ho, pozvi hrace, nebo pozadej o vstup do ciziho.");
         mineButton:SetText("Zalozit lobby");
         mineButton:SetScript("OnClick", function() Send("N"); end);
     end
-    for i = 1, MEMBER_ROWS do
-        local r, e = memberRows[i], L.members[i];
-        if ( e ) then
-            r.text:SetText(e.name..( e.name == L.leader and "  (vede)" or "" ));
-            local c = STATE_COLOR[e.state] or STATE_COLOR[1];
-            r.sub:SetText(HeroText(e).."  -  "..( STATE_TEXT[e.state] or "" ));
-            r.sub:SetTextColor(c[1], c[2], c[3]);
-            if ( L.amLeader and e.name ~= L.leader ) then
-                SetButton(r.buttons[1], "Vyradit", function() Send("K;"..e.name); end);
-            else
-                SetButton(r.buttons[1]);
-            end
-            r:Show();
-        else
-            r:Hide();
-        end
-    end
-    memberMore:SetText(#L.members > MEMBER_ROWS and "a dalsich "..( #L.members - MEMBER_ROWS ) or "");
-    if ( L.amLeader and #L.requests > 0 ) then requestTitle:Show(); else requestTitle:Hide(); end
-    for i = 1, REQUEST_ROWS do
-        local r, e = requestRows[i], L.amLeader and L.requests[i];
-        if ( e ) then
-            r.text:SetText(e.name);
-            r.sub:SetText(HeroText(e));
-            SetButton(r.buttons[1], "Zamitnout", function() Send("X;"..e.name); end);
-            SetButton(r.buttons[2], "Prijmout", function() Send("Y;"..e.name); end);
-            r:Show();
-        else
-            r:Hide();
-        end
-    end
 
-    -- Hraci online, s hledanim.
     local needle = string.lower(search:GetText() or "");
     shownNeedle = needle;
-    if ( needle == "" ) then searchHint:Show(); else searchHint:Hide(); end
-    local shown, found = 0, 0;
-    for _, e in ipairs(L.online) do
-        if ( Matches(e, needle) ) then
-            found = found + 1;
-            if ( shown < ONLINE_ROWS ) then
-                shown = shown + 1;
-                local r = onlineRows[shown];
-                r.text:SetText(e.name);
-                local c = STATE_COLOR[e.state] or STATE_COLOR[1];
-                r.sub:SetText(HeroText(e).."  -  "..( STATE_TEXT[e.state] or "" ));
-                r.sub:SetTextColor(c[1], c[2], c[3]);
-                if ( L.lobby > 0 and e.lobby == L.lobby ) then
-                    SetButton(r.buttons[1]);
-                elseif ( e.invited ) then
-                    SetButton(r.buttons[1], "Pozvan", function() end);
-                    r.buttons[1]:Disable();
-                else
-                    r.buttons[1]:Enable();
-                    SetButton(r.buttons[1], "Pozvat", function() Send("I;"..e.name); end);
-                end
-                r:Show();
-            end
+    local items, total, empty;
+    if ( activeTab == TAB_MINE ) then
+        search:Hide();
+        infoText:Show();
+        if ( L.lobby > 0 ) then
+            infoText:SetText("Vede "..L.leader..". Do hry vstoupi kazdy clen tlacitkem Hrat"..( L.playing > 0 and "; ve hre uz je "..L.playing.."." or "." ));
+        else
+            infoText:SetText("Nejsi v zadnem lobby.");
+        end
+        items, total = MineItems(L);
+        empty = "Zaloz lobby a pozvi hrace na zalozce Hraci online, nebo pozadej o vstup na zalozce Lobby na serveru.";
+    else
+        infoText:Hide();
+        search:Show();
+        if ( needle == "" ) then searchHint:Show(); else searchHint:Hide(); end
+        if ( activeTab == TAB_ONLINE ) then
+            searchHint:SetText("Hledat ucet nebo hrdinu");
+            items, total = OnlineItems(L, needle);
+            empty = total == 0 and "Nikdo dalsi neni online." or "Hledani nic nenaslo.";
+        else
+            searchHint:SetText("Hledat lobby podle vedouciho");
+            items, total = LobbyItems(L, needle);
+            empty = total == 0 and "Zadne lobby zatim neni." or "Hledani nic nenaslo.";
         end
     end
-    for i = shown + 1, ONLINE_ROWS do
-        onlineRows[i]:Hide();
-    end
-    onlineTitle:SetText("Hraci online ("..#L.online..")");
-    if ( found > shown ) then
-        onlineMore:SetText("a dalsich "..( found - shown )..", zpresni hledani");
-    elseif ( found == 0 ) then
-        onlineMore:SetText(#L.online == 0 and "Nikdo dalsi neni online." or "Hledani nic nenaslo.");
-    else
-        onlineMore:SetText("");
-    end
 
-    -- Lobby na serveru.
-    local n = 0;
-    for _, e in ipairs(L.lobbies) do
-        if ( n < LOBBY_ROWS ) then
-            n = n + 1;
-            local r = lobbyRows[n];
-            r.text:SetText("Lobby hrace "..e.leader);
-            r.sub:SetText("Hracu: "..e.count..( e.id == L.lobby and "  -  moje" or "" ));
-            r.sub:SetTextColor(1, 1, 1);
-            r.buttons[1]:Enable();
-            if ( e.id == L.lobby ) then
-                SetButton(r.buttons[1]);
-            elseif ( e.mark == 2 ) then
-                SetButton(r.buttons[1], "Vstoupit", function() Send("A;"..e.id); end);
-            elseif ( e.mark == 1 ) then
-                SetButton(r.buttons[1], "Zadano", function() end);
-                r.buttons[1]:Disable();
-            else
-                SetButton(r.buttons[1], "Pozadat", function() Send("J;"..e.id); end);
-            end
+    for i = 1, ROWS do
+        local r, e = rows[i], items[i];
+        if ( not e ) then
+            r:Hide();
+        elseif ( e.header ) then
+            r:SetBackdropColor(0, 0, 0, 0);
+            r:SetBackdropBorderColor(0, 0, 0, 0);
+            r.a:SetText(e.header);
+            r.a:SetTextColor(GOLD[1], GOLD[2], GOLD[3]);
+            r.b:SetText("");
+            r.c:SetText("");
+            SetButton(r.buttons[1]);
+            SetButton(r.buttons[2]);
+            r:Show();
+        else
+            HDG.SlotColors(r, false);
+            r.a:SetText(e.a);
+            r.a:SetTextColor(1, 1, 1);
+            r.b:SetText(e.b or "");
+            r.c:SetText(e.c or "");
+            local c = e.color or STATE_COLOR[1];
+            r.c:SetTextColor(c[1], c[2], c[3]);
+            SetButton(r.buttons[1], e.actions and e.actions[1]);
+            SetButton(r.buttons[2], e.actions and e.actions[2]);
             r:Show();
         end
     end
-    for i = n + 1, LOBBY_ROWS do
-        lobbyRows[i]:Hide();
-    end
-    lobbiesTitle:SetText("Lobby na serveru ("..#L.lobbies..")");
-    if ( #L.lobbies > LOBBY_ROWS ) then
-        lobbiesMore:SetText("a dalsich "..( #L.lobbies - LOBBY_ROWS ));
+    if ( #items > ROWS ) then
+        moreText:SetText("a dalsich "..( #items - ROWS )..( activeTab == TAB_MINE and "" or ", zpresni hledani" ));
     else
-        lobbiesMore:SetText(#L.lobbies == 0 and "Zadne lobby zatim neni." or "");
+        moreText:SetText("");
     end
+    emptyText:SetText(#items == 0 and empty or "");
 
     UpdateAsk();
 end
