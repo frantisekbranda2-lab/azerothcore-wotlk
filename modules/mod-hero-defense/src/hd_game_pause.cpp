@@ -21,12 +21,20 @@ using namespace HeroDefense;
 
 namespace
 {
-    bool s_hdPaused = false;
+    // Instance, ve kterych hra stoji. Mapy se aktualizuji v jednom vlakne (MapUpdate.Threads = 1).
+    std::set<uint32> s_hdPaused;
 }
 
-bool HeroDefense::HdGamePaused()
+bool HeroDefense::HdGamePaused(WorldObject const* pObject)
 {
-    return s_hdPaused;
+    return !s_hdPaused.empty() && pObject && s_hdPaused.count(pObject->GetInstanceId());
+}
+
+HdGame::~HdGame()
+{
+    // Instance zanikla za pauzy: jeji cislo muze dostat jina.
+    if (m_paused && m_castle)
+        s_hdPaused.erase(m_castle->GetInstanceId());
 }
 
 char const* HdGame::ProposePause(Player* pPlayer)
@@ -176,7 +184,7 @@ void HdGame::SetPaused(bool on)
     if (on)
     {
         m_paused = true;
-        s_hdPaused = true;
+        s_hdPaused.insert(map->GetInstanceId());
         m_pauseMs = 0;
         m_resumeMs = 0;
         // Nepratele stoji a hraci je nenapadnou (ani kouzly na plochu); jejich AI a AI vezi
@@ -216,7 +224,7 @@ void HdGame::SetPaused(bool on)
     else
     {
         m_paused = false;
-        s_hdPaused = false;
+        s_hdPaused.erase(map->GetInstanceId());
         m_resumeMs = 0;
         for (ObjectGuid const& guid : m_pauseImmune)
             if (Creature* pEnemy = map->GetCreature(guid))

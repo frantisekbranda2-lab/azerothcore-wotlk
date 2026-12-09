@@ -361,7 +361,7 @@ void hd_towerAI::UpdateAI(uint32 const uiDiff)
         Place();
         return;
     }
-    if (HdGamePaused())     // pauza: vez a jednotka stoji a nebojuje
+    if (HdGamePaused(me))     // pauza: vez a jednotka stoji a nebojuje
         return;
 
     HdGame* pGame = GetGame();

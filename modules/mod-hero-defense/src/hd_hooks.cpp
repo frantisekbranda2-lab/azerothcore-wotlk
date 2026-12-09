@@ -6,6 +6,7 @@
 #include "hd_compat.h"
 #include "Chat.h"
 #include "hd_game.h"
+#include "hd_lobby.h"
 #include "hd_enemy.h"
 #include "hd_talent.h"
 #include "hd_spellbook.h"
@@ -50,14 +51,16 @@ bool HdBlockRepop(Player* pPlayer)
 // Obdelnik oblasti zasahuje i do sousednich zon, proto rozhoduje zona cile podle dat mapy.
 bool HdTeleportAllowed(Player const* pPlayer, uint32 mapId, float x, float y, float z)
 {
-    bool allowed = mapId == HD_REGION_MAP && x >= HD_REGION_MIN_X && x <= HD_REGION_MAX_X
+    bool allowed = (mapId == HD_REGION_MAP || mapId == HD_INSTANCE_MAP) && x >= HD_REGION_MIN_X && x <= HD_REGION_MAX_X
         && y >= HD_REGION_MIN_Y && y <= HD_REGION_MAX_Y;
     uint32 zone = 0;
     if (allowed)
     {
         // AzerothCore zna zonu jen u nahraneho kusu mapy: nejdriv ho nahrat. Neznama zona (0) nevadi,
         // rozhodne obdelnik oblasti.
-        if (Map* pMap = sMapMgr->CreateBaseMap(mapId))
+        // Zonu urcuje teren, ktery ma mapa instance stejny jako mapa 1: ptat se zakladni mapy
+        // oblasti (instance se vytvari az pro hrace).
+        if (Map* pMap = sMapMgr->CreateBaseMap(HD_REGION_MAP))
         {
             pMap->LoadGrid(x, y);
             zone = pMap->GetZoneId(PHASEMASK_NORMAL, x, y, z);
@@ -281,6 +284,12 @@ void HdAddonCommand(Player* pPlayer, std::string const& text)
         HdSpellbook::Reroll(pPlayer);
         return;
     }
+    // Lobby (hd_lobby.h): pozvanky a zadosti o vstup vyrizene ze hry, odchod z lobby.
+    if (text.compare(0, 3, "LB;") == 0)
+    {
+        HdLobby::HandleGame(pPlayer, text.substr(3));
+        return;
+    }
     // Centralni log (hd_log.h): chyby a pady klienta do HeroDefense.log na serveru.
     if (text.compare(0, 4, "LOG;") == 0)
     {
@@ -335,6 +344,7 @@ void HdAddonCommand(Player* pPlayer, std::string const& text)
 ##   B                                            zacatek (menu smaze stara data)
 ##   H;jmeno;her;vyher;bossu;nejvyssi vlna;zabiti;dmg hrdina;dmg veze;pruniky   hrdina uctu
 ##   R;poradi;jmeno;class;her;vyher;nejvyssi vlna                              zebricek (top 10)
+##   LV;1                                         server umi lobby (hd_lobby.h, HdLobby.lua)
 ##   E                                            konec
 ## Zdroj: zebricek v databazi characters (hd_game, hd_game_player; HdGame::SaveResult).
 ######*/
@@ -386,5 +396,7 @@ void HdCharEnum(WorldSession* pSession)
         } while (result->NextRow());
     }
 
+    // Server umi lobby (hd_lobby.h): menu se smi ptat prikazem LB;S.
+    HdSendGlueLine(pSession, "LV;1");
     HdSendGlueLine(pSession, "E");
 }

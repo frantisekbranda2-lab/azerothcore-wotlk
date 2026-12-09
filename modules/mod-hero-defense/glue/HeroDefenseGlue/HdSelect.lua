@@ -1,5 +1,5 @@
 -- Hero Defense: hlavni menu a vyber hrdiny (obrazovka vyberu postavy, po prihlaseni).
--- Uprostred zustava 3D model vybraneho hrdiny. Vlevo bud menu (Hrat, LAN hra, Hrdinove,
+-- Uprostred zustava 3D model vybraneho hrdiny. Vlevo bud menu (Lobby, Hrdinove,
 -- Permanentni talenty, Zebricek, Nastaveni, Konec), nebo seznam hrdinu. Vpravo vybrany
 -- hrdina a statistiky. Statistiky a permanentni talenty zatim neposila server, ukazuji "-".
 
@@ -100,13 +100,15 @@ local function MenuButton(name, text, y, big)
 end
 
 -- Hrat je jen jednou, velke tlacitko u vybraneho hrdiny vpravo.
-local heroesButton = MenuButton("HdMenuHeroes", "Hrdinove", -40);
+-- Lobby (HdLobby.lua, changelog 45): spoluhraci pro spolecnou hru; tlacitka pod nim o 46 niz.
+local lobbyButton = MenuButton("HdMenuLobby", "Lobby", -40);
+local heroesButton = MenuButton("HdMenuHeroes", "Hrdinove", -86);
 -- LAN hra (zakomentovano, changelog 42; tlacitka pod ni se posunula o 46 nahoru). Na prihlasovaci
 -- obrazovce zustava (HdLogin.lua): prihlaseny hrac uz na serveru je, adresu menit nepotrebuje.
 -- local lanButton = MenuButton("HdMenuLan", "LAN hra", -86);
-local talentsButton = MenuButton("HdMenuTalents", "Permanentni talenty", -86);
-local boardButton = MenuButton("HdMenuBoard", "Zebricek", -132);
-local optionsButton = MenuButton("HdMenuOptions", "Nastaveni", -178);
+local talentsButton = MenuButton("HdMenuTalents", "Permanentni talenty", -132);
+local boardButton = MenuButton("HdMenuBoard", "Zebricek", -178);
+local optionsButton = MenuButton("HdMenuOptions", "Nastaveni", -224);
 local quitButton = HDG.Button("HdMenuQuit", menu, "Konec", 220, 40);
 quitButton:SetPoint("BOTTOM", menu, "BOTTOM", 0, 22);
 HDG.Divider(menu, 240, "BOTTOM", quitButton, "TOP", 0, 2);
@@ -175,6 +177,7 @@ end
 local statNote = HDG.Text(info, "GlueFontDisableSmall", "TOP", info, "TOP", 0, -302);
 statNote:SetWidth(270);
 statNote:SetText("Permanentni talenty pripravujeme.");
+HdSelect.statNote = statNote;   -- se serverem, ktery umi lobby, tu HdLobby.lua ukazuje stav lobby
 
 local enter = HDG.Button("HdHeroEnter", info, "Hrat", 250, 58, true);
 enter:SetPoint("BOTTOM", info, "BOTTOM", 0, 74);
@@ -393,6 +396,11 @@ end
 
 enter:SetScript("OnClick", function() CharacterSelect_EnterWorld(); end);
 delete:SetScript("OnClick", function() CharacterSelect_Delete(); end);
+lobbyButton:SetScript("OnClick", function()
+    soon:Hide();
+    board:Hide();
+    if ( HdLobby_Toggle ) then HdLobby_Toggle(); end
+end);
 heroesButton:SetScript("OnClick", function() HdSelect_SetMode("heroes"); end);
 backButton:SetScript("OnClick", function() HdSelect_SetMode("menu"); end);
 newHero:SetScript("OnClick", function()

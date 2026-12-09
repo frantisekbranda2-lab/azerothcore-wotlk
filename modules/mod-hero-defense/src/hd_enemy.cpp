@@ -926,7 +926,7 @@ void hd_enemyAI::UpdateAI(uint32 const uiDiff)
     if (!me->IsAlive() || m_path.empty())
         return;
     // Pauza (HdGame::SetPaused zastavil pohyb): nic, po pauze pohyb obnovi pojistka a boj.
-    if (HdGamePaused())
+    if (HdGamePaused(me))
         return;
 
     if (m_atCastle)

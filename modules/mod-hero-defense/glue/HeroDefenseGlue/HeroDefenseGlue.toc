@@ -4,3 +4,4 @@ HdCommon.lua
 HdLogin.lua
 HdCreate.lua
 HdSelect.lua
+HdLobby.lua

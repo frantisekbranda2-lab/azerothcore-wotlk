@@ -137,6 +137,7 @@ namespace HeroDefense
     {
     public:
         explicit HdGame(Creature* pCastle);
+        ~HdGame();
 
         void Update(uint32 const diff);
 
@@ -709,8 +710,9 @@ namespace HeroDefense
         void TellPlayers(std::string const& text);
     };
 
-    // Bezi pauza (pro AI nepratel, vezi a jednotek a hooky jadra; hra je jedna).
-    bool HdGamePaused();
+    // Bezi pauza hry v instanci, ve ktere objekt je (pro AI nepratel, vezi a jednotek a hooky
+    // jadra). Kazda instance ma vlastni hru a vlastni pauzu (changelog 45).
+    bool HdGamePaused(WorldObject const* pObject);
     // Bonus class hrdiny na statech (Melee tank: vic zivotu), jednou na objekt hrace.
     void HdEnsureClassSkills(Player* pPlayer);
     void HdEnsureClassBonus(Player* pPlayer);

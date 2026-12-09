@@ -1631,8 +1631,9 @@ function HD.OnMessage(msg)
             }
             HD.UpdateStats()
         end
-    elseif f[1] == "O" then
-        -- Online hraci mimo lobby: O;celkem;od;jmeno:class;... (od = 1 zacina novy seznam).
+    elseif f[1] == "OL" then
+        -- Online hraci mimo lobby: OL;celkem;od;jmeno:class;... (od = 1 zacina novy seznam).
+        -- Radek "O" je moznost vylepseni jednotky (nize).
         local from = tonumber(f[3]) or 1
         if from <= 1 or not HD.online then
             HD.online = {}

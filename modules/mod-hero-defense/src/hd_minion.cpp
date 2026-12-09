@@ -102,7 +102,7 @@ void hd_minionAI::UpdateAI(uint32 const uiDiff)
 {
     if (!m_setup || !me->IsAlive())
         return;
-    if (HdGamePaused())     // pauza: vojak stoji a nebojuje
+    if (HdGamePaused(me))     // pauza: vojak stoji a nebojuje
         return;
     HdArena* pArena = GetArena();
     if (!pArena)
