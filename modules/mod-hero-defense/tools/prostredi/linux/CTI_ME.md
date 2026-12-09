@@ -210,8 +210,18 @@ Je tam:
 - seznam účtů: e-mail, poslední přihlášení a adresa, počet her a výher, průměrná úroveň hrdiny
   na konci hry, průměrná a nejvyšší dosažená vlna, čas na serveru (přihlášení do hry) a čas ve
   hře (rozehrané hry); účet jde zablokovat a odblokovat,
-- filtr nad oběma seznamy podle jména, e-mailu nebo adresy,
+- feedback hráčů z beta testování (níže),
+- filtr nad seznamy podle jména, e-mailu nebo adresy (u feedbacku i podle textu a poznámky),
 - odmítané adresy a e-maily a limity žádostí.
+
+**Feedback.** Hráč ho pošle tlačítkem Feedback u chatu ve hře nebo v hlavním menu; herní server
+ho uloží do tabulky `hd_feedback` databáze postav i s účtem, hrdinou, místem (hra a vlna, svět
+mimo hru, menu) a verzí klienta. Ve správě jsou nové první. Správce nastaví stav (nový,
+přečtený, v backlogu, vyřízený, zamítnutý) a poznámku, třeba číslo bodu v backlogu, a uloží;
+*Kopírovat* dá text i s údaji do schránky pro vložení do backlogu, *Smazat* feedback smaže
+nadobro. Účet smí poslat jeden feedback za 30 sekund a deset za hodinu. Každý přijatý feedback
+je i ve výpisu hry (`hd log hd`, řádek `Feedback (druh, místo) od …`). Tabulku zakládá herní
+server; `hd zaloha` ji zálohuje s databází postav. E-mail o novém feedbacku se neposílá.
 
 Úroveň hrdiny a účet se k výsledku hry zapisují od changelogu 53; u starších her se účet dohledá
 přes hrdinu a úroveň chybí.

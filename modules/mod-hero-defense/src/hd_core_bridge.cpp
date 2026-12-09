@@ -33,6 +33,7 @@
 
 #include "hd_compat.h"
 #include "hd_defs.h"
+#include "hd_feedback.h"
 #include "hd_lobby.h"
 #include "hd_wiki.h"
 #include "WorldSessionMgr.h"
@@ -192,9 +193,12 @@ namespace
                     WorldPacket copy(packet);
                     copy >> text;
                 }
-                // Encyklopedie (hd_wiki.h) ma vlastni odpoved, vse ostatni je lobby.
+                // Encyklopedie (hd_wiki.h) a feedback (hd_feedback.h) maji vlastni odpoved, vse
+                // ostatni je lobby.
                 if (text.compare(0, 2, "W;") == 0)
                     HdWiki::HandleMenu(pSession, text);
+                else if (text.compare(0, 3, "FB;") == 0)
+                    HdFeedback::HandleMenu(pSession, text);
                 else
                     HdLobby::HandleMenu(pSession, text);
                 return false;

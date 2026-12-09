@@ -5,6 +5,7 @@
 
 #include "hd_compat.h"
 #include "Chat.h"
+#include "hd_feedback.h"
 #include "hd_game.h"
 #include "hd_lobby.h"
 #include "hd_wiki.h"
@@ -295,6 +296,12 @@ void HdAddonCommand(Player* pPlayer, std::string const& text)
     if (text.compare(0, 2, "W;") == 0)
     {
         HdWiki::HandleGame(pPlayer, text.substr(2));
+        return;
+    }
+    // Feedback z beta testovani (hd_feedback.h): text po kusech, na konci se ulozi do databaze.
+    if (text.compare(0, 3, "FB;") == 0)
+    {
+        HdFeedback::HandleGame(pPlayer, text.substr(3));
         return;
     }
     // Centralni log (hd_log.h): chyby a pady klienta do HeroDefense.log na serveru.

@@ -296,3 +296,56 @@
 > local t = HeroDefenseWikiLine3.text:GetText(); if t ~= "- Puskar" then error("odkaz: " .. tostring(t)) end; HeroDefenseWikiLine3:GetScript("OnClick")(HeroDefenseWikiLine3); local sent = HDT.take(); if sent ~= "W;D;1;u90300" then error("cekal jsem W;D;1;u90300, prislo " .. sent) end; return sent
 > HeroDefenseWikiTab4:GetScript("OnClick")(HeroDefenseWikiTab4); HDT.take(); if HeroDefenseWikiFilter1:IsShown() then error("zalozka bez skupin nema mit filtr") end; if HeroDefenseWikiRow1:IsShown() then error("nenactena zalozka ma mit prazdny seznam") end; return "zalozka Vlny bez filtru"
 > HeroDefenseWikiTab1:GetScript("OnClick")(HeroDefenseWikiTab1); local sent = HDT.take(); if sent ~= "" then error("nactena zalozka se nema ptat znovu: " .. sent) end; HeroDefense_ToggleWiki(); if HeroDefenseWiki:IsShown() then error("encyklopedie se nezavrela") end; return "zavreno"
+
+# ---- okno Feedback (Feedback.lua, protokol v src/hd_feedback.h) -------------------------------
+# Text jde serveru po kusech, jeden kus za snimek: B;druh, T;text (nejvys 180 bajtu, znak UTF-8 se
+# nepuli), N za koncem radku a E. Druhy radek textu je "a" a sto znaku "r s hackem" (po dvou bajtech):
+# rez po 180 bajtech by znak rozpulil, prvni kus proto konci o bajt driv.
+# IsEnabled vraci cislo (1 zapnute, 0 vypnute) a nula je v Lua pravdiva, proto HDT.on.
+> HDT.take(); if not HeroDefenseFeedbackButton then error("u chatu chybi tlacitko Feedback") end
+  HDT.on = function(b) return b:IsEnabled() == 1 end
+  HeroDefenseFeedbackButton:GetScript("OnClick")(HeroDefenseFeedbackButton)
+  if not HeroDefenseFeedback:IsShown() then error("okno Feedback se neotevrelo") end
+  if HDT.on(HeroDefenseFeedbackSend) then error("Odeslat ma byt bez textu vypnute") end
+  return "otevreno"
+> HeroDefenseFeedbackKind2:GetScript("OnClick")(HeroDefenseFeedbackKind2)
+  HDT.r = string.char(197, 153)
+  HeroDefenseFeedbackText:SetText("Prvni radek\na" .. string.rep(HDT.r, 100))
+  return HeroDefenseFeedbackText:GetNumLetters()
+~ 0.1
+> if not HDT.on(HeroDefenseFeedbackSend) then error("Odeslat ma byt s textem zapnute") end
+  HeroDefenseFeedbackSend:GetScript("OnClick")(HeroDefenseFeedbackSend)
+  if HDT.on(HeroDefenseFeedbackSend) then error("pri odesilani ma byt Odeslat vypnute") end
+  return HeroDefenseFeedback.status:GetText()
+~ 0.1
+~ 0.1
+~ 0.1
+~ 0.1
+~ 0.1
+~ 0.1
+> local sent = HDT.take()
+  local want = "FB;B;2 , FB;T;Prvni radek , FB;N , FB;T;a" .. string.rep(HDT.r, 89) .. " , FB;T;" .. string.rep(HDT.r, 11) .. " , FB;E"
+  if sent ~= want then error("feedback po kusech: " .. sent) end
+  return "kusu: 6"
+@ FB;X;Dalsi feedback jde poslat za chvili (jeden za pul minuty).
+> local s = HeroDefenseFeedback.status:GetText()
+  if s ~= "Dalsi feedback jde poslat za chvili (jeden za pul minuty)." then error("duvod odmitnuti: " .. tostring(s)) end
+  if HeroDefenseFeedbackText:GetNumLetters() ~= 113 then error("odmitnuty text ma v okne zustat") end
+  if not HDT.on(HeroDefenseFeedbackSend) then error("po odmitnuti ma jit poslat znovu") end
+  return s
+> HeroDefenseFeedbackSend:GetScript("OnClick")(HeroDefenseFeedbackSend); return "znovu"
+~ 0.1
+~ 0.1
+~ 0.1
+~ 0.1
+~ 0.1
+~ 0.1
+@ FB;OK
+~ 0.1
+> local s = HeroDefenseFeedback.status:GetText()
+  if s ~= "Diky! Feedback jsme dostali." then error("podekovani: " .. tostring(s)) end
+  if HeroDefenseFeedbackText:GetNumLetters() ~= 0 then error("po ulozeni ma byt pole prazdne") end
+  if HDT.on(HeroDefenseFeedbackSend) then error("s prazdnym polem ma byt Odeslat vypnute") end
+  HDT.take(); HeroDefense_ToggleFeedback()
+  if HeroDefenseFeedback:IsShown() then error("okno Feedback se nezavrelo") end
+  return s

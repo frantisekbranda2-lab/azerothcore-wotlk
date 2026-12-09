@@ -18,6 +18,8 @@
 #ifndef HD_LOG_H
 #define HD_LOG_H
 
+#include "Define.h"
+
 #include <string>
 
 class Player;
@@ -30,5 +32,9 @@ void HdLogEvent(char const* fmt, ...);
 
 /// Prikaz addonu "LOG;druh;text" od hrace: druh jen I, C, E, L; nejvys 30 radku za minutu na hrace.
 void HdLogFromClient(Player* pPlayer, std::string const& rest);
+
+/// Verze klienta, kterou ucet naposled ohlasil radkem druhu I (prazdna, kdyz zadnou neohlasil
+/// od startu serveru). Priklada se k feedbacku (hd_feedback.cpp).
+std::string HdLogClientVersion(uint32 accountId);
 
 #endif

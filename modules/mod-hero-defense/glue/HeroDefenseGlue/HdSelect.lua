@@ -111,6 +111,8 @@ local boardButton = MenuButton("HdMenuBoard", "Zebricek", -178);
 local optionsButton = MenuButton("HdMenuOptions", "Nastaveni", -224);
 -- Encyklopedie (HdWiki.lua, changelog 50) az pod ostatnimi, at se tlacitka nad ni neposouvaji.
 local wikiButton = MenuButton("HdMenuWiki", "Encyklopedie", -270);
+-- Feedback z beta testovani (HdFeedback.lua, changelog 58), take az pod ostatnimi.
+local feedbackButton = MenuButton("HdMenuFeedback", "Feedback", -316);
 local quitButton = HDG.Button("HdMenuQuit", menu, "Konec", 220, 40);
 quitButton:SetPoint("BOTTOM", menu, "BOTTOM", 0, 22);
 HDG.Divider(menu, 240, "BOTTOM", quitButton, "TOP", 0, 2);
@@ -404,6 +406,11 @@ wikiButton:SetScript("OnClick", function()
     soon:Hide();
     board:Hide();
     if ( HdWiki_Toggle ) then HdWiki_Toggle(); end
+end);
+feedbackButton:SetScript("OnClick", function()
+    soon:Hide();
+    board:Hide();
+    if ( HdFeedback_Toggle ) then HdFeedback_Toggle(); end
 end);
 lobbyButton:SetScript("OnClick", function()
     soon:Hide();
