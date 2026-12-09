@@ -17,6 +17,7 @@
 #include "hd_boss.h"
 #include "hd_log.h"
 #include "hd_shaman.h"
+#include "hd_raceway.h"
 
 using namespace HeroDefense;
 
@@ -347,6 +348,10 @@ char const* HdGame::StartGame()
     // a takove jednotky by jinak ve hre zustaly. Jednotky odehrane hry bori uz EndGame.
     DemolishTowers();
 
+    // Zavod a tanky na zavodisti patri k lobby: se startem hry mizi (jezdci z tanku vystoupi
+    // driv, nez je hra postavi do aren).
+    HdRaceway::Hide(m_castle->GetMap());
+
     // Totemy, stity a buffy Shamana z minule hry pryc.
     HdShaman::Reset(this);
 
@@ -466,6 +471,8 @@ void HdGame::EndGame(char const* result, bool save)
     m_nextWaveTimer = -1;
     m_players.clear();
     InitCastle();
+    // Zpatky v lobby: zavod bezi znovu a tanky stoji na draze.
+    HdRaceway::Show(m_castle->GetMap());
 }
 
 void HdGame::SaveResult(char const* result)

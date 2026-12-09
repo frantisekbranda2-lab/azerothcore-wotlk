@@ -113,7 +113,8 @@ nums("SELECT entry FROM creature_template WHERE entry BETWEEN 90000 AND 99999").
 nums(`SELECT creature_entry FROM hd_wave UNION SELECT creature_entry FROM hd_wave_group UNION SELECT entry FROM hd_tower
       UNION SELECT entry FROM hd_tower_ability UNION SELECT summon_entry FROM hd_tower_ability
       UNION SELECT entry FROM hd_unit_stats UNION SELECT entry FROM hd_boss_ability`).forEach(n => creatures.add(n));
-const near = `map = ${CASTLE.map} AND POW(position_x - (${CASTLE.x}), 2) + POW(position_y - (${CASTLE.y}), 2) < ${SIGHT * SIGHT}`;
+// Mapa 900 je instance hry: spawny, ktere do ni hra presunula (zavodiste, hd_30_zavodiste.sql).
+const near = `map IN (${CASTLE.map}, 900) AND POW(position_x - (${CASTLE.x}), 2) + POW(position_y - (${CASTLE.y}), 2) < ${SIGHT * SIGHT}`;
 // Tvorove kolem hradu i s vypnutym spawnem (hd_14_oblast_hry.sql, spawnMask 0): klient na zkouskach
 // modely mistni fauny (Saltstone, Scorpid, Salt Flats Vulture) nacital, i kdyz je server nema stavet.
 nums(`SELECT DISTINCT id FROM creature WHERE ${near}`).forEach(n => creatures.add(n));

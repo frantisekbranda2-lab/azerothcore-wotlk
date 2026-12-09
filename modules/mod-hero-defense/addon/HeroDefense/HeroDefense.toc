@@ -21,6 +21,7 @@ Unit.lua
 Blizzard.lua
 Pause.lua
 Ready.lua
+Tank.lua
 Meter.lua
 Procs.lua
 Sounds.lua

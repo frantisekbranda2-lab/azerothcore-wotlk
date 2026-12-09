@@ -3,6 +3,63 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 9. 12. 2026 (51) – František: Závodiště v lobby – závod a dva tanky k řízení
+
+Na závodní dráze jižně od hradu (u šachovnicového transparentu s tribunami) je před hrou živo.
+
+- **Závod** běží pořád dokola: goblinské a gnómské auto vyjedou z depa na start pod
+  transparentem, objedou okruh a dojedou zpět do cíle pod transparentem. Je to původní událost
+  ze Shimmering Flats (Daisy, Kronkrider, Fobeed, posádky, hlášky), jen s kratšími přestávkami:
+  další závod začíná asi půl minuty po dojezdu.
+- **Dva tanky** stojí zaparkované na rovince asi 85 yd východně od transparentu (gnómský
+  a goblinský). Nastupuje se pravým kliknutím, řídí se klávesami pohybu. Dokud hráč v tanku sedí,
+  je místo spodní lišty panel **Tank** se dvěma tlačítky: **Vpřed** na 5 sekund zdvojnásobí
+  rychlost, **Vystoupit** z tanku vystoupí. Opuštěný tank se do půl minuty vrátí na své místo.
+- Jakmile se v instanci **spustí hra**, závod i tanky zmizí (kdo v tanku sedí, vystoupí
+  a přenese se do své arény jako ostatní). Po konci hry se všechno vrátí.
+
+### Co je jinak než v původním světě
+
+Původní start závodu leží v místě, kde hra má skály kolem arén, a původní okruh jimi prochází.
+Start i cíl jsou proto pod transparentem na rovince a auta jedou z rovinky na okruh, objedou ho
+a vrátí se po rovince. Vzdálenější část okruhu je dál, než kam hráče pustí hranice hry (380 yd
+od hradu); auta jsou vidět přes celý okruh. Hranice hry se nezměnila: tankem se dá jezdit
+po rovince a v okolí, za hranicí hra hráče vrátí k hradu a tank se vrátí na místo.
+
+### Jak to funguje
+
+- `hd_30_zavodiste.sql` přesouvá spawny závodu do mapy hry (900) a zapíná je (od changelogu
+  s hranicí hry byly vypnuté), přepisuje trasy (`waypoint_data` 425100–425202, 450700), zkracuje
+  čekání ve skriptech a zakládá tanky: šablony 91000 a 91001 (vozidla 117 a 324, kouzlo 62299
+  Speed Boost, nástup přes `npc_spellclick_spells`) a jejich spawny 9000010 a 9000011.
+- `hd_raceway.cpp`: `HdRaceway::Hide` při startu hry spawny závodiště schová (dlouhý čas
+  do obnovení), `HdRaceway::Show` po konci hry je obnoví. Hrad tyto tvory nemaže jako cizí
+  (`HdForeignCreatureCheck`). Skript `hd_tank` vrací opuštěný tank domů.
+- Addon `Tank.lua`: panel s tlačítky; „Vpřed“ pouští první kouzlo vozidla (slot akce 121).
+  Lištu vozidel WoW schovává, překrývala by okno lobby.
+
+### Před nasazením
+
+Tanky používají model, který zmenšený klient zatím nemá (vzhled 26403). `pouziva_hra.json` je
+doplněný; před nasazením je potřeba znovu zmenšit klienta (`zmensit_klienta.js`), pustit
+`zasoba_webu.js` a nová data dát na hosting i hráčům s klientem pro Windows. Bez toho hráč
+se zmenšeným klientem tank neuvidí správně.
+
+### Zkoušeno
+
+Místně na snímcích jednoho klienta: závod (depo, start, okruh, cíl, hlášky), nástup do tanku,
+jízda, Vpřed (aura Speed Boost), Vystoupit, návrat opuštěného tanku, zmizení při startu hry
+a návrat po konci. Zkouška addonu bez okna: 235 kroků bez chyby. Nezkoušeno: dva hráči
+najednou, hráč sedící v tanku ve chvíli startu hry, klient v prohlížeči.
+
+### Soubory
+
+- Server: nové `src/hd_raceway.h`, `src/hd_raceway.cpp`, `data/sql/db-world/hd_30_zavodiste.sql`;
+  upravené `hd_game.cpp`, `hd_loader.cpp`, `hero_defense_internal.h`,
+  `tools/klient/pouziva_hra.js` (spawny i z mapy 900), `tools/klient/pouziva_hra.json`.
+- Addon: nový `Tank.lua`; upravený `HeroDefense.toc`.
+- Klient (`web_client`): `web/zasoba.txt` (řádek pro `Tank.lua`).
+
 ## 9. 12. 2026 (50) – František: Encyklopedie ve hře i v hlavním menu
 
 Nové okno Encyklopedie se čtyřmi záložkami: vlevo seznam s filtry, vpravo detail vybrané položky.

@@ -139,3 +139,13 @@ a bossové Fel Reaver a Sindragosa changelog 17, seznam vzhledů a zmenšený kl
   se špatnou texturou; opravit. Zatím nezjištěno: ve kterém klientovi (prohlížeč, Windows),
   u kterých luků (hrdina, jednotky, nepřátelé) a jestli jde o všechny modely luků, nebo jen
   některé.
+- **38 – Kniha kouzel: pod oknem je navíc rámeček s nápisem „Spellbook“** (František 9. 12. 2026).
+  Pod levým dolním rohem okna Spellbook se kreslí samostatný tmavý rámeček s nápisem
+  „Spellbook“ (nejspíš záložka okna, která nemá být vidět). Odstranit rámeček i nápis.
+  Zatím nezjištěno: ve kterém klientovi (prohlížeč, Windows).
+- **39 – Tlačítko Statistiky před hrou nic nedělá** (František 9. 12. 2026). V lobby je panel
+  hráčů zobrazený vždy (`HD.UpdateStats` v `HeroDefense.lua`: `HD.statsShown or lobby`), takže
+  tlačítko na liště hradu jen přepne příznak a na obrazovce se nic nezmění; projeví se až po
+  startu hry (panel statistik pak je, nebo není vidět). Není to chyba výpočtu, ale tlačítko
+  mate. Návrh: v lobby tlačítko skrýt nebo vypnout (zašedlé), případně k němu dát nápovědu
+  „až za hry“. Rozhodnout, která varianta.

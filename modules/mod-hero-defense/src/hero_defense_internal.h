@@ -7,6 +7,7 @@
 #define HERO_DEFENSE_INTERNAL_H
 
 #include "hd_game.h"
+#include "hd_raceway.h"
 
 using namespace HeroDefense;    // jen pro hero_defense.cpp, hd_gossip.cpp a hd_hooks.cpp
 
@@ -42,6 +43,9 @@ public:
         if (pCreature->GetEntry() >= NPC_HD_CASTLE && pCreature->GetEntry() <= HD_ENTRY_LAST)
             return false;
         if (pCreature->IsPet() || pCreature->GetCharmerOrOwnerPlayerOrPlayerItself())
+            return false;
+        // Zavod a tanky na zavodisti v lobby (hd_raceway.h); za hry jsou schovane.
+        if (HdRaceway::IsOurs(pCreature))
             return false;
         return HdInZone(m_castle, pCreature->GetPositionX(), pCreature->GetPositionY());
     }
