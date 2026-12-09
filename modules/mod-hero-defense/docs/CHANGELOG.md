@@ -42,6 +42,107 @@ na Odhlasit v klientovi na Windows, hod o kořist, obchod mezi hráči a náhled
 Klient v prohlížeči je potřeba znovu sestavit (`web/build.sh play`); klientovi na Windows stačí
 nový addon a menu, odhlášení stránky se ho netýká.
 
+## 10. 12. 2026 (58) – Adam: Tlačítko Feedback a feedback ve správě
+
+Příprava na beta testování: hráč pošle vývojářům zprávu přímo ze hry a správci ji čtou a
+vyřizují na stránce správy.
+
+### Co se změnilo
+
+- **Tlačítko Feedback ve hře** je v levém horním rohu okna chatu (Hráči jsou vpravo); okno
+  otevře i příkaz `/feedback`. **V hlavním menu** je tlačítko Feedback pod Encyklopedií.
+- **Okno Feedback:** druh zprávy (Chyba, Nápad, Balanc, Jiné), pole na text o více řádcích
+  (nejvýš 1500 znaků, posouvá se kolečkem a s kurzorem), počet znaků a tlačítka Odeslat a Zavřít.
+  Odeslat jde od 10 znaků. Po uložení okno poděkuje a pole vyprázdní; když server feedback
+  nepřijme, napíše proč a text v poli nechá.
+- **Server k textu přidá, kdo a odkud ho poslal:** účet, hrdinu s class a úrovní, jestli hráč
+  právě hrál (a ve které vlně), byl ve světě mimo hru, nebo v menu, a verzi klienta, kterou
+  klient hlásí po vstupu do hry.
+- **Omezení:** jeden feedback za 30 sekund a deset za hodinu na účet, text nejvýš 4000 bajtů
+  a 60 řádků. Hláška o odmítnutí je v okně, ne v chatu.
+- **Správa** (`/sprava.html`) má novou část Feedback: seznam (nové první) se stavem, časem,
+  účtem a hrdinou, druhem, místem a textem. Správce nastaví stav (nový, přečtený, v backlogu,
+  vyřízený, zamítnutý) a poznámku, třeba číslo bodu v backlogu, a uloží. Výběr podle stavu
+  (výchozí jsou nové a rozpracované), společný filtr stránky hledá i v textu a poznámce.
+  **Kopírovat** dá do schránky text i s údaji pro vložení do backlogu, **Smazat** feedback smaže.
+  V nadpisu je počet nových.
+
+### Jak to funguje
+
+- Příkaz addonu i řádek `CMSG_DBLOOKUP` unesou jen krátký text, proto jde feedback po kusech:
+  `FB;B;druh`, `FB;T;text` (nejvýš 180 bajtů, znak UTF-8 se nepůlí), `FB;N` za koncem řádku
+  a `FB;E`. Okno posílá jeden kus za 0,05 s; text o 30 řádcích tak odchází asi 3 sekundy a okno
+  po tu dobu píše „Odesilam...“. Na `FB;E` server odpoví `FB;OK`, nebo
+  `FB;X;důvod`. Ze hry jde všechno příkazem addonu, z menu stejnou cestou jako lobby
+  (`HeroDefense_LobbySend`); tam server za každým příkazem pošle i řádek `LE`, na který klient
+  čeká. Protokol popisuje `src/hd_feedback.h`.
+- `hd_feedback.cpp` drží rozepsané feedbacky v paměti (nedokončený po dvou minutách propadne),
+  z textu odstraní řídicí znaky a neplatné UTF-8 a hotový feedback zapíše do tabulky
+  `hd_feedback` databáze postav (`hd_05_feedback.sql`). Do `HeroDefense.log` přidá řádek
+  `Feedback (druh, místo) od …`.
+- Verzi klienta si `hd_log.cpp` pamatuje z řádku `LOG;I;…`, který klient posílá po vstupu do
+  hry. Feedback z menu ji má, jen když účet od startu serveru aspoň jednou vstoupil do hry.
+- Správa čte tabulku přímo (`ucty.rs` serveru stránky, `GET /api/sprava/prehled`, nejvýš 500
+  řádků) a stav, poznámku a smazání zapisuje `POST /api/sprava/feedback`. Sloupce `state`,
+  `note`, `decided` a `decided_by` mění jen správa. Dokud tabulka v databázi není (herní server
+  není aktualizovaný), správa to napíše místo seznamu.
+
+### Co udělat po stažení
+
+1. Přeložit herní server; přibyl zdrojový soubor, takže nejdřív `cmake` (na hostingu to udělá
+   `hd aktualizovat`). SQL `db-characters/hd_05_feedback.sql` se použije samo při startu.
+2. Server stránky přeložit z větve `web_client` (na hostingu `hd aktualizovat`): bez toho správa
+   feedback neukáže. `sprava.html` a `web/zasoba.txt` bere `hd aktualizovat` z gitu.
+3. Program klienta se nemění, nové sestavení není potřeba.
+
+### Co zkoušet
+
+- Ve hře: tlačítko Feedback u chatu a `/feedback`, všechny čtyři druhy, text o více řádcích
+  s diakritikou, dlouhý text (posun kolečkem, kurzor zůstává vidět), odeslání za hry i mimo ni.
+- V menu: tlačítko Feedback pod Encyklopedií, odeslání, zavření klikem mimo okno.
+- Limity: druhý feedback do 30 sekund server odmítne a text v okně zůstane.
+- Správa: feedback se objeví mezi novými se správným účtem, hrdinou, místem a vlnou.
+- Sonda bez grafiky (klient, větev `web_client`): `HD_PROBE_A=ucet:heslo cargo run -p
+  benilla-protocol --example hd_lobby_probe -- feedback` pošle feedback z menu i ze hry a ověří
+  odpovědi serveru včetně odmítnutí. Uloží dva feedbacky, jde tedy nejvýš pětkrát za hodinu.
+
+### Zkoušeno a nezkoušeno
+
+Zkoušeno 9. a 10. 12. 2026 na Adamově počítači proti místnímu serveru přeloženému z changelogu
+57 a těchto změn (překlad bez varování, SQL se při startu použilo samo):
+
+- **Sonda `hd_lobby_probe -- feedback`** (9 kontrol): z menu konec bez začátku, krátký text,
+  moc dlouhý text (25 řádků po 180 bajtech), uložení dvou řádků s diakritikou, středníkem,
+  apostrofem, zpětným lomítkem a řídicím znakem, druhý feedback do půl minuty; ze hry společný
+  limit s menu a uložení po 31 sekundách. V databázi byl text přesně, řídicí znak pryč, místo
+  `menu` a `lobby` a v `HeroDefense.log` řádek ke každému.
+- **Klient pro Windows** (vývojové sestavení z `web_client`, skryté okno, snímky): okno ve hře
+  otevřené tlačítkem u chatu, text o 31 řádcích (pole se posune, rozsah posunu 261), odeslání
+  a poděkování; feedback za rozehrané hry se uložil jako `hra`, vlna 1; okno v menu otevřené
+  tlačítkem pod Encyklopedií, text, odeslání a poděkování. Uložené feedbacky měly verzi klienta.
+- **Správa** v prohlížeči proti místní databázi: těchto pět feedbacků ze hry se správným účtem,
+  hrdinou, místem, vlnou a verzí klienta, uložení stavu a poznámky. Dřív s ručně vloženými
+  řádky: výběry podle stavu, filtr v textu a poznámce, text pro schránku, smazání, odmítnutí
+  neznámého stavu, neexistujícího čísla a příliš velkého dotazu; značky HTML v textu hráče se
+  ukážou jako text.
+- **Addon bez okna** (`tools/vyvoj/addon_bez_okna.js`, 258 kroků bez chyby; nové kroky na konci
+  scénáře) a `cargo test -p benilla-web-host` (60 zkoušek, jedna nová).
+
+**Nezkoušeno:** klient v prohlížeči a hosting (jen Windows a místní server), psaní do pole
+z klávesnice a posun kolečkem rukou (text vkládal skript), limit deseti feedbacků za hodinu,
+dva hráči najednou a neplatné UTF-8 od klienta.
+
+### Soubory
+
+- Server: nové `src/hd_feedback.h`, `src/hd_feedback.cpp`,
+  `data/sql/db-characters/hd_05_feedback.sql`; upravené `hd_hooks.cpp`, `hd_core_bridge.cpp`,
+  `hd_log.h/.cpp`, `tools/vyvoj/addon_scenar.txt`, `tools/prostredi/linux/CTI_ME.md`.
+- Addon: nový `Feedback.lua`; upravený `HeroDefense.toc`.
+- Menu: nový `HdFeedback.lua`; upravené `HeroDefenseGlue.toc`, `HdSelect.lua`.
+- Klient (větev `web_client`): `crates/benilla-web-host/src/ucty.rs`, `web/sprava.html`,
+  `web/zasoba.txt` (dva nové soubory) a nový režim `feedback` sondy
+  `crates/benilla-protocol/examples/hd_lobby_probe.rs`.
+
 ## 9. 12. 2026 (57) – František: Bez přihlašovací obrazovky WoW v prohlížeči, stránka jen pod svým jménem
 
 - **Hráč v prohlížeči už nevidí přihlašovací obrazovku WoW.** Přihlásí se na stránce, klient se

@@ -20,6 +20,10 @@ namespace
     // Hrac -> (zacatek minuty, pocet radku v ni).
     std::map<uint32, std::pair<time_t, uint32>> g_hdLogRate;
 
+    // Ucet -> posledni radek druhu I (verze klienta po vstupu do hry); priklada se k feedbacku.
+    std::map<uint32, std::string> g_hdClientVersion;
+    size_t const HD_VERSION_MAX_TEXT = 200;
+
     uint32 const HD_LOG_PER_MINUTE = 30;
     size_t const HD_LOG_MAX_TEXT = 400;
 
@@ -88,6 +92,9 @@ void HdLogFromClient(Player* pPlayer, std::string const& rest)
 
     {
         std::lock_guard<std::mutex> lock(g_hdLogMutex);
+        if (kind == 'I')
+            g_hdClientVersion[pPlayer->GetSession()->GetAccountId()] = rest.substr(2, HD_VERSION_MAX_TEXT);
+
         time_t now = time(nullptr);
         auto& rate = g_hdLogRate[pPlayer->GetGUID().GetCounter()];
         if (now - rate.first >= 60)
@@ -100,4 +107,11 @@ void HdLogFromClient(Player* pPlayer, std::string const& rest)
     char who[64];
     snprintf(who, sizeof(who), "%s (ucet %u)", pPlayer->GetName().c_str(), pPlayer->GetSession()->GetAccountId());
     HdLog(kind, who, rest.substr(2));
+}
+
+std::string HdLogClientVersion(uint32 accountId)
+{
+    std::lock_guard<std::mutex> lock(g_hdLogMutex);
+    auto it = g_hdClientVersion.find(accountId);
+    return it != g_hdClientVersion.end() ? it->second : std::string();
 }

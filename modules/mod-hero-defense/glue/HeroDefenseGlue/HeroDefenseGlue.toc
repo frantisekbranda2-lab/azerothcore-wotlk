@@ -8,3 +8,4 @@ HdCreate.lua
 HdSelect.lua
 HdLobby.lua
 HdWiki.lua
+HdFeedback.lua

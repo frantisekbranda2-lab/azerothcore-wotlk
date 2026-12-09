@@ -17,6 +17,7 @@ Character.lua
 Layout.lua
 Chat.lua
 Social.lua
+Feedback.lua
 Spellbook.lua
 Unit.lua
 Blizzard.lua
