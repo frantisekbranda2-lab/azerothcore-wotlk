@@ -3,6 +3,32 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 9. 12. 2026 (57) – František: Bez přihlašovací obrazovky WoW v prohlížeči, stránka jen pod svým jménem
+
+- **Hráč v prohlížeči už nevidí přihlašovací obrazovku WoW.** Přihlásí se na stránce, klient se
+  jménem a heslem z formuláře přihlásí k hernímu serveru sám (to dělal už dřív), ale přihlašovací
+  obrazovku a okna „Connecting“ teď zakrývá opona s obrázkem menu a nápisem „Nacitam...“, dokud
+  se neukáže menu s hrdinou. Samotné přihlášení k hernímu serveru vynechat nejde: hra bez něj
+  nenaváže šifrované spojení.
+- Opona spadne i při chybě (okno s tlačítkem OK: herní server neběží, účet je zamčený), aby hráč
+  viděl hlášku a mohl se přihlásit ručně, a pro jistotu po 45 s bez výsledku. Po odhlášení ze hry
+  je přihlašovací obrazovka vidět jako dřív.
+- Klient to menu říká CVarem `hdAutoLogin` (1 po dobu běhu, když jméno a heslo dostal od stránky
+  nebo z prostředí; neukládá se; `hero_defense.rs`). Opona je v `glue/HeroDefenseGlue/HdLogin.lua`.
+  Klient pro Windows spuštěný bez jména a hesla se nemění.
+- **Server stránky odpovídá jen pod svým jménem:** nový přepínač `--host <jméno>` (lze opakovat).
+  Dotaz na jiné jméno (stará doména, holá adresa serveru) skončí chybou 421 ještě před stránkou
+  a přihlášením; tento počítač (`127.0.0.1`, `localhost`) projde vždy. Na hostingu se jména
+  zadávají v `/srv/hd/nastaveni` jako `HDW_WEB_HOST` (`web_start.sh`, `nastaveni.vzor`); bez
+  nastavení odpovídá stránka na každé jméno jako dosud.
+
+### Zkoušeno a nezkoušeno
+
+Zkoušky serveru stránky procházejí (nová `the_host_list_lets_only_its_names_and_this_computer_through`).
+Opona zkoušená v okně klienta na Windows se jménem a heslem z prostředí: při čekání na spojení
+je vidět, po chybě spojení spadne, po přihlášení k místnímu serveru je vidět rovnou menu
+s hrdinou. Klient v prohlížeči nezkoušen.
+
 ## 9. 12. 2026 (56) – František: Pozadí menu u účtu bez hrdiny
 
 - **Oprava:** účet, který ještě nemá žádného hrdinu, viděl v hlavním menu přes obrázek pozadí

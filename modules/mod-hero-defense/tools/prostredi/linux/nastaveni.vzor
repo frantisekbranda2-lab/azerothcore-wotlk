@@ -18,6 +18,10 @@ HDW_WEB_ALLOW=""
 # tohoto pocitace se pridaji samy.
 HDW_WEB_JMENA=""
 
+# Jmena, pod kterymi stranka odpovida (domena a jeji www), oddelena mezerou. Na jine jmeno (stara
+# domena, hola adresa serveru) pak stranka neodpovi. Prazdne = odpovida na kazde jmeno.
+HDW_WEB_HOST=""
+
 # Certifikat, kteremu prohlizece veri, i s mezilehlymi (fullchain.pem), a jeho soukromy klic
 # (privkey.pem). Prazdne = vlastni certifikat, pred kterym prohlizec poprve varuje.
 HDW_WEB_CERT=""

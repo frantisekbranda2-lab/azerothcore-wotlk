@@ -28,6 +28,11 @@ else
         ARGS+=(--allow "$adresa")
     done
 fi
+# Jmena, pod kterymi stranka odpovida (HDW_WEB_HOST="domena www.domena"); na jina jmena, treba
+# starou domenu nebo holou adresu serveru, neodpovi. Bez nastaveni odpovida na kazde.
+for jmeno in ${HDW_WEB_HOST:-}; do
+    ARGS+=(--host "$jmeno")
+done
 # Zadosti o ucet a sprava uctu: zapina je soubor /srv/hd/ucty (vzor: ucty.vzor).
 if [ -f "$HD/ucty" ]; then
     ARGS+=(--ucty "$HD/ucty")

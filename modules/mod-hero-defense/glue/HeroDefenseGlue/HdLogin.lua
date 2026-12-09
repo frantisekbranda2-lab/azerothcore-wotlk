@@ -263,6 +263,76 @@ function AccountLogin_Login()
     HdLogin_OrigLogin();
 end
 
+-- ---- opona pri samocinnem prihlaseni ----------------------------------------------------
+-- Klient v prohlizeci dostane jmeno a heslo od stranky a k hernimu serveru se prihlasi sam (CVar
+-- hdAutoLogin 1, klient hero_defense.rs). Hrac uz se jednou prihlasil na strance, tak tuhle
+-- obrazovku ani okna "Pripojuji" nevidi: pres vse lezi opona s obrazkem menu, dokud se neukaze
+-- vyber hrdiny. Opona spadne i pri chybe (okno s tlacitkem OK: spatne heslo, server nebezi), aby
+-- hrac videl hlasku a mohl se prihlasit rucne, a pro jistotu po 45 s bez vysledku.
+
+if ( HdGet("hdAutoLogin") == "1" ) then
+    local CURTAIN_BG = "Interface\\AddOns\\HeroDefense\\Login\\Menu";
+    local curtain = CreateFrame("Frame", "HdLoginCurtain", GlueParent);
+    curtain:SetFrameStrata("TOOLTIP");
+    curtain:SetFrameLevel(100);
+    curtain:EnableMouse(true);
+    local cBlack = curtain:CreateTexture(nil, "BACKGROUND");
+    cBlack:SetTexture(HDG.WHITE);
+    cBlack:SetVertexColor(0, 0, 0, 1);
+    cBlack:SetAllPoints(curtain);
+    local cTiles = {};
+    for r = 1, 2 do
+        for c = 1, 3 do
+            local t = curtain:CreateTexture(nil, "BORDER");
+            t:SetTexture(CURTAIN_BG..r..c);
+            table.insert(cTiles, { t = t, r = r, c = c });
+        end
+    end
+    local cShade = curtain:CreateTexture(nil, "ARTWORK");
+    cShade:SetTexture(HDG.WHITE);
+    cShade:SetVertexColor(0, 0, 0, 0.5);
+    cShade:SetAllPoints(curtain);
+    local cTitle = HDG.Title(curtain, 40, "TOP", curtain, "TOP", 0, -30);
+    cTitle:SetText("Argent Stand");
+    local cText = HDG.Title(curtain, 22, "CENTER", curtain, "CENTER", 0, 0);
+    cText:SetText("Nacitam...");
+
+    local cW, cH, cBar;
+    local function CurtainLayout()
+        local bar = HDG.SideBar();
+        if ( bar ~= cBar ) then
+            cBar = bar;
+            curtain:ClearAllPoints();
+            curtain:SetPoint("TOPLEFT", GlueParent, "TOPLEFT", -bar, 0);
+            curtain:SetPoint("BOTTOMRIGHT", GlueParent, "BOTTOMRIGHT", bar, 0);
+        end
+        local l, r, t, b = curtain:GetLeft(), curtain:GetRight(), curtain:GetTop(), curtain:GetBottom();
+        if ( not l ) then return; end
+        local W, H = r - l, t - b;
+        if ( W == cW and H == cH ) then return; end
+        cW, cH = W, H;
+        local scale = math.max(W / BG_W, H / BG_H);
+        local ox, oy = (W - BG_W * scale) / 2, (H - BG_H * scale) / 2;
+        for _, e in pairs(cTiles) do
+            e.t:ClearAllPoints();
+            e.t:SetPoint("TOPLEFT", curtain, "TOPLEFT", ox + (e.c - 1) * TILE * scale, -(oy + (e.r - 1) * TILE * scale));
+            e.t:SetWidth(TILE * scale);
+            e.t:SetHeight(TILE * scale);
+        end
+    end
+
+    local waited = 0;
+    curtain:SetScript("OnUpdate", function(self, elapsed)
+        CurtainLayout();
+        waited = waited + ( elapsed or arg1 or 0 );
+        local failed = GlueDialog and GlueDialog:IsVisible() and GlueDialog.which ~= "CANCEL";
+        if ( ( CharacterSelect and CharacterSelect:IsVisible() ) or failed or waited > 45 ) then
+            self:SetScript("OnUpdate", nil);
+            self:Hide();
+        end
+    end);
+end
+
 -- ---- schovani puvodnich prvku ----------------------------------------------------------
 
 local function HdLogin_Restyle()
