@@ -3,6 +3,28 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 9. 12. 2026 (56) – František: Pozadí menu u účtu bez hrdiny
+
+- **Oprava:** účet, který ještě nemá žádného hrdinu, viděl v hlavním menu přes obrázek pozadí
+  původní scénu výběru postavy z WoW; obrázek menu vykukoval jen po stranách širokého okna.
+  Klient scénu schovával, jen když na ní stál vybraný hrdina. Teď rozhoduje, že je vidět panel
+  výběru postavy, ať na něm někdo stojí, nebo ne (`GluePreview::select`,
+  `hd_bare_select_scene` v `portrait/glue_booth.rs` klienta).
+- Přihlašovací obrazovka a tvorba hrdiny se nemění.
+
+### Zkoušeno a nezkoušeno
+
+Klient přeložený, nová zkouška `the_select_scene_is_bare_under_the_menu_backdrop_with_nobody_standing`
+prochází. V okně hry s účtem bez hrdiny nezkoušeno.
+
+## 9. 12. 2026 (55) – František: Logo na přihlašovací stránce
+
+- Nad přihlašovacím formulářem stránky je **logo Argent Stand** místo textového nadpisu. V nízkém
+  okně se zmenší, aby se formulář vešel.
+- Logo je `web/logo.webp` v repozitáři klienta (960 × 480, 230 kB, zmenšené z předlohy od
+  Františka). Server stránky ho vydává i bez přihlášení (`OPEN_PATHS` v `auth.rs`), `web/build.sh`
+  ho kopíruje ke stránce a `hd aktualizovat` ho bere z gitu spolu se stránkami.
+
 ## 9. 12. 2026 (54) – František: Hra se jmenuje Argent Stand
 
 - **Nový název hry je Argent Stand**; Hero Defense byl pracovní. Mění se to, co vidí hráč:

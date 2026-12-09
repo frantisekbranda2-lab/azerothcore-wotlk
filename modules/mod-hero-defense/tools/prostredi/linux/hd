@@ -255,7 +255,7 @@ aktualizovat)
     # Stranky bez klienta (prihlaseni se zadosti o ucet, schvaleni z e-mailu, sprava uctu) jsou
     # obycejne soubory z gitu: jdou s kazdou aktualizaci, klient se kvuli nim nahravat nemusi.
     if [ -d "$HD/web/dist-hraci" ]; then
-        for stranka in index.html zadost.html sprava.html; do
+        for stranka in index.html zadost.html sprava.html logo.webp; do
             [ -f "$HD/benilla-wotlk-web/web/$stranka" ] && jako_hd cp "$HD/benilla-wotlk-web/web/$stranka" "$HD/web/dist-hraci/$stranka"
         done
     fi
