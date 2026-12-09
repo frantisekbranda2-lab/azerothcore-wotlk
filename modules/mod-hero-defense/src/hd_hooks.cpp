@@ -7,6 +7,7 @@
 #include "Chat.h"
 #include "hd_game.h"
 #include "hd_lobby.h"
+#include "hd_wiki.h"
 #include "hd_enemy.h"
 #include "hd_talent.h"
 #include "hd_spellbook.h"
@@ -288,6 +289,12 @@ void HdAddonCommand(Player* pPlayer, std::string const& text)
     if (text.compare(0, 3, "LB;") == 0)
     {
         HdLobby::HandleGame(pPlayer, text.substr(3));
+        return;
+    }
+    // Encyklopedie (hd_wiki.h): seznam zalozky a detail polozky.
+    if (text.compare(0, 2, "W;") == 0)
+    {
+        HdWiki::HandleGame(pPlayer, text.substr(2));
         return;
     }
     // Centralni log (hd_log.h): chyby a pady klienta do HeroDefense.log na serveru.

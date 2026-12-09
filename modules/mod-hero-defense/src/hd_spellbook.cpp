@@ -1144,3 +1144,16 @@ HdHeroSpellEffect const* HdSpellbook::Legend(Player* pPlayer, uint32 spellId)
     HdBookSpell const* book = HdFindBookSpell(spellId);
     return book && book->legend.kind != HD_HE_NONE ? &book->legend : nullptr;
 }
+
+std::string HdSpellbook::WikiLegend(HdBookSpell const& book)
+{
+    return book.legend.kind != HD_HE_NONE ? EffectText(book.legend) : "";
+}
+
+std::string HdSpellbook::WikiDamageType(uint32 spellId)
+{
+    std::string const line = DamageTypeLine(spellId);
+    if (line.empty())
+        return "";
+    return line.find("Fyzicke") != std::string::npos ? "Fyzicke" : "Magicke";
+}

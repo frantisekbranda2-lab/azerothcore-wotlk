@@ -23,8 +23,9 @@ end
 
 -- ---- spodni panel -------------------------------------------------------------------------
 
--- Talenty: nase tlacitko (Talents.lua) misto talentu WoW.
-local MICRO = { "CharacterMicroButton", "SpellbookMicroButton", "HeroDefenseTalentMicroButton", "MainMenuMicroButton" }
+-- Talenty: nase tlacitko (Talents.lua) misto talentu WoW. Za nim encyklopedie (Wiki.lua).
+local MICRO = { "CharacterMicroButton", "SpellbookMicroButton", "HeroDefenseTalentMicroButton", "HeroDefenseWikiMicroButton",
+                "MainMenuMicroButton" }
 -- Za sloty kouzel pevne tlacitko Auto boj (neda se odebrat ani prepsat).
 local AUTO_W = BUTTON + 8
 -- Za mikro tlacitky batoh (37 px) a truhla spolecne banky.
@@ -166,6 +167,11 @@ local function Layout()
     if talents and MainMenuBar and CharacterMicroButton and talents:GetParent() ~= MainMenuBar then
         talents:SetParent(MainMenuBar)
         talents:SetFrameLevel(CharacterMicroButton:GetFrameLevel())
+    end
+    local wiki = HeroDefenseWikiMicroButton
+    if wiki and MainMenuBar and CharacterMicroButton and wiki:GetParent() ~= MainMenuBar then
+        wiki:SetParent(MainMenuBar)
+        wiki:SetFrameLevel(CharacterMicroButton:GetFrameLevel())
     end
     -- Auto boj stejne jako talenty: rodic MainMenuBar, jinak spodni pulku prekryva MainMenuBar
     -- (chyta mys u spodniho okraje obrazovky) a klikat jde jen na horni.

@@ -3,6 +3,58 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 9. 12. 2026 (50) – František: Encyklopedie ve hře i v hlavním menu
+
+Nové okno Encyklopedie se čtyřmi záložkami: vlevo seznam s filtry, vpravo detail vybrané položky.
+
+- **Jednotky** (145 položek, filtr podle rasy): cena, staty po přepočtu nastavením hry, schopnosti
+  a strom vylepšení s odkazy, kterými se dá stromem proklikat.
+- **Předměty** (63 položek, filtr podle druhu): základní staty, kolik a jakých vlastností může
+  předmět dostat a v jakém rozsahu, trinkety podle mechaniky, legendární předměty s efektem
+  po stupních.
+- **Hrdinové** (149 položek, filtr podle třídy): talenty a kouzla, která může třída dostat.
+  U kouzla je popis, typ poškození a vylepšení z karet: hodnota vylepšení je pro každou
+  vzácnost karty pevná, náhodné je jen to, které vylepšení karta nabídne.
+- **Vlny** (31 položek): všechny vlny včetně bossů, počty, staty, vlastnosti nepřátel
+  a schopnosti bossů.
+
+Ve hře se okno otevírá novým tlačítkem v liště vedle talentů, příkazem `/wiki` nebo
+`/encyklopedie`, nebo klávesou (Nastavení kláves, Hero Defense). V hlavním menu je tlačítko
+Encyklopedie pod Nastavením.
+
+### Jak to funguje
+
+Všechen text skládá server ze stejných tabulek a stejným přepočtem, s jakými hraje hra
+(`hd_wiki.cpp`), obě okna ho jen vykreslí. Po změně čísel v databázi se tedy encyklopedie
+opraví sama (server si obsah drží 5 minut). Popisy kouzel se berou z `tools/data/spells.csv`:
+po její změně pustit `node tools/data/gen_wiki_spells.js`, který přepíše `src/hd_wiki_spells.h`.
+
+Dotaz `W;L;<záložka>` vrací seznam, `W;D;<záložka>;<id>` detail. Z menu jde stejnou cestou
+jako lobby (`CMSG_DBLOOKUP`), ze hry zprávou addonu. Tvar odpovědí popisuje `src/hd_wiki.h`.
+
+### Soubory
+
+- Server: nové `src/hd_wiki.h`, `src/hd_wiki.cpp`, `src/hd_wiki_spells.h`,
+  `tools/data/gen_wiki_spells.js`; upravené `hd_core_bridge.cpp`, `hd_hooks.cpp`, `hd_game.h`,
+  `hd_spellbook.h/.cpp`.
+- Addon: nový `Wiki.lua`; upravené `HeroDefense.toc`, `Bindings.xml`, `Layout.lua`.
+- Menu: nový `HdWiki.lua`; upravené `HeroDefenseGlue.toc`, `HdSelect.lua`.
+- Klient (větev `web_client`): `web/zasoba.txt` (dva nové soubory) a nový režim `wiki` sondy
+  `hd_lobby_probe`. Kód klienta se neměnil.
+
+### Co udělat po stažení
+
+Přeložit server; přibyl zdrojový soubor, takže nejdřív `cmake build` (na hostingu to udělá
+`hd aktualizovat`). Klienta překládat není třeba, stačí nový `web/zasoba.txt`.
+
+### Co zkoušet
+
+- Všechny čtyři záložky ve hře i v menu, filtry, kolečko myši, odkazy ve stromu vylepšení.
+- Zkoušeno 9. 12. 2026 na místním serveru: sonda `hd_lobby_probe wiki` (388 položek, 854 odkazů,
+  nejdelší řádek 83 znaků, vše v pořádku), zkouška addonu bez okna (235 kroků bez chyby),
+  snímky obou oken v klientovi pro Windows a regresní zkouška v prohlížeči (prošla, 16 bodů).
+- Nezkoušeno: okno encyklopedie přímo v prohlížeči (regresní zkouška ho neotevírá) a na hostingu.
+
 ## 9. 12. 2026 (49) – František: Oprava – šepot dojde i hráči s právy správce hry
 
 Šepot (tlačítko Chat v okně Hráči nebo `/w`) hráči v jiném lobby končil hláškou, že takový

@@ -141,6 +141,10 @@ namespace HeroDefense
         uint32 RadiusPct(Player* pPlayer, uint32 spellId);
         // Soucet vylepseni kouzla z karet (HdUpgradeOp, Sila se stropem PowerCap), 0 = zadne (popisek kouzla).
         uint32 OpSum(Player* pPlayer, uint32 spellId, uint8 op);
+        // Encyklopedie (hd_wiki.cpp): text Legendary karty kouzla ("" = kouzlo vlastni ucinek nema) a typ
+        // poskozeni kouzla ("Fyzicke", "Magicke", "" = kouzlo nezranuje).
+        std::string WikiLegend(HdBookSpell const& book);
+        std::string WikiDamageType(uint32 spellId);
         // Legendary ucinek kouzla, ktery hrdina ma (jinak nullptr).
         HdHeroSpellEffect const* Legend(Player* pPlayer, uint32 spellId);
         // Hook jadra HeroDefense_HeroSpellCrit: kouzlo hrdiny (bit katalogu v rodine jeho class, i ucinek

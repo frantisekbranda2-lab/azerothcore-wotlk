@@ -5,3 +5,4 @@ HdLogin.lua
 HdCreate.lua
 HdSelect.lua
 HdLobby.lua
+HdWiki.lua

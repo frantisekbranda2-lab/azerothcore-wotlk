@@ -264,3 +264,35 @@
 > HeroDefenseSocialRow2B1:GetScript("OnClick")(HeroDefenseSocialRow2B1); local sent = HDT.take(); if sent ~= "LB;U;CYRIL" then error("cekal jsem LB;U;CYRIL, prislo " .. sent) end; return sent
 > HeroDefenseSocialAdd:SetText("Dana"); HeroDefenseSocialAddButton:GetScript("OnClick")(HeroDefenseSocialAddButton); local sent = HDT.take(); if sent ~= "LB;F;Dana" then error("cekal jsem LB;F;Dana, prislo " .. sent) end; return sent
 > HeroDefense_ToggleSocial(); if HeroDefenseSocial:IsShown() then error("okno Hraci se nezavrelo") end; return "zavreno"
+
+# ---- encyklopedie (changelog 50): zalozky, filtr, detail, odkaz ve stromu vylepseni, Wiki.lua ---------
+# Predchozi kroky uz na okno klikaly (HDT.clickAll): zavrit, a otevreni se pta na zalozku, ktera zustala vybrana.
+> if HeroDefenseWiki:IsShown() then HeroDefense_ToggleWiki() end; HDT.take(); HeroDefense_ToggleWiki(); if not HeroDefenseWiki:IsShown() then error("encyklopedie se neotevrela") end; local sent = HDT.take(); if string.sub(sent, 1, 4) ~= "W;L;" then error("cekal jsem W;L;zalozka, prislo " .. sent) end; return sent
+@ WB;1
+@ WG;r0;Human
+@ WG;r1;Night Elf
+@ WE;u0;;0;y;Jak jednotky funguji;
+@ WE;u90300;r0;0;y;Puskar;10 g
+@ WE;u90301;r0;1;w;Ostrostrelec;15 g
+@ WE;u90370;r1;0;y;Sentinel;10 g
+@ WE;;r1;0;d;nadpis bez odkazu;
+@ WX;1
+> local sent = HDT.take(); if sent ~= "W;D;1;u0" then error("cekal jsem W;D;1;u0, prislo " .. sent) end; return sent
+@ WDB;1;u0;y;Jak jednotky funguji
+@ WD;h;Stavba a vylepseni
+@ WD;t;Jednotky stavis kouzly sve rasy: text s dvojteckou.
+@ WD;s;Human: Vyvazena armada
+@ WD;e;
+@ WDX;1;u0
+> HeroDefenseWikiTab1:GetScript("OnClick")(HeroDefenseWikiTab1); HDT.take(); local a, b = HeroDefenseWikiRow1.name:GetText(), HeroDefenseWikiRow4.name:GetText(); if a ~= "Jak jednotky funguji" or b ~= "Sentinel" then error("seznam: " .. tostring(a) .. ", " .. tostring(b)) end; local t = HeroDefenseWikiLine2.text:GetText(); if t ~= "Jednotky stavis kouzly sve rasy: text s dvojteckou." then error("detail: " .. tostring(t)) end; return a .. " / " .. b
+> HeroDefenseWikiFilter3:GetScript("OnClick")(HeroDefenseWikiFilter3); local a, b = HeroDefenseWikiRow1.name:GetText(), HeroDefenseWikiRow2.name:GetText(); if a ~= "Jak jednotky funguji" or b ~= "Sentinel" then error("filtr Night Elf: " .. tostring(a) .. ", " .. tostring(b)) end; if HeroDefenseWikiRow4:IsShown() then error("filtr nechal radky navic") end; return "filtr: " .. b
+> HeroDefenseWikiFilter1:GetScript("OnClick")(HeroDefenseWikiFilter1); HeroDefenseWikiRow3:GetScript("OnClick")(HeroDefenseWikiRow3); local sent = HDT.take(); if sent ~= "W;D;1;u90301" then error("cekal jsem W;D;1;u90301, prislo " .. sent) end; return sent
+@ WDB;1;u90301;w;Ostrostrelec
+@ WD;s;Cena vylepseni: 15 g (cela jednotka 25 g)
+@ WD;h;Strom vylepseni
+@ WDL;u90300;0;0;Puskar;10 g
+@ WDL;u90301;1;1;Ostrostrelec;15 g
+@ WDX;1;u90301
+> local t = HeroDefenseWikiLine3.text:GetText(); if t ~= "- Puskar" then error("odkaz: " .. tostring(t)) end; HeroDefenseWikiLine3:GetScript("OnClick")(HeroDefenseWikiLine3); local sent = HDT.take(); if sent ~= "W;D;1;u90300" then error("cekal jsem W;D;1;u90300, prislo " .. sent) end; return sent
+> HeroDefenseWikiTab4:GetScript("OnClick")(HeroDefenseWikiTab4); HDT.take(); if HeroDefenseWikiFilter1:IsShown() then error("zalozka bez skupin nema mit filtr") end; if HeroDefenseWikiRow1:IsShown() then error("nenactena zalozka ma mit prazdny seznam") end; return "zalozka Vlny bez filtru"
+> HeroDefenseWikiTab1:GetScript("OnClick")(HeroDefenseWikiTab1); local sent = HDT.take(); if sent ~= "" then error("nactena zalozka se nema ptat znovu: " .. sent) end; HeroDefense_ToggleWiki(); if HeroDefenseWiki:IsShown() then error("encyklopedie se nezavrela") end; return "zavreno"

@@ -34,6 +34,7 @@
 #include "hd_compat.h"
 #include "hd_defs.h"
 #include "hd_lobby.h"
+#include "hd_wiki.h"
 #include "WorldSessionMgr.h"
 
 // hd_spells.cpp
@@ -191,7 +192,11 @@ namespace
                     WorldPacket copy(packet);
                     copy >> text;
                 }
-                HdLobby::HandleMenu(pSession, text);
+                // Encyklopedie (hd_wiki.h) ma vlastni odpoved, vse ostatni je lobby.
+                if (text.compare(0, 2, "W;") == 0)
+                    HdWiki::HandleMenu(pSession, text);
+                else
+                    HdLobby::HandleMenu(pSession, text);
                 return false;
             }
             if (pSession && packet.GetOpcode() == CMSG_PLAYER_LOGIN && packet.size() >= 8 && !pSession->GetPlayer()

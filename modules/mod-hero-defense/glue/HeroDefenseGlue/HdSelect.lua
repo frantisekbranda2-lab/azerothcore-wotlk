@@ -109,6 +109,8 @@ local heroesButton = MenuButton("HdMenuHeroes", "Hrdinove", -86);
 local talentsButton = MenuButton("HdMenuTalents", "Permanentni talenty", -132);
 local boardButton = MenuButton("HdMenuBoard", "Zebricek", -178);
 local optionsButton = MenuButton("HdMenuOptions", "Nastaveni", -224);
+-- Encyklopedie (HdWiki.lua, changelog 50) az pod ostatnimi, at se tlacitka nad ni neposouvaji.
+local wikiButton = MenuButton("HdMenuWiki", "Encyklopedie", -270);
 local quitButton = HDG.Button("HdMenuQuit", menu, "Konec", 220, 40);
 quitButton:SetPoint("BOTTOM", menu, "BOTTOM", 0, 22);
 HDG.Divider(menu, 240, "BOTTOM", quitButton, "TOP", 0, 2);
@@ -398,6 +400,11 @@ end
 
 enter:SetScript("OnClick", function() CharacterSelect_EnterWorld(); end);
 delete:SetScript("OnClick", function() CharacterSelect_Delete(); end);
+wikiButton:SetScript("OnClick", function()
+    soon:Hide();
+    board:Hide();
+    if ( HdWiki_Toggle ) then HdWiki_Toggle(); end
+end);
 lobbyButton:SetScript("OnClick", function()
     soon:Hide();
     board:Hide();

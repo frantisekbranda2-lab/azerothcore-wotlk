@@ -10,6 +10,7 @@ HeroDefense.lua
 Lobby.lua
 LobbyAsk.lua
 Talents.lua
+Wiki.lua
 Hud.lua
 Character.lua
 Layout.lua

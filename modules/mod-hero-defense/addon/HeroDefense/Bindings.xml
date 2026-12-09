@@ -10,4 +10,5 @@
 	<Binding name="HERODEFENSE_CAMERA">HeroDefense_ToggleCamera()</Binding>
 	<Binding name="HERODEFENSE_SPECTATE">HeroDefense_ToggleSpectate()</Binding>
 	<Binding name="HERODEFENSE_TALENTS">HeroDefense_ToggleTalents()</Binding>
+	<Binding name="HERODEFENSE_WIKI">HeroDefense_ToggleWiki()</Binding>
 </Bindings>

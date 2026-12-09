@@ -182,6 +182,9 @@ namespace HeroDefense
         // o boj jednotky, pouzivat tohle misto GetTowerStats(GetTowerVariant(...)).
         HdTowerStats const* GetUnitStats(Creature* pTower);
         HdConfig const& Config() const { return m_config; }
+        // Encyklopedie (hd_wiki.cpp): tabulky hry do objektu bez hradu (jen data, zadna hra) a vlny z nich.
+        void LoadWikiData() { LoadConfig(); LoadWaves(); LoadTowerStats(); }
+        std::vector<HdWaveInfo> const& WaveTable() const { return m_waveTable; }
         // Hodnost jednotky (0 = zadna), cena dalsi hodnosti a jestli ji jde koupit (hd_config.unit_rank_*).
         uint32 GetTowerRank(ObjectGuid tower) const;
         uint32 RankCost(HdTowerStats const& stats) const;
