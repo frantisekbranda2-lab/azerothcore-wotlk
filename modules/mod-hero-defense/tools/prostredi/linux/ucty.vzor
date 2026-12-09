@@ -1,0 +1,30 @@
+# Hero Defense na hostingu: zadosti o ucet a sprava uctu na strance hry (changelog 53).
+# Zapnuti: zkopirovat jako /srv/hd/ucty (chown hd:hd, chmod 600), doplnit a pustit
+# "sudo systemctl restart hd-web" (odpoji hrace, kteri prave hraji v prohlizeci).
+# Bez souboru /srv/hd/ucty stranka registraci nenabizi a sprava uctu neni.
+# V gitu je jen tento vzor: skutecne adresy a hesla do gitu nepatri.
+
+# Databaze hry. Heslo se cte ze souboru, at neni na dvou mistech.
+db_adresa = 127.0.0.1
+db_port = 3306
+db_uzivatel = acore
+db_heslo_soubor = /srv/hd/.db_heslo
+db_auth = acore_auth
+db_characters = acore_characters
+
+# Posta. Port 465 = sifrovane hned, jiny (587) = STARTTLS. Heslo schranky do souboru, ktery
+# smi cist jen uzivatel hd (chmod 600). Bez smtp_server se zpravy jen ukladaji do
+# /srv/hd/web_stav/posta a zadosti se schvaluji na strance spravy.
+smtp_server =
+smtp_port = 465
+smtp_uzivatel =
+smtp_heslo_soubor = /srv/hd/.smtp_heslo
+posta_od = Hero Defense <hd@example.com>
+
+# Zpravy o zadostech chodi na e-maily uctu s pravy spravce hry (spravce bez e-mailu ho musi
+# zadat po prihlaseni). Tady jsou jen adresy navic, oddelene carkou; smi zustat prazdne.
+# Schvalit zadost muze kazdy, kdo ma odkaz z e-mailu.
+spravci =
+
+# Adresa stranky do odkazu v e-mailech (i s portem, kdyz neni 443), napr. https://example.com:8443
+adresa_stranky =

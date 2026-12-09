@@ -4,6 +4,7 @@
  */
 
 #include "hd_compat.h"
+#include "CharacterCache.h"
 #include "Chat.h"
 #include "Bag.h"
 #include "Corpse.h"
@@ -496,11 +497,21 @@ void HdGame::SaveResult(char const* result)
     {
         std::string name = slot.name;
         CharacterDatabase.EscapeString(name);
+        // Ucet a uroven hrdiny pro spravu uctu na strance hry (changelog 53). Hrac, ktery se
+        // mezitim odpojil, je v pameti serveru aspon se jmenem, uctem a ulozenou urovni.
+        uint32 account = sCharacterCache->GetCharacterAccountIdByGuid(slot.guid);
+        uint32 level = sCharacterCache->GetCharacterLevelByGuid(slot.guid);
+        if (Player* pPlayer = ObjectAccessor::FindPlayer(slot.guid))
+        {
+            account = pPlayer->GetSession()->GetAccountId();
+            level = pPlayer->GetLevel();
+        }
         HdCharDirectPExecute(
             "INSERT INTO `hd_game_player` (`game_id`, `player_guid`, `player_name`, `arena`, `kills`, `leaks`, "
-            "`hero_damage`, `tower_damage`, `gold_earned`) VALUES (%u, %u, '%s', %u, %u, %u, %u, %u, %u)",
+            "`hero_damage`, `tower_damage`, `gold_earned`, `account`, `hero_level`) "
+            "VALUES (%u, %u, '%s', %u, %u, %u, %u, %u, %u, %u, %u)",
             id, slot.guid.GetCounter(), name.c_str(), uint32(slot.arena + 1), slot.kills, slot.leaks,
-            slot.heroDamage, slot.towerDamage, slot.goldEarned);
+            slot.heroDamage, slot.towerDamage, slot.goldEarned, account, level);
     }
 }
 

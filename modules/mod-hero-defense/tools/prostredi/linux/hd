@@ -252,6 +252,13 @@ aktualizovat)
     if [ -f "$HD/benilla-wotlk-web/web/zasoba.txt" ] && [ -d "$HD/web/dist-hraci" ]; then
         jako_hd cp "$HD/benilla-wotlk-web/web/zasoba.txt" "$HD/web/dist-hraci/zasoba.txt"
     fi
+    # Stranky bez klienta (prihlaseni se zadosti o ucet, schvaleni z e-mailu, sprava uctu) jsou
+    # obycejne soubory z gitu: jdou s kazdou aktualizaci, klient se kvuli nim nahravat nemusi.
+    if [ -d "$HD/web/dist-hraci" ]; then
+        for stranka in index.html zadost.html sprava.html; do
+            [ -f "$HD/benilla-wotlk-web/web/$stranka" ] && jako_hd cp "$HD/benilla-wotlk-web/web/$stranka" "$HD/web/dist-hraci/$stranka"
+        done
+    fi
     # Prikaz hd a sluzby z nove verze (pokud uz v ni jsou).
     [ -f "$MODUL/tools/prostredi/linux/instalace.sh" ] && bash "$MODUL/tools/prostredi/linux/instalace.sh" > /dev/null
     systemctl start hd-auth hd-world hd-web

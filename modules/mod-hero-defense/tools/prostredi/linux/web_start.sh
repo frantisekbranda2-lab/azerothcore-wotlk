@@ -28,4 +28,8 @@ else
         ARGS+=(--allow "$adresa")
     done
 fi
+# Zadosti o ucet a sprava uctu: zapina je soubor /srv/hd/ucty (vzor: ucty.vzor).
+if [ -f "$HD/ucty" ]; then
+    ARGS+=(--ucty "$HD/ucty")
+fi
 exec "$HD/benilla-wotlk-web/target/release/benilla-web-host" "${ARGS[@]}"

@@ -3,6 +3,57 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 9. 12. 2026 (53) – František: Žádosti o účet a správa účtů na stránce hry
+
+- **Registrace na přihlašovací stránce.** Odkaz *Požádej o něj* vede na formulář (jméno účtu,
+  heslo, e-mail). Žádost se uloží a správcům přijde e-mail s odkazem; na stránce z odkazu ji
+  správce tlačítkem schválí nebo zamítne. Schválením vznikne herní účet a žadateli přijde e-mail.
+- **Omezení.** Jeden e-mail smí mít jednu žádost a jeden účet. Počet žádostí za čas je omezený
+  celkově (výchozí 10 za hodinu) i z jedné adresy (2 za den). Adresy (IP, síť) a e-maily (adresa,
+  doména) jde odmítat a registraci jde zavřít. Všechno se mění na stránce správy a platí hned.
+- **Správa účtů** na `/sprava.html`, jen pro účet s právy správce hry (úroveň 3): žádosti, účty
+  se statistikami (počet her a výher, průměrná úroveň hrdiny, průměrná a nejvyšší vlna, čas na
+  serveru a čas ve hře), zablokování účtu, filtr podle jména, e-mailu a adresy, odmítané adresy
+  a limity.
+- **Účet správce musí mít e-mail.** Správce, který ho nemá, ho po nejbližším přihlášení na
+  stránce hry nebo ve správě musí zadat; dřív hra nezačne a správa se neukáže. Zprávy o žádostech
+  chodí na e-maily všech účtů správců a navíc na adresy `spravci` z nastavení (ty jsou nepovinné).
+- **Hra k výsledku zapisuje účet a úroveň hrdiny** (`hd_04_ucet_a_uroven.sql`, `SaveResult`),
+  aby statistiky šly počítat podle účtu. U starších her se účet dohledá přes hrdinu a úroveň chybí.
+- Na hostingu to zapíná soubor `/srv/hd/ucty` (vzor `tools/prostredi/linux/ucty.vzor`); bez něj
+  se nic nemění. Postup, pošta a popis správy: `tools/prostredi/linux/CTI_ME.md`, oddíl Žádosti
+  o účet a správa účtů. `hd aktualizovat` nově kopíruje i stránky `index.html`, `zadost.html`
+  a `sprava.html` z gitu, takže se kvůli nim nemusí nahrávat klient.
+
+### Jak to funguje
+
+- Všechno dělá server stránky (`benilla-web-host`, přepínač `--ucty <soubor>`; moduly `ucty.rs`
+  a `posta.rs`). Je to jediné místo, kde sahá do databáze hry (`mysql_async`); tabulky
+  `hd_web_zadost`, `hd_web_filtr` a `hd_web_nastaveni` si zakládá sám v databázi účtů.
+- **Heslo se neukládá.** Z hesla ve formuláři se hned spočítá sůl a ověřovač SRP6
+  (`benilla_srp::generate_account`) a u žádosti leží jen ty. Schválení je vloží do tabulky
+  `account` (a řádek do `realmcharacters`), stejně jako to dělá `account create`; u rozhodnuté
+  žádosti se přepíšou nulami.
+- **Odkaz z e-mailu** nese náhodný klíč (256 bitů), v databázi je jen jeho otisk SHA-256.
+  Otevření odkazu jen žádost ukáže; rozhoduje až tlačítko (`POST /api/zadost`), protože poštovní
+  servery odkazy samy otvírají. Kdo má odkaz, může žádost schválit bez přihlášení.
+- **Pošta** jde přes SMTP s TLS (`lettre`, port 465 nebo STARTTLS). Bez `smtp_server` se zprávy
+  ukládají do složky `posta` ve stavu serveru: tak se to zkouší a tak se o žádost nepřijde.
+- Správa ověřuje sezení stránky a úroveň účtu v `account_access` při každém dotazu. Zablokování
+  je řádek v `account_banned` (trvalý ban, jako `ban account`); účet správce odsud zablokovat nejde.
+- Brzda formuláře mimo nastavení: 8 odeslání z jedné adresy za 10 minut, i odmítnutých.
+
+### Zkoušeno a nezkoušeno
+
+Místně (server stránky proti místní databázi a přihlašovacímu serveru, pošta do složky): žádost,
+odmítnutí špatných vstupů, stejného e-mailu a jména, limit z adresy, brzda formuláře, odmítaná
+adresa a doména, zavřená registrace, schválení odkazem, přihlášení novým účtem (skutečné SRP6),
+zamítnutí, výzva správci k zadání e-mailu (na stránce hry i ve správě, obsazený e-mail odmítne)
+a zpráva o žádosti na e-mail účtu správce, správa (práva, přehled se statistikami, zablokování a odblokování, pravidla, limity)
+a všechny tři stránky v prohlížeči bez chyb skriptu. **Nezkoušeno:** odeslání skutečného e-mailu
+přes SMTP (není schránka) a zápis účtu a úrovně na konci skutečné hry (přeloženo, sloupce v
+databázi jsou, hra se kvůli tomu nehrála).
+
 ## 9. 12. 2026 (52) – František: Tanky – kouzla v běžné liště, střelba a zničení
 
 - **Kouzla tanku jsou v běžné spodní liště** na místech 1 až 3 (jako postoje válečníka), fungují

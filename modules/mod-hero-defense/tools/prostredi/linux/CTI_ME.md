@@ -54,6 +54,8 @@ Všechno je ve složce `/srv/hd` a patří uživateli `hd`, pod kterým servery 
 | `web/dist-hraci` | sestavený klient pro prohlížeč, nahraný z Windows |
 | `web_stav` | certifikát stránky se soukromým klíčem (vlastní, nebo kopie certifikátu k doméně ve složce `cert`) |
 | `nastaveni` | port stránky, povolené adresy a certifikát (vzor: `nastaveni.vzor`) |
+| `ucty` | žádosti o účet a správa účtů: databáze, pošta, správci (vzor: `ucty.vzor`); bez něj je registrace vypnutá |
+| `web_stav/posta` | e-maily o žádostech, dokud není nastavená pošta |
 | `zalohy` | zálohy účtů a postav, 14 dní zpět |
 
 Služby: `hd-auth` (přihlašovací server), `hd-world` (herní server, běží v `tmux` kvůli konzoli)
@@ -181,6 +183,60 @@ Pravidla pro každého, kdo na serveru něco dělá, člověka i agenta:
 - Hesla nevypisovat a neukládat: heslo databáze je jen v `/srv/hd/.db_heslo` a v konfiguraci
   serveru, hesla hráčů zná jen hráč.
 - Změny hry nejdou na server ručně, ale přes git a `hd aktualizovat` (Aktualizace níže).
+
+## Žádosti o účet a správa účtů
+
+Přihlašovací stránka umí přijímat žádosti o účet. Zapíná to soubor `/srv/hd/ucty`; bez něj
+stránka registraci nenabízí a všechno funguje jako dřív (`hd ucet`).
+
+**Jak to chodí.** Hráč na přihlašovací stránce klikne na *Požádej o něj* a vyplní jméno účtu,
+heslo a e-mail. Server stránky žádost uloží a správcům pošle e-mail s odkazem. Odkaz otevře
+stránku se žádostí a tlačítky *Schválit* a *Zamítnout*; schválením vznikne herní účet a žadateli
+přijde e-mail, že může hrát. Samotné otevření odkazu nic nerozhodne, protože poštovní servery
+odkazy z e-mailů samy otvírají. Heslo se nikam neukládá: u žádosti je jen sůl a ověřovač, ze
+kterých se pak založí účet (stejně hesla ukládá hra).
+
+**Omezení.** Jeden e-mail smí mít jednu žádost a jeden účet. Žádostí smí přijít nejvýš 10 za
+hodinu celkem a 2 za den z jedné adresy; obojí se mění na stránce správy. Tam se také zadávají
+adresy (IP nebo síť) a e-maily (adresa nebo doména), ze kterých formulář žádost nepřijme, a
+registrace se tam dá zavřít úplně. Jedna adresa navíc smí formulář odeslat nejvýš osmkrát za
+deset minut.
+
+**Správa** je na adrese `https://<adresa hry>/sprava.html`. Přihlašuje se herním účtem a pustí
+jen účet s právy správce hry (úroveň 3, `account set gmlevel <jméno> 3 -1` v konzoli serveru).
+Je tam:
+
+- seznam žádostí se schválením, zamítnutím a smazáním (smazaná žádost uvolní e-mail pro novou),
+- seznam účtů: e-mail, poslední přihlášení a adresa, počet her a výher, průměrná úroveň hrdiny
+  na konci hry, průměrná a nejvyšší dosažená vlna, čas na serveru (přihlášení do hry) a čas ve
+  hře (rozehrané hry); účet jde zablokovat a odblokovat,
+- filtr nad oběma seznamy podle jména, e-mailu nebo adresy,
+- odmítané adresy a e-maily a limity žádostí.
+
+Úroveň hrdiny a účet se k výsledku hry zapisují od changelogu 53; u starších her se účet dohledá
+přes hrdinu a úroveň chybí.
+
+**E-mail správce.** Každý účet správce musí mít e-mail. Kdo ho nemá, toho stránka po přihlášení
+(do hry i do správy) nepustí dál, dokud ho nezadá. Na e-maily účtů správců chodí zprávy o
+žádostech; `spravci` v souboru `/srv/hd/ucty` jsou jen adresy navíc a můžou zůstat prázdné.
+
+**Zapnutí** (jako root):
+
+```
+install -m 600 -o hd -g hd /srv/hd/azerothcore/modules/mod-hero-defense/tools/prostredi/linux/ucty.vzor /srv/hd/ucty
+nano /srv/hd/ucty                      # pošta, správci, adresa stránky
+install -m 600 -o hd -g hd /dev/null /srv/hd/.smtp_heslo && nano /srv/hd/.smtp_heslo   # heslo schránky
+systemctl restart hd-web               # odpojí hráče, kteří právě hrají v prohlížeči
+journalctl -u hd-web -n 20             # řádek "zadosti o ucet a sprava uctu"
+```
+
+Pošta jde přes SMTP libovolné schránky (port 465 nebo 587). Dokud `smtp_server` v souboru není,
+e-maily se jen ukládají do `/srv/hd/web_stav/posta` a žádosti se schvalují na stránce správy.
+Když se server stránky s `/srv/hd/ucty` nepustí, řekne proč ve výpisu služby (nejčastěji chybí
+soubor s heslem nebo je špatně adresa v `posta_od` či `spravci`).
+
+Tabulky `hd_web_zadost`, `hd_web_filtr` a `hd_web_nastaveni` si server stránky založí sám
+v databázi účtů; `hd zaloha` je zálohuje s ní.
 
 ## Aktualizace
 
