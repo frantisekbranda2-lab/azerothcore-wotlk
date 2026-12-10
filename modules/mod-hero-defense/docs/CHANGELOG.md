@@ -3,6 +3,17 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 10. 12. 2026 (65) – František: ukazatel průběhu na načítací obrazovce sedí do rámu
+
+Výplň ukazatele byla obdélník položený přes malovaný rám: rohy trčely do zlatých špiček u lvů.
+Vnitřek rámu má špičaté konce, proto mají žlab i výplň nově tvar protaženého šestiúhelníku
+(klient `hero_defense/loading.rs`, `bar_texture`). Textura se špičkami se kreslí jako devítidílná:
+střed se natahuje, špičky drží tvar, takže i čelo výplně je špička a při 100 % zapadne do pravého
+konce rámu. Výplň má světlý pruh nad středem jako malovaná výplň v obrázku a u hran tmavne;
+obdélníková záře kolem ní zmizela.
+
+Ověřeno jen náhledem složeným mimo hru přes obrázek načítací obrazovky; v klientovi zatím ne.
+
 ## 10. 12. 2026 (64) – František: hlavní menu předělané kolem lobby
 
 Menu po přihlášení má tři sloupce vedle sebe a nic se v něm neotvírá přes jiné: vlevo hrdina,
