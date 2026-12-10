@@ -95,8 +95,10 @@ local function Update()
         info:Hide()
         return
     end
-    -- Pod kartami (vyber rasy hned po startu) by napis lezel pres jejich nadpis.
-    if HeroDefense_CardsOpen and HeroDefense_CardsOpen() then
+    -- Pod kartami (vyber rasy hned po startu) by napis lezel pres jejich nadpis, pod oknem tutorialu
+    -- by prosvital jeho zahlavim.
+    if (HeroDefense_CardsOpen and HeroDefense_CardsOpen())
+        or (HeroDefenseTutorial and HeroDefenseTutorial:IsShown()) then
         banner:Hide()
     else
         banner:Show()

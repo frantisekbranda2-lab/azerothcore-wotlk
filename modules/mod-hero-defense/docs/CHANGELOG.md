@@ -3,6 +3,61 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 10. 12. 2026 (67) – Adam: tutoriál pro nové hráče
+
+**Co se změnilo**
+
+- Nový hráč po vstupu do lobby uvidí okno **Tutorial**: devět stránek, vlevo krátké vysvětlení,
+  vpravo obrázek ze hry se zlatě zvýrazněnými místy. Dole se listuje (Zpět / Další, i kolečkem
+  myši), tlačítko Přeskočit okno zavře a zaškrtávátko „Příště už neukazovat“ ho vypne natrvalo.
+- Stránky: Cíl hry, Lobby a start hry, Stavba jednotek, Vlny, Tvůj hrdina, Levely, kouzla
+  a talenty, Goldy, Předměty, Kde co najdeš (přehled obrazovky s čísly).
+- Znovu ho otevře příkaz `/tutorial` (nebo `/navod`) a tlačítko Tutorial vpravo nahoře
+  v Encyklopedii.
+- Česky i anglicky.
+
+**Jak to funguje**
+
+- Addon `Tutorial.lua`. Otevře se sám při prvním řádku stavu hry (`S;…`) v sezení, když je hráč
+  v lobby. Do rozehrané hry (návrat po odpojení) se neplete a jen napíše do chatu, kde ho hráč
+  najde. Když se otevřou karty (výběr rasy po startu), okno se schová; pokud ho hráč nestihl
+  dočíst, řekne mu to tatáž hláška v chatu.
+- **„Příště už neukazovat“** drží CVar `hdTutorialOff` (`Config.wtf`, tedy pro tento počítač nebo
+  prohlížeč). Řádek je nově v tabulce klienta (`benilla-app`, `cvars/table.rs`): klient
+  v prohlížeči ukládá změněná nastavení sám asi 2 s po změně, kdežto `SavedVariables` addonu
+  zapisuje až při odhlášení a zavření záložky by zaškrtnutí zahodilo. Pro klienta bez toho řádku
+  se totéž píše i do `HeroDefenseDB.tutorialOff`.
+- **Obrázky** jsou `addon/HeroDefense/Tutorial/Page01.tga` až `Page09.tga` (720 × 600, paleta
+  256 barev, RLE; dohromady 2,4 MB). Vyrábí je `tools/tutorial/sestav_obrazky.ps1` ze screenshotů
+  hry: vyřízne části, složí je na plátno stránky a nakreslí zvýraznění a čísla. Zdrojové
+  screenshoty (33 MB) v gitu nejsou, má je Adam; souřadnice výřezů jsou ve skriptu.
+- **Texty**: každý odstavec je v `Tutorial.lua` jeden řetězec a do angličtiny se překládá celý
+  najednou (klíč v `tools/preklad/en.tsv` je přesně ten text). Čísla v textu („(1)“, „1 - …“)
+  odkazují na čísla nakreslená v obrázku.
+- Okno je široké 928 bodů; v užším okně hry se zmenší, aby se vešlo celé (kontroluje se dvakrát
+  za sekundu). Nápis lobby nad ním se po dobu tutoriálu schová (`Lobby.lua`).
+- Seznam zásoby klienta v prohlížeči (`web/zasoba.txt`) má nově `tutorial.lua` a devět obrázků,
+  takže se stáhnou předem s ostatními soubory addonu.
+
+**Co udělat po stažení**
+
+- Server: jen `hd aktualizovat` (addon a `zasoba.txt`), herní server se nemění.
+- Klient: nové sestavení pro prohlížeč i pro Windows kvůli řádku `hdTutorialOff`. Se starším
+  klientem tutoriál funguje, jen se zaškrtnutí v prohlížeči uloží až při odhlášení do menu.
+- Po změně textů: doplnit `en.tsv` a pustit `python tools/preklad/sestav.py`.
+
+**Co zkoušet**
+
+- Nový hráč (nebo prohlížeč bez uložených dat): tutoriál se v lobby otevře sám, jde listovat,
+  texty odpovídají obrázkům. Po startu hry se schová pod kartami rasy.
+- Zaškrtnout „Příště už neukazovat“, zavřít záložku a přihlásit se znovu: neotevře se.
+- Angličtina, užší okno prohlížeče, `/tutorial`, tlačítko v Encyklopedii.
+- Vyzkoušeno: zkouška addonu bez okna (262 kroků bez chyby; nové kroky pro listování, anglický
+  překlad každého textu a zaškrtávátko) a vývojový klient pro Windows proti místnímu serveru se
+  snímky všech devíti stránek česky i anglicky: tutoriál se v lobby otevřel sám, po zaškrtnutí se
+  při dalším přihlášení neotevřel (i jen s CVarem, bez `SavedVariables`) a při měřítku UI 1,9 se
+  zmenšil na 0,75 a vešel se. V prohlížeči a na hostingu vyzkoušeno není.
+
 ## 10. 12. 2026 (66) – Adam: text na kartách kouzel nepřetéká a nemá kódy barev
 
 **Co se změnilo**

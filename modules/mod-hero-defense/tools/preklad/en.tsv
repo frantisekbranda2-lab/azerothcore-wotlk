@@ -2905,3 +2905,54 @@ Nejvyssi vlna:	Highest wave:
 Zabiti bossu:	Boss kills:
 Zabiti celkem:	Total kills:
 Zaloz noveho tlacitkem dole.	Create one with the button below.
+Preskocit	Skip
+Hotovo	Done
+Priste uz neukazovat	Don't show again
+Cil hry	Goal of the game
+Spolecne branite hrad. Hra ma 30 vln nepratel a ve vlnach 10, 20 a 30 prijde boss.	Together you defend the castle. The game has 30 waves of enemies, and a boss comes in waves 10, 20 and 30.
+Kazdy hrac ma vlastni arenu. Nepritel, ktery tvou arenou projde, dojde k hradu a ubere mu HP.	Every player has their own arena. An enemy that gets through your arena reaches the castle and takes away its HP.
+Kdyz hrad prijde o vsechna HP, hra konci prohrou. Vyhrajete, kdyz zabijete posledniho bosse.	When the castle loses all its HP, the game is lost. You win by killing the last boss.
+Na bosse jdou vsichni hrdinove spolecne.	All heroes fight the boss together.
+Lobby a start hry	Lobby and game start
+Po prihlaseni jsi v lobby. Do hry se pridas tlacitkem Pripojit se, hru pak spusti kdokoli z pripojenych.	After you log in you are in the lobby. Join the game with the Join button; then anyone who has joined can start it.
+Hraje az 8 hracu. Po startu se kazdy presune do sve areny.	Up to 8 players can play. After the start everyone is moved to their own arena.
+Nejdriv si vyberes rasu, ze ktere budes stavet jednotky, a potom startovni kouzlo sveho hrdiny.	First you pick the race you will build units from, then your hero's starting spell.
+Stavba jednotek	Building units
+Klikni na jednotku v liste Jednotky a potom na volne pole ve sve arene. Pod ikonou je cena v goldech.	Click a unit in the Units bar, then a free tile in your arena. The price in gold is below the icon.
+Jednotky bojuji samy a po vlne se vrati na sve misto.	Units fight on their own and return to their place after the wave.
+Kliknutim jednotku vyberes: muzes ji vylepsit nebo prodat. Prodej vrati vsechny goldy.	Click a unit to select it: you can upgrade it or sell it. Selling returns all the gold.
+Stavet, vylepsovat a prodavat jde jen mezi vlnami.	You can build, upgrade and sell only between waves.
+Mezi vlnami je cas na stavbu. Odpocet do dalsi vlny vidis pod HP hradu.	Between waves there is time to build. The countdown to the next wave is below the castle's HP.
+Tlacitkem Pripraven das vedet, ze nechces cekat. Kdyz ho stisknou vsichni, vlna zacne hned.	With the Ready button you say you do not want to wait. When everyone presses it, the wave starts right away.
+Panel Dalsi vlna ukazuje, co prijde: kdo, kolik jich je, kolik maji HP a jak odolavaji fyzickemu a magickemu poskozeni.	The Next wave panel shows what is coming: who, how many, how much HP they have and how well they resist physical and magic damage.
+Mapa Areny ukazuje, jak jsou na tom ostatni. Zluta je tvoje arena, cervena znamena prunik k hradu.	The Arenas map shows how the others are doing. Yellow is your arena, red means an enemy got through to the castle.
+Tvuj hrdina	Your hero
+Tvuj hrdina bojuje spolu s jednotkami. Kouzla sesilas klavesami 1 az 5 nebo kliknutim.	Your hero fights alongside the units. Cast spells with keys 1 to 5 or by clicking.
+Tlacitko AUTO zapne automaticky boj: hrdina sam utoci a sesila kouzla na nepratele ve sve arene.	The AUTO button turns on auto combat: the hero attacks and casts spells on enemies in his arena by himself.
+Pred vlnou si hrdinu postav. Strelec a kouzelnik patri za jednotky, bojovnik na blizko dopredu.	Position your hero before the wave. A ranged hero or a caster belongs behind the units, a melee hero in front.
+Kdyz hrdina padne, ozije na konci kola. Jednotky bojuji dal.	If the hero dies, he comes back to life at the end of the round. The units keep fighting.
+Levely, kouzla a talenty	Levels, spells and talents
+Za zabite nepratele ziskava hrdina zkusenosti. Za kazdy level si vyberes jednu ze tri karet: nove kouzlo, nebo vylepseni kouzla, ktere uz mas.	The hero gains experience for killed enemies. For each level you choose one of three cards: a new spell, or an upgrade of a spell you already have.
+Barva karty je vzacnost, od bezne po legendarni. Vzacnejsi karta dava vic.	The card's colour is its rarity, from common to legendary. A rarer card gives more.
+Kdyz se ti nabidka nelibi, muzes ji prehodit. Vybrat jde i pozdeji.	If you do not like the offer, you can reroll it. You can also choose later.
+Za kazdy level mas taky bod talentu. Okno talentu otevres klavesou N.	For each level you also get a talent point. Open the talent window with the N key.
+Goldy dostavas za zabite nepratele a po kazde vlne jako prijem. Kdyz ti zadny nepritel neutece, dostanes odmenu navic.	You get gold for killed enemies and as income after every wave. If no enemy gets away, you get an extra reward.
+Tlacitko Investovat trvale zvysi tvuj prijem za vlnu. Cim driv investujes, tim vic se ti vrati.	The Invest button permanently raises your income per wave. The sooner you invest, the more you get back.
+V kazde arene stoji Cerny trh (1): kazdou vlnu nabizi novou vybavu pro tveho hrdinu.	The Black Market (1) stands in every arena: each wave it offers new gear for your hero.
+Vyvolavac elit (2) ti od vlny 11 prida do dalsi vlny silnejsiho nepritele. Da vic goldu a zkusenosti a vzdy z nej padne predmet.	From wave 11, the Elite Summoner (2) adds a stronger enemy to your next wave. It gives more gold and experience and always drops an item.
+Z nepratel obcas padne predmet. Nad mrtvolou sviti sloup svetla: seber ho, nez zacne dalsi vlna.	Enemies sometimes drop an item. A beam of light shines above the corpse: pick it up before the next wave starts.
+Vybavu si nasadis z batohu pravym klikem. Barva nazvu je vzacnost a legendarni predmety meni kouzla tveho hrdiny.	Equip gear from your backpack with a right click. The colour of the name is the rarity, and legendary items change your hero's spells.
+Tooltip predmetu ukaze vedle i kus, ktery mas prave na sobe.	An item's tooltip also shows the piece you are wearing next to it.
+Co nepotrebujes, dej do spolecne banky. Vezme si to spoluhrac, kteremu se to hodi.	Put what you do not need into the shared bank. A teammate who can use it will take it.
+Kde co najdes	Where to find things
+1 - Tvuj hrdina: zdravi a mana	1 - Your hero: health and mana
+2 - Kamera: pohled shora a Ocicko (volna kamera)	2 - Camera: top-down view and Eye (free camera)
+3 - Hrad, vlna, Pauza a Statistiky hracu	3 - Castle, wave, Pause and player Statistics
+4 - Goldy a investice	4 - Gold and investments
+5 - Mapa aren	5 - Map of the arenas
+6 - Poskozeni hrdiny a jednotek	6 - Damage of your hero and units
+7 - Chat, Feedback a seznam hracu	7 - Chat, Feedback and the player list
+8 - Jednotky, ktere muzes stavet	8 - Units you can build
+9 - Kouzla a tlacitka oken. Zleva: Postava, Kniha kouzel, Talenty, Encyklopedie, Menu, Batoh a Banka.	9 - Spells and window buttons. From the left: Character, Spellbook, Talents, Encyclopedia, Menu, Backpack and Bank.
+Vic se doctes v Encyklopedii. Tutorial otevres znovu prikazem /tutorial.	You can read more in the Encyclopedia. Open the tutorial again with the /tutorial command.
+Tutorial pro nove hrace otevres prikazem /tutorial nebo tlacitkem v Encyklopedii.	Open the tutorial for new players with the /tutorial command or the button in the Encyclopedia.
