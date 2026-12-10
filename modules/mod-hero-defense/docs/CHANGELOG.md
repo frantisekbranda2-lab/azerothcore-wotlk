@@ -3,6 +3,45 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 10. 12. 2026 (66) – Adam: text na kartách kouzel nepřetéká a nemá kódy barev
+
+**Co se změnilo**
+
+- V angličtině byly na kartě nového kouzla (výběr startovního kouzla, nabídka za level) vidět kódy
+  barev (`|cffffffffEach 3 s: 12, total 96 (8x)|r`) a text přetékal pod spodní okraj karty až přes
+  tlačítko „Choose later“.
+- Karta má nově jen nejmenší výšku: když se text nevejde, vyroste, a ostatní karty v řadě vyrostou
+  s ní. Platí pro oba jazyky a pro každou kartu (i pro vylepšení a rasy).
+- Popis kouzla na kartě je v angličtině bez rozpisu poškození, stejně jako v češtině.
+
+**Jak to funguje**
+
+- Příčina: od changelogu 63 bere addon v jiném jazyce než češtině popis kouzla z tooltipu
+  (`Spellbook.lua`, `SpellDescription`). Klient k popisu v tooltipu připojuje rozpis poškození
+  (`spell_text.rs`, `damage_lines`: prázdný řádek a barevné řádky), takže se na kartu dostal i ten,
+  včetně kódů barev, které karta nekreslí. Karta měla pevnou výšku 330 bodů.
+- Addon (`Spellbook.lua`, `HeroDefense_CardDescription`): popis pro kartu se usekne před rozpisem
+  (`\n\n|c`) a zbylé kódy barev se odstraní.
+- Klient (`cards.rs`): `min_height` místo `height`; řada karty roztahuje na výšku nejvyšší z nich.
+  Přechod na líci karty má dál výšku základní karty, pod ním pokračuje plocha v jeho spodní barvě.
+  Funkce `plain` odstraní kódy barev (`|cAARRGGBB`, `|r`; `||` je svislítko) z každého textu karty,
+  ať přijde odkudkoli.
+
+**Co udělat po stažení**
+
+- Server: jen `hd aktualizovat` (addon čte klient ze složky modulu), překládat se nemusí.
+- Klient: úprava `cards.rs` se projeví až s novým sestavením klienta pro prohlížeč i pro Windows.
+  Do té doby pomáhá jen část v addonu: karta je bez kódů barev a o rozpis poškození kratší, dlouhý
+  popis ale přetéct pořád může.
+
+**Co zkoušet**
+
+- Anglicky i česky: výběr startovního kouzla a nabídka za level. Text má být celý uvnitř karty,
+  karty v řadě stejně vysoké, tlačítka pod kartami nezakrytá.
+- Vyzkoušeno: zkouška addonu bez okna (259 kroků bez chyby, nový krok pro popis s rozpisem)
+  a jednotkové zkoušky klienta pro odstranění kódů barev. Růst karty ve skutečném klientovi
+  vyzkoušený není.
+
 ## 10. 12. 2026 (65) – František: ukazatel průběhu na načítací obrazovce sedí do rámu
 
 Výplň ukazatele byla obdélník položený přes malovaný rám: rohy trčely do zlatých špiček u lvů.

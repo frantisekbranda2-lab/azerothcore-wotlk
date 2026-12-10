@@ -137,6 +137,19 @@ local function Close()
     UpdateNewSpell()
 end
 
+-- Popis kouzla z textu tooltipu pro kartu: bez rozpisu poskozeni, ktery klient k popisu v tooltipu
+-- pripojuje (prazdny radek a barevne radky "vysledek" a "+ z ceho se sklada"), a bez kodu barev.
+-- Karta barvy nekresli a rozpis se na ni nevejde; v cestine ho karta take nema.
+function HeroDefense_CardDescription(text)
+    if not text then return nil end
+    local cut = string.find(text, "\n\n|c", 1, true)
+    if cut then text = string.sub(text, 1, cut - 1) end
+    text = string.gsub(text, "|c%x%x%x%x%x%x%x%x", "")
+    text = string.gsub(text, "|r", "")
+    text = string.gsub(text, "%s+$", "")
+    return text
+end
+
 -- Popis kouzla z jeho tooltipu (nejdelsi radek pod nazvem), nebo nil.
 local scanTip
 local function SpellDescription(spell)
@@ -153,7 +166,7 @@ local function SpellDescription(spell)
         if line and string.len(line) > 20 and (not best or string.len(line) > string.len(best)) then best = line end
     end
     scanTip:Hide()
-    return best
+    return HeroDefense_CardDescription(best)
 end
 
 local function Show()

@@ -84,6 +84,15 @@
 > local n = HDT.clickAll(HeroDefenseCardBlocker); return "tlacitka u karet " .. n .. ": " .. HDT.take()
 > SlashCmdList["HERODEFENSEREROLL"](""); return HDT.take()
 > SlashCmdList["HERODEFENSECARD"]("2"); return HDT.take()
+# Popis kouzla pro kartu v jinem jazyce se bere z tooltipu: rozpis poskozeni, ktery klient k popisu
+# v tooltipu pripojuje, a kody barev na kartu nepatri (changelog 66).
+> local a = HeroDefense_CardDescription("Instantly: 12 damage every 3 s.\n\n"
+    .. "|cffffffffEach 3 s: 12, total 96 (8x)|r\n|cff1eff00+ Tick base: 12|r")
+  if a ~= "Instantly: 12 damage every 3 s." then error("popis s rozpisem: [" .. tostring(a) .. "]") end
+  local b = HeroDefense_CardDescription("Shadow bolt for |cffffffff15-19|r damage.\n")
+  if b ~= "Shadow bolt for 15-19 damage." then error("popis s barvou: [" .. tostring(b) .. "]") end
+  if HeroDefense_CardDescription(nil) ~= nil then error("bez popisu ma vratit nil") end
+  return a .. " / " .. b
 @ KX
 @ KP;1
 ~ 0.3
