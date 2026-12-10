@@ -23,24 +23,30 @@ záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 - Addon (`Spellbook.lua`, `HeroDefense_CardDescription`): popis pro kartu se usekne před rozpisem
   (`\n\n|c`) a zbylé kódy barev se odstraní.
 - Klient (`cards.rs`): `min_height` místo `height`; řada karty roztahuje na výšku nejvyšší z nich.
-  Přechod na líci karty má dál výšku základní karty, pod ním pokračuje plocha v jeho spodní barvě.
   Funkce `plain` odstraní kódy barev (`|cAARRGGBB`, `|r`; `||` je svislítko) z každého textu karty,
   ať přijde odkudkoli.
+- Pozadí karty je jedna plocha přes celou kartu. Přechod a záře u ikony se počítají pro výšku
+  základní karty (`FillMaterial::with_base_height`, v `hd_cards_fill.wgsl` hodnota `shape.w`);
+  vyšší karta pod ní pokračuje spodní barvou přechodu. První verze opravy měla pod přechodem
+  druhou plochu a na jejich styku byla vidět vodorovná linka.
 
 **Co udělat po stažení**
 
 - Server: jen `hd aktualizovat` (addon čte klient ze složky modulu), překládat se nemusí.
-- Klient: úprava `cards.rs` se projeví až s novým sestavením klienta pro prohlížeč i pro Windows.
-  Do té doby pomáhá jen část v addonu: karta je bez kódů barev a o rozpis poškození kratší, dlouhý
-  popis ale přetéct pořád může.
+- Klient: úprava `cards.rs` a `hd_cards_fill.wgsl` se projeví až s novým sestavením klienta. Pro
+  prohlížeč je na hostingu nahraný od 10. 12.; pro Windows je potřeba nové sestavení. Bez něj
+  pomáhá jen část v addonu: karta je bez kódů barev a o rozpis poškození kratší, dlouhý popis ale
+  přetéct pořád může.
 
 **Co zkoušet**
 
 - Anglicky i česky: výběr startovního kouzla a nabídka za level. Text má být celý uvnitř karty,
   karty v řadě stejně vysoké, tlačítka pod kartami nezakrytá.
 - Vyzkoušeno: zkouška addonu bez okna (259 kroků bez chyby, nový krok pro popis s rozpisem)
-  a jednotkové zkoušky klienta pro odstranění kódů barev. Růst karty ve skutečném klientovi
-  vyzkoušený není.
+  a jednotkové zkoušky klienta pro odstranění kódů barev. Vzhled ve vývojovém klientovi pro
+  Windows se třemi kartami podstrčenými přes `HeroDefense_CardsAdd` (krátký text, dlouhý text
+  s kódem barvy a vzácným řádkem, vylepšení): karty jsou stejně vysoké, text uvnitř, pozadí bez
+  linky. Ve skutečné nabídce ze serveru a v prohlížeči zkouší Adam na hostingu.
 
 ## 10. 12. 2026 (65) – František: ukazatel průběhu na načítací obrazovce sedí do rámu
 
