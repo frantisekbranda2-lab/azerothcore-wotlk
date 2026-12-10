@@ -310,11 +310,12 @@ Redraw = function()
     end
     detailTitle:SetText(d.title)
     SetColor(detailTitle, d.color == "w" and "y" or d.color)
-    local lines = table.getn(d.lines)
+    local dLines = HeroDefense_Lang and HeroDefense_Lang.Paragraphs(d, 70) or d.lines
+    local lines = table.getn(dLines)
     if detailOffset > lines - DETAIL_ROWS then detailOffset = lines - DETAIL_ROWS end
     if detailOffset < 0 then detailOffset = 0 end
     for i = 1, DETAIL_ROWS do
-        local r, l = detailRows[i], d.lines[detailOffset + i]
+        local r, l = detailRows[i], dLines[detailOffset + i]
         if not l then
             r:Hide()
         else
@@ -459,3 +460,8 @@ BINDING_NAME_HERODEFENSE_WIKI = "Encyklopedie"
 SLASH_HERODEFENSEWIKI1 = "/wiki"
 SLASH_HERODEFENSEWIKI2 = "/encyklopedie"
 SlashCmdList["HERODEFENSEWIKI"] = function() HeroDefense_ToggleWiki() end
+
+-- Jiny jazyk (Lang.lua): odstavce detailu se prekladaji a lamou znovu.
+if HeroDefense_Lang then
+    HeroDefense_Lang.OnChange(function() if frame:IsShown() then Redraw() end end)
+end

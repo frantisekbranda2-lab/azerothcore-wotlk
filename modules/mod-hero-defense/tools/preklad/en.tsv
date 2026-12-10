@@ -1,0 +1,2869 @@
+# Argent Stand: slovnik cestina -> anglictina. Radek: cesky kousek <TAB> anglicky. Stejny text v obou
+# sloupcich = neprekladat (nazev, anglicky text, poznamka). Po zmene: python tools/preklad/sestav.py
+Spolecna banka	Shared bank
+Vlozit: pravy klik na vybavu v batohu, nebo ji sem pretahni.	Deposit: right-click gear in your backpack, or drag it here.
+Vzit: klik na kus v bance.	Take: click an item in the bank.
+Banka je spolecna vsem hracum hry.	The bank is shared by all players in the game.
+Do banky jde kus z batohu. Nasazeny nejdriv sundej.	Only backpack items can be deposited. Unequip equipped items first.
+Vlozil:	Deposited by:
+Klik: vzit do batohu	Click: take to backpack
+Obraz	Video
+Zvuk	Sound
+Rozhrani	Interface
+Klavesy	Keys
+Makra	Macros
+Odhlasit	Log Out
+Ukoncit hru	Exit Game
+Zpet do hry	Return to Game
+Napoveda	Help
+Menu hry	Game Menu
+Batoh	Backpack
+Postava	Character
+Vybava a hodnoty hrdiny.	Hero gear and stats.
+Kniha kouzel	Spellbook
+Kouzla hrdiny a jednotky tve rasy. Kouzlo pretahni do listy.	Spells of your hero and your race's unit. Drag a spell to the action bar.
+Menu hry (Esc)	Game Menu (Esc)
+Nastaveni obrazu, zvuku a klaves, odhlaseni.	Video, sound and key settings, log out.
+Zpet	Back
+Dalsi	Next
+Strana	Page
+Pasivni	Passive
+Helma	Helmet
+Hrudnik	Chest
+Nohy	Legs
+Boty	Boots
+Prsten	Ring
+Luk / puska	Bow / Gun
+Zbran	Weapon
+Stit	Shield
+Druha sekera	Second axe
+Prazdny slot. Item sem pretahni z batohu.	Empty slot. Drag an item here from your backpack.
+Stesti	Luck
+Zivoty	Health
+Brneni	Armor
+Regenerace	Regeneration
+Uhyb	Dodge
+Blok	Block
+Sila bloku	Block power
+Sila kouzel	Spell power
+Sila utoku	Attack power
+Kriticka sance	Crit chance
+Kriticke poskozeni	Crit damage
+Kratsi cooldown	Shorter cooldown
+Maximalni rage	Max rage
+Bonusy z vybavy	Gear bonuses
+Zadne. Vybava je pridava.	None. Gear adds them.
+Zdravi	Health
+Poskozeni	Damage
+Utocna sila	Attack power
+Sila	Strength
+Obratnost	Agility
+Vydrz	Stamina
+Intelekt	Intellect
+Duch	Spirit
+Argent Stand: bojovy log hrdiny zapnuty (/hdlog ho vypne).	Argent Stand: hero combat log on (/hdlog turns it off).
+Argent Stand: bojovy log hrdiny vypnuty.	Argent Stand: hero combat log off.
+Nasazeno	Equipped
+Vyvojar: test a cheaty	Developer: test and cheats
+Hra a vlny	Game and waves
+Spustit vlnu	Start wave
+Spusti dalsi vlnu hned (i mimo hru).	Starts the next wave right away (even outside a game).
+Boss kolo	Boss round
+Test souboje s bossem.	Boss fight test.
+Dalsi vlna hned	Next wave now
+Ve hre: konec stavebni faze, vlna jde hned.	In game: ends the build phase, wave starts now.
+Zabit vlnu	Kill wave
+Zabije soucasnou vlnu (boss = vyhra).	Kills the current wave (boss = win).
+Zrusit vlnu	Cancel wave
+Zrusi vlnu a obnovi hrad na plne HP.	Cancels the wave and restores the castle to full HP.
+Hrad na	Castle to
+Test prohry.	Defeat test.
+Odstranit jednotky	Remove units
+Odstrani vsechny jednotky vsech hracu.	Removes all units of all players.
+Zatezovy test	Stress test
+aren plnych vezi +	arenas of full towers +
+nepratel v kazde.	enemies in each.
+Rohy aren	Arena corners
+Zobrazi / skryje rohy aren.	Shows / hides arena corners.
+Varovani na zemi	Ground warnings
+Ukazka varovani mechanik bosse kolem tebe.	Preview of boss mechanic warnings around you.
+Pocet aren (jen mimo hru, ve hre podle hracu)	Arena count (out of game only, in game by players)
+areny	arenas
+Vsech	All
+aren	arenas
+Vypnout areny	Disable arenas
+Hrdina	Hero
+levelu	levels
+goldu	gold
+stesti	luck
+Stesti do konce hry (lepsi karty a korist).	Luck until end of game (better cards and loot).
+Teleport k hradu	Teleport to castle
+Teleport k arene	Teleport to arena
+K vychodu tve areny (mimo hru k prvni).	To the exit of your arena (out of game to the first).
+Skok na vlnu (bossove	Jump to wave (bosses
+Predmety: obchodnik se objevi pred tebou (	Items: a vendor appears in front of you (
+Helmy	Helmets
+Hrudniky	Chests
+Prsteny	Rings
+Zbrane	Weapons
+Luky a pusky	Bows and guns
+Stity	Shields
+Trinkety	Trinkets
+Chyba	Bug
+Napad	Idea
+Balanc	Balance
+Jine	Other
+Napis nam, co nefunguje, co te bavi a co bys zmenil. Cteme vsechno.	Tell us what is broken, what you enjoy and what you would change. We read everything.
+Odeslat	Send
+Zavrit	Close
+Odesilam...	Sending...
+Server neodpovedel. Zkus to prosim znovu.	The server did not respond. Please try again.
+Diky! Feedback jsme dostali.	Thanks! We got your feedback.
+Argent Stand: rozlozeni oken vraceno na vychozi.	Argent Stand: window layout reset to default.
+Argent Stand: velikost UI	Argent Stand: UI size
+az	to
+(ted	(now
+Argent Stand: presouvani oken	Argent Stand: moving windows
+zamceno.	locked.
+odemceno.	unlocked.
+Argent Stand: okna se presouvaji tazenim. /hdui reset = vychozi rozlozeni, /hdui lock = zamknout, /hdui scale	Argent Stand: drag windows to move them. /hdui reset = default layout, /hdui lock = lock, /hdui scale
+= velikost UI v %.	= UI size in %.
+Statistiky	Statistics
+Goldy	Gold
+Pokladnice	Treasury
+Za vlnu	Per wave
+Cista vlna	Net wave
+Zblizka	Close-up
+Shora	Top-down
+Kamera	Camera
+Hrac (arena)	Player (arena)
+Jednotky	Units
+Vydelano	Earned
+Zabiti	Kills
+Hraci a statistiky	Players and statistics
+Hrac	Player
+neni poblize.	is not nearby.
+Obchod:	Trade:
+/obchod Jmeno, nebo zamer hrace a /obchod.	/trade Name, or target a player and /trade.
+Taky pravy klik na hrace ve Statistikach.	Also right-click a player in Statistics.
+Pravy klik: obchod (do	Right-click: trade (within
+Pretazeny predmet: obchod s nim	Dragged item: trade it
+Zatim zadni hraci.	No players yet.
+Online mimo lobby: nikdo dalsi	Online outside lobby: nobody else
+Online mimo lobby:	Online outside lobby:
+(nepripojeni, hrat nebudou)	(not connected, will not play)
+a dalsich	and more
+Hru spusti kdokoli z pripojenych, vsichni se pak teleportuji do svych aren.	Anyone connected can start the game, then everyone is teleported to their arenas.
+Odejit z lobby	Leave lobby
+Utocnici	Attackers
+Tanci	Tanks
+Lecitele	Healers
+Assassini	Assassins
+Strelci	Ranged
+Oslabovaci	Debuffers
+Minibossove	Minibosses
+propadla	failed
+Investovat	Invest
+Pokladnice (uroven	Treasury (level
+Prijem po kazde vlne	Income after each wave
+Dalsi uroven	Next level
+za	for
+Vrati se za	Returns in
+vln, do konce hry zbyva	waves, until game end
+vyplat.	payouts left.
+Do konce hry se uz nevrati: zbyva	Will not return before game end: payouts left
+vyplat, vratila by se za	payouts, would return in
+Nejvyssi uroven.	Max level.
+Prijem dostanes po kazde vlne, i kdyz nepritel prosel. Investovat jde jen ve stavebni fazi a investice nejde vratit.	You get income after every wave, even if an enemy leaked. You can invest only in the build phase and investments cannot be refunded.
+HRAD	CASTLE
+(tvoje arena	(your arena
+Vlna	Wave
+Konec hry:	Game over:
+Lobby: pripoj se a spust hru	Lobby: join and start a game
+BOSS! Vsichni k hradu	BOSS! Everyone to the castle
+STAVBA	BUILD
+-  vlna	-  wave
+Nepratel:	Enemies:
+Lobby - posledni hra	Lobby - last game
+Lobby - hraci	Lobby - players
+V lobby, budou hrat	In lobby, will play
+Start hry	Start game
+Pripojit se	Join
+V lobby zatim nikdo neni. Pripoj se tlacitkem dole.	Nobody is in the lobby yet. Join with the button below.
+Celkem	Total
+Rasu stavby vyber u Game mastera	Pick the build race at the Game Master
+Jednotky (	Units (
+- stavba az po vlne	- build after the wave
+Stavet se da jen ve stavebni fazi mezi vlnami.	You can build only in the build phase between waves.
+Nemas dost goldu na	Not enough gold for
+Cena	Cost
+Utok	Attack
+kazdych	every
+Dosah	Range
+% v okruhu	% in radius
+Klikni a vyber pole ve sve arene. Ve vlne jednotka jde naproti nepratelum, po kole se vrati. Vylepseni: vyber ji jako cil.	Click to pick a field in your arena. In a wave the unit goes to meet enemies and returns after the round. Upgrade: select it as target.
+Uroven	Level
+Zakladni	Base
+, kazdych	, every
+s, dosah	s, range
+Neutoci	Does not attack
+Arkanove pretizeni: x	Arcane overload: x
+Vylepsit:	Upgrade:
+Prodat za	Sell for
+Zbourat	Demolish
+Prunik k hradu! -	Leak to the castle! -
+Zpet k hrdinovi	Back to hero
+Ocicko	Eye
+Ocicko potrebuje klienta Benilla z vetve hero-defense.	The Eye needs the Benilla client from the hero-defense branch.
+Jednotka	Unit
+Kamera: zblizka / shora	Camera: close-up / top-down
+Ocicko (volna kamera) / zpet k hrdinovi	Eye (free camera) / back to hero
+Argent Stand: /hdvis <cislo kouzla> [start]	Argent Stand: /hdvis <spell number> [start]
+Boss - vlna	Boss - wave
+Dalsi vlna	Next wave
+Odolnost	Resistance
+fyz.	phys.
+Navic	Extra
+Odmena	Reward
+Rychlost	Speed
+znici hrad	destroy the castle
+hrad -	castle -
+Pocet	Count
+na arenu	per arena
+Hrad	Castle
+za kus	per item
+Trida	Class
+Dmg hrdina	Hero dmg
+Dmg jednotek	Unit dmg
+Pruniky	Leaks
+Ziskano	Gained
+Konec hry	Game Over
+Vitezstvi!	Victory!
+Porazka	Defeat
+Hra ukoncena	Game ended
+Odehranych vln:	Waves played:
+Hracu:	Players:
+poskozeni,	damage,
+zabiti)	kills)
+Areny	Arenas
+Nahore cesta bosse, uprostred hrad.	Boss path at the top, castle in the middle.
+Zluta: tvoje arena, zelena: hraje se, seda: volna.	Yellow: your arena, green: in play, gray: free.
+Cervena: nepritel prosel (bez truhly).	Red: enemy leaked (no chest).
+Cislo pod arenou: nepratel v ni.	Number under an arena: enemies in it.
+Sipka: ty. Tecky: ostatni hrdinove (barva podle classy).	Arrow: you. Dots: other heroes (color by class).
+Zivoty za	Health per
+% Uhyb	% Dodge
+% Blok	% Block
+% Kriticka sance	% Crit chance
+% Kriticke poskozeni	% Crit damage
+% Cooldown schopnosti	% Ability cooldown
+Auto boj	Auto combat
+Zapnuto	On
+Vypnuto	Off
+Hrdina sam utoci a sesila kouzla na nepratele do	Your hero attacks and casts spells on enemies within
+yd ve sve arene, i kdyz se rozhlizis Ocickem. Nechodi za nimi.	yd in your arena by itself, even while you look around with the Eye. It does not chase them.
+Truhla spolecna vsem hracum hry. Vybavu, kterou nepotrebujes, do ni odloz a spoluhrac si ji vezme, i kdyz hraje za druhou frakci.	Chest shared by all players in the game. Put gear you do not need in it and a teammate can take it, even on the other faction.
+Uroven predmetu	Item level
+Pred hrou	Before the game
+Hra:	Game:
+vln, boss ve vlnach	waves, boss in waves
+a	and
+Knihovnik:	Librarian:
+knizky kouzel az ve hre	spellbooks only in game
+Permanentni talenty:	Permanent talents:
+v hlavnim menu	in the main menu
+Pripoj se a spust hru.	Join and start a game.
+hrac pripraven	player ready
+hraci pripraveni	players ready
+. Hru muze spustit kdokoli z nich.	. Any of them can start the game.
+Prijmout	Accept
+Odmitnout	Decline
+Pozvanka do lobby	Lobby invitation
+te zve do sveho lobby. Prijetim odejdes z teto hry do menu.	invites you to their lobby. Accepting leaves this game for the menu.
+Zadost o vstup	Join request
+zada o vstup do tveho lobby.	asks to join your lobby.
+Nova nabidka	New offer
+Obchodnik za	Vendor for
+g vymeni vsechny kusy za nove.	g swaps all items for new ones.
+Cena se nemeni, jde to opakovat.	The price stays the same, you can repeat it.
+Nova nabidka (	New offer (
+Zatim zadne poskozeni.	No damage yet.
+/  Hra	/  Game
+Hra	Game
+(prodana)	(sold)
+Pauza	Pause
+Hlasovani	Vote
+Ano	Yes
+Ne	No
+Pokracovat	Resume
+Hra pokracuje za	Game resumes in
+Zbyva	Remaining
+-  pokracovat: tlacitko Pokracovat nebo /hdpauza	-  resume: Resume button or /hdpauza
+navrhuje pauzu	proposes a pause
+navrhuje pokracovat	proposes to resume
+Pro	For
+Proti	Against
+potreba	needed
+Raise dead: zkouska	Raise dead: test
+Pripraven	Ready
+Jsi pripraven na dalsi vlnu. Kdyz to zmacknou vsichni hraci, vlna zacne hned.	You are ready for the next wave. If all players press it, the wave starts right away.
+Druhy stisk to vezme zpet.	Press again to take it back.
+Pripraven?	Ready?
+v menu	in menu
+ve hre	in game
+Hraci	Players
+Pridat pritele	Add friend
+Vsichni prihlaseni hraci. Pratele jsou prvni.	All logged-in players. Friends first.
+Zadne pratele zatim nemas. Pridej je ze zalozky Online, nebo dole jmenem uctu.	You have no friends yet. Add them from the Online tab, or by account name below.
+Tvoji pratele; odpojeni jsou sedi.	Your friends; disconnected ones are gray.
+Pratele (	Friends (
+Odebrat	Remove
+Pritel +	Friend +
+Pozvan	Invited
+Pozvat	Invite
+-  dalsi koleckem mysi	-  more with mouse wheel
+Bezna	Common
+Neobvykla	Uncommon
+Vzacna	Rare
+Epicka	Epic
+Legendarni	Legendary
+Vybrat pozdeji	Choose later
+Prehodit karty (	Reroll cards (
+Nove kouzlo	New spell
+Vyber kartu: /hdkarta a cislo karty	Pick a card: /hdkarta and the card number
+Jine karty: /hdprehodit (zbyva	Other cards: /hdprehodit (left
+Talenty	Talents
+Bod za kazdy level. Nahore startovni kouzlo (jen jedno), talent ve vetvi odemkne plny rank predchoziho. Na zacatku a konci hry se talenty smazou.	One point per level. A starting spell at the top (only one), a talent in a branch unlocks at full rank of the previous one. Talents are wiped at the start and end of the game.
+Dalsi rank:	Next rank:
+Startovni kouzlo	Starting spell
+Startovni kouzlo uz mas:	You already have a starting spell:
+Nejdriv vyber startovni kouzlo (horni talent jednoho ze stromu)	First pick a starting spell (top talent of one of the trees)
+Vyzaduje plny rank:	Requires full rank:
+nebo	or
+Volne body:	Free points:
+bodu	points
+(bod za kazdy level)	(one point per level)
+Mrtvy	Dead
+Predmety	Items
+Hrdinove	Heroes
+Vlny	Waves
+Encyklopedie	Encyclopedia
+Vse	All
+Nacitam...	Loading...
+Vyber polozku ze seznamu vlevo	Select an entry from the list on the left
+Jednotky, predmety, hrdinove a vlny	Units, items, heroes and waves
+Role: tank, poskozeni zblizka	Role: tank, melee damage
+Boj nablizko, stit nebo dve zbrane. Drzi nepratele na miste a brani vychod z areny.	Close combat, shield or two weapons. Holds enemies in place and guards the arena exit.
+Role: poskozeni na dalku	Role: ranged damage
+Luk a puska bez munice. Strili z bezpecne vzdalenosti, znacky a zpomaleni.	Bow and gun without ammo. Shoots from a safe distance, marks and slows.
+Role: burst, plosne poskozeni	Role: burst, area damage
+Kouzla s okamzitym poskozenim a plosne utoky. Kontroluje davy nepratel.	Spells with instant damage and area attacks. Controls crowds of enemies.
+Role: poskozeni v case	Role: damage over time
+Kletby a poskozeni v case. Oznaci cele vlny a necha je dohorivat.	Curses and damage over time. Marks whole waves and lets them burn down.
+Role: boj zblizka, podpora	Role: melee, support
+Dve sekery, nebo hul a totemy. Bojuje zblizka (Enhancement), nebo leci a posiluje jednotky (Restoration).	Two axes, or a staff and totems. Fights in melee (Enhancement), or heals and empowers units (Restoration).
+Novy hrdina	New hero
+Vyber tridu	Pick a class
+Nahodne jmeno	Random name
+Vzhled	Appearance
+Rasa a vzhled jsou nahodne. Rasa nema ve hre zadny vliv.	Race and appearance are random. Race has no effect in the game.
+Jiny vzhled	Other appearance
+Vytvorit hrdinu	Create hero
+Jmeno	Name
+Feedback ted poslat nejde, server ho neumi prijmout.	Feedback cannot be sent now, the server cannot accept it.
+Zalozit lobby	Create lobby
+hrdina nevybran	no hero selected
+te zve do sveho lobby (hracu:	invites you to their lobby (players:
+). Prijetim opustis sve dosavadni lobby.	). Accepting leaves your current lobby.
+) zada o vstup do tveho lobby.	) asks to join your lobby.
+(vede)	(leader)
+Vyradit	Kick
+Zadosti o vstup	Join requests
+Zamitnout	Decline
+v mem lobby	in my lobby
+(pritel)	(friend)
+Vstoupit	Enter
+Zadano	Requested
+Pozadat	Request
+Lobby hrace	Player's lobby
+Lobby: hracu	Lobby: players
+, vede	, leader
+. Ve hre:	. In game:
+Bez lobby. Hrat zalozi vlastni hru; spoluhrace pozves v Lobby.	No lobby. Play creates your own game; invite teammates in Lobby.
+Moje lobby	My lobby
+-  zadosti:	-  requests:
+Hraci online (	Players online (
+Lobby na serveru (	Lobbies on server (
+Vede	Leader
+. Do hry vstoupi kazdy clen tlacitkem Hrat	. Every member enters the game with the Play button
+; ve hre uz je	; already in game
+Nejsi v zadnem lobby.	You are not in any lobby.
+Zaloz lobby a pozvi hrace na zalozce Hraci online, nebo pozadej o vstup na zalozce Lobby na serveru.	Create a lobby and invite players on the Players online tab, or request to join on the Lobbies on server tab.
+Hledat ucet nebo hrdinu	Search account or hero
+Nikdo dalsi neni online.	Nobody else is online.
+Hledani nic nenaslo.	Search found nothing.
+Hledat lobby podle vedouciho	Search lobby by leader
+Zadne lobby zatim neni.	No lobby yet.
+Odebrat z pratel	Remove from friends
+Pridat do pratel	Add to friends
+, zpresni hledani	, narrow the search
+Kliknutim vyber hrace; tlacitkem vlevo dole ho pridas do pratel.	Click to select a player; the bottom left button adds them to friends.
+Server lobby neumi (starsi verze).	The server does not support lobbies (older version).
+Prihlaseni	Login
+Jmeno uctu	Account name
+Heslo	Password
+LAN hra	LAN game
+Nastaveni	Settings
+Konec	Quit
+Adresa pocitace se serverem Argent Stand v mistni siti.	Address of the PC running the Argent Stand server on the local network.
+Pripojit	Connect
+Hru na tomto PC zalozis zastupcem HD Server. Pak se pripoj sem:	You create a game on this PC using the HD Server shortcut. Then connect here:
+Tento PC	This PC
+Zapamatuj si heslo	Remember password
+Zapamatuj si jmeno	Remember name
+Prihlasit se	Log in
+Talenty (pripravujeme)	Talents (coming soon)
+Zebricek	Leaderboard
+Smazat	Delete
+Vybrany hrdina	Selected hero
+Odehrane hry	Games played
+Vyhry	Wins
+Zabiti bossu	Boss kills
+Nejvyssi vlna	Highest wave
+Zabiti celkem	Total kills
+Hrat spusti hru s vybranym hrdinou.	Play starts a game with the selected hero.
+Hrat	Play
+Her	Games
+Vyher	Wins
+Zatim se nehrala zadna hra.	No game played yet.
+Zadny hrdina	No hero
+Zaloz noveho v Hrdinove.	Create a new one in Heroes.
+Permanentni talenty	Permanent talents
+Body ziskas za zabiti bosse a dokoncenou hru. Strom talentu a jejich sprava prijdou s daty ze serveru.	You get points for killing a boss and finishing a game. The talent tree and its management come with data from the server.
+Nastaveni se v menu nepodarilo otevrit. Grafika a zvuk jdou nastavit ve hre (Esc).	Settings could not be opened in the menu. Graphics and sound can be set in game (Esc).
+Server encyklopedii neumi.	The server does not support the encyclopedia.
+Jednotka se da postavit jen na mrizce areny.	A unit can be built only on the arena grid.
+Tady nelze stavet: spawn areny (posledni rada).	Cannot build here: arena spawn (last row).
+Tady nelze stavet: pole uz je obsazene.	Cannot build here: the field is already occupied.
+se na tebe rozbehne! Utec od nej a pak uhni do strany.	charges at you! Run from it, then step aside.
+! Vypadni z kruhu.	! Get out of the circle.
+! Uhybej kamenum.	! Dodge the rocks.
+! Nestuj na miste.	! Do not stand still.
+na tebe dychne mraz! Utec z cesty do strany.	breathes frost at you! Run out of the way to the side.
+! Drz se mimo plamen.	! Stay out of the flames.
+! Nesslapni na ne.	! Do not step on them.
+se prehral!	was defeated!
+s dostava +	takes +
+% poskozeni.	% damage.
+! Vypadni z pruhu, nebo umres.	! Get out of the stripe or you die.
+! Jdou po hrdinech!	! They are going after the heroes!
+Feedback se nepodarilo prenest. Zkus ho poslat znovu.	Feedback could not be transferred. Try sending it again.
+Feedback je moc dlouhy. Zkrat ho, nebo ho posli nadvakrat.	Feedback is too long. Shorten it, or send it in two parts.
+Napis prosim aspon par slov.	Please write at least a few words.
+Dalsi feedback jde poslat za chvili (jeden za pul minuty).	You can send more feedback in a moment (one per half minute).
+Za posledni hodinu jsi poslal hodne feedbacku. Zkus to pozdeji.	You have sent a lot of feedback in the last hour. Try later.
+Stavba: dalsi vlna za	Build: next wave in
+porazena!	defeated!
+Vlna dokoncena!	Wave complete!
+Hrad padl! Prohra.	Castle has fallen! Defeat.
+Uz jsi ve hre, tvoje arena na tebe ceka.	You are already in a game, your arena is waiting.
+Uz jsi prihlaseny.	You are already logged in.
+Hra uz bezi. Pripojit se muzes po jejim konci.	Game already running. You can join after it ends.
+Hra je plna (	Game is full (
+hracu).	players).
+se pripojil. Hracu:	joined. Players:
+Hra bezi, tvoje arena se ti drzi. Odejit muzes po konci hry.	Game is running, your arena is reserved. You can leave after the game ends.
+odesel. Hracu:	left. Players:
+Nejsi prihlaseny.	You are not logged in.
+Hra uz bezi.	Game already running.
+Nikdo neni prihlaseny.	Nobody is logged in.
+Chybi vlny (tabulka hd_wave, hero_defense_waves.sql).	Waves missing (table hd_wave, hero_defense_waves.sql).
+Hra zacina! Tvoje arena:	Game starting! Your arena:
+Hra zacina! Hracu:	Game starting! Players:
+. Stavba: prvni vlna za	. Build phase: first wave in
+Konec hry (	Game over (
+), vln:	), waves:
+. Vysledek je v zebricku u Game mastera.	. Result is on the leaderboard at the Game Master.
+Aktivnich aren:	Active arenas:
+Spolecna banka funguje jen behem hry.	Shared bank works only during a game.
+Tenhle predmet do banky nejde.	This item can't go in the bank.
+Do banky jde jen vybava (zbrane, zbroj, prsteny a trinkety).	Only gear (weapons, armor, rings and trinkets) can go in the bank.
+Banka je plna.	Bank is full.
+Nejdriv dokonci obchod.	Finish the trade first.
+Kus jeste nema modifikatory, zkus to za chvili.	Item has no modifiers yet, try again in a moment.
+Banka:	Bank:
+vlozil	deposited
+Tenhle kus uz v bance neni.	This item is no longer in the bank.
+si vzal	took
+Elitu jde zavolat jen ve hre.	Elites can only be called in a game.
+Vyvolavac elit slouzi jen hraci sve areny.	The elite summoner serves only the player of its own arena.
+Behem pauzy elitu zavolat nejde.	Can't call an elite during a pause.
+Elitu jde zavolat jen ve stavebni fazi mezi vlnami.	Elites can only be called in the build phase between waves.
+Zadna dalsi vlna uz neprijde.	No more waves are coming.
+Elitu jde zavolat az do vlny	Elites can only be called up to wave
+a pozdejsich.	and later.
+Pristi vlna je boss, k nemu elitu zavolat nejde.	Next wave is a boss, can't call an elite for it.
+Elitu uz mas na pristi vlnu zavolanou.	You already called an elite for the next wave.
+si do pristi vlny zavolal elitniho nepritele!	called an elite enemy for the next wave!
+Elita:	Elite:
+v teto vlne je elitni	this wave has an elite
+Pauza:	Pause:
+READY jde zmacknout jen ve hre ve stavebni fazi.	READY can only be pressed in a game during the build phase.
+je pripraven (	is ready (
+Oblast hry je kolem hradu, vracis se k nemu.	The play area is around the castle, returning you to it.
+Zadne hlasovani nebezi.	No vote in progress.
+Auto boj jde zapnout jen ve hre.	Auto combat can only be enabled in a game.
+Zadna vez do	No unit within
+x goldy a zkusenosti!	x gold and experience!
+Presypaci hodiny:	Hourglass:
+cooldowny obnoveny.	cooldowns reset.
+Presypaci hodiny	Hourglass
+Spoluhraci zabili tvych uprchliku:	Teammates killed your escapees:
+, goldy za ne mas ty: +	, you get the gold for them: +
+Padl jsi! Ztracis	You died! You lose
+g. Ozijes na konci kola.	g. You respawn at the end of the round.
+Padl jsi! Ozijes na konci kola.	You died! You respawn at the end of the round.
+Ankh vzkriseni:	Ankh of Resurrection:
+zpet do boje!	back in the fight!
+lezi v mrtvole, vylootuj ji do zacatku dalsi vlny.	is lying in the corpse, loot it before the next wave starts.
+Korist z elity:	Elite loot:
+Korist bosse:	Boss loot:
+hazi se v okne (Need / Greed / Pass).	is being rolled for in the window (Need / Greed / Pass).
+- hazi se (	- rolling (
+hodil	rolled
+Shoda, hazi se znovu.	Tie, rolling again.
+vyhrava	wins
+Prijem +	Income +
+Pokladnice jde zvysit jen ve hre.	The treasury can only be upgraded in a game.
+Behem pauzy se neinvestuje.	No investing during a pause.
+Investovat se da jen ve stavebni fazi mezi vlnami.	You can only invest in the build phase between waves.
+Pokladnice je na nejvyssi urovni.	The treasury is at max level.
+Pred posledni vlnou uz by se investice nevratila.	An investment would not pay off before the last wave.
+Nemas dost goldu na investici.	Not enough gold to invest.
+: prijem +	: income +
+g, ted	g, now
+g za vlnu.	g per wave.
+Bez odmeny za vlnu (nepritel prosel).	No wave reward (an enemy leaked).
+Bez odmeny (nepritel prosel).	No reward (an enemy leaked).
+Odmena +	Reward +
+Bez truhly (nepritel prosel).	No chest (an enemy leaked).
+Bez truhly za vlnu (nepritel prosel).	No chest for this wave (an enemy leaked).
+Truhla u vychodu areny.	Chest at the arena exit.
+Truhla je u vychodu tve areny.	The chest is at your arena exit.
+Cerny trh je zavreny.	Black Market is closed.
+Cerny trh obchoduje jen s hracem sve areny.	Black Market only trades with the player of its own arena.
+Cerny trh: dalsi slot za	Black Market: next slot for
+g, nabidka ma ted	g, the offer now has
+kusu na vlnu. Pristi slot stoji	items per wave. Next slot costs
+kusu na vlnu. Vic slotu uz neni.	items per wave. No more slots.
+Novou nabidku objednas u obchodnika sve areny.	Order a new offer from your arena's merchant.
+Nemas dost goldu na novou nabidku.	Not enough gold for a new offer.
+Cerny trh: nova nabidka za	Black Market: new offer for
+Pauza jde jen ve hre.	Pause is only available in a game.
+Pauzu navrhuji jen hraci ve hre.	Only players in the game can propose a pause.
+Hra uz za chvili pokracuje.	The game resumes shortly.
+Behem souboje s bossem pauza nejde.	Can't pause during a boss fight.
+Dalsi pauzu muzes navrhnout za	You can propose another pause in
+(potreba	(need
+hlasu pro). Hlasuj v okne nebo /hdpauza ano | ne.	votes for). Vote in the window or /hdpauza ano | ne.
+hlasuje pro.	votes for.
+hlasuje proti.	votes against.
+schvaleno (	approved (
+pokracovani schvaleno (	resume approved (
+). Hra pokracuje za	). Game resumes in
+navrh pauzy	pause proposal
+navrh pokracovat	resume proposal
+neprosel	failed
+(zacal souboj s bossem).	(boss fight started).
+pro, potreba	for, need
+pauza trva	pause lasts
+minut, hra pokracuje za	minutes, game resumes in
+PAUZA - hra stoji. Pokracovat: tlacitko Pokracovat nebo /hdpauza (hlasovani).	PAUSED - game stopped. Resume: Resume button or /hdpauza (vote).
+Hra pokracuje!	Game resumes!
+Poskozeni:	Damage:
+Jen s tvym Serpent Sting na cili (spotrebuje ho)	Only with your Serpent Sting on the target (consumes it)
++ Zbytek Serpent Sting:	+ Remaining Serpent Sting:
+za kazdy zbyly tik, nejvic	per remaining tick, up to
++ Jed navic:	+ Extra poison:
+, sila kouzel	, spell power
++ Zbran	+ Weapon
+na dalku	ranged
+v ruce	in hand
+% zbrane)	% of weapon)
++ Z toho sila utoku z predmetu (	+ Of which attack power from items (
++ Pevny bonus kouzla:	+ Fixed spell bonus:
++ Zaklad kouzla:	+ Spell base:
+Kazde	Each
+, celkem	, total
++ Zaklad tiku:	+ Tick base:
++ Aury:	+ Auras:
++ Vylepseni kouzla (knizky, predmety)	+ Spell upgrades (books, items)
+, tiky	, ticks
++ DPS zbrane na dalku: +	+ Ranged weapon DPS: +
++ Sila utoku z predmetu (	+ Attack power from items (
++ Level hrdiny: +	+ Hero level: +
++ DPS zbrane v ruce: +	+ Held weapon DPS: +
++ Talenty: +	+ Talents: +
++ Aura jednotky: +	+ Unit aura: +
++ Roh zurivosti: +	+ Horn of Fury: +
+Kriticka sance vsech schopnosti: +	Crit chance of all abilities: +
+Kriticky zasah:	Critical hit:
+x misto	x instead of
+kritickeho poskozeni)	critical damage)
+Cooldown ostatnich schopnosti: -	Cooldown of other abilities: -
+% na	% to
+(celkem se vsim nejvys -	(max with everything -
+kriticky zasah tohoto kouzla	critical hit of this spell
+kriticke poskozeni vsech schopnosti (dokud aspekt trva)	critical damage of all abilities (while the aspect lasts)
++ Karty a talenty:	+ Cards and talents:
++ Karty:	+ Cards:
+Nejsi ve hre. Pripoj se u Game mastera.	You are not in a game. Join at the Game Master.
+Stavet muzes jen ve sve arene.	You can only build in your own arena.
+Behem pauzy se nestavi.	No building during a pause.
+Nemas dost goldu na tuto vez.	Not enough gold for this unit.
+jednotka zdarma (+	free unit (+
+Building Hammer: zdarma	Building Hammer: free
+Vez se da postavit jen na mrizce aktivni areny.	Units can only be placed on the grid of an active arena.
+Vyber vez.	Select a unit.
+Vez jeste nestoji na mrizce.	The unit is not on the grid yet.
+To neni tvoje vez.	That is not your unit.
+Behem pauzy se nevylepsuje ani neprodava.	No upgrading or selling during a pause.
+Vylepsovat a prodavat se da jen ve stavebni fazi mezi vlnami.	Upgrading and selling is only possible in the build phase between waves.
+Tahle jednotka uz dalsi hodnost mit nemuze.	This unit cannot gain another rank.
+Nemas dost goldu na dalsi hodnost.	Not enough gold for the next rank.
+Tohle vylepseni pro tuto vez neni.	This upgrade is not for this unit.
+Nemas dost goldu na vylepseni.	Not enough gold for the upgrade.
+(hodnost	(rank
+- PADLA, na konci kola se vrati	- FALLEN, returns at the end of the round
+;Hodnost	;Rank
+z	of
+poskozeni, zivotu a leceni teto jednotky (pocita se ze zakladu, celkem +	damage, health and healing of this unit (based on the base, total +
+). Prodej vrati i hodnosti.	). Selling refunds ranks too.
+Zadna arena neni aktivni, vlna nema kam prijit.	No arena is active, the wave has nowhere to go.
+. Pozor, assassini jdou po hrdinovi!	. Beware, assassins go after the hero!
+Boss dosel k hradu a poskodil ho!	The boss reached the castle and damaged it!
+Boss porazen!	Boss defeated!
+Boss dosel k hradu!	The boss reached the castle!
+Boss porazen! VYHRA!	Boss defeated! VICTORY!
+Nepritel prosel z areny, truhla za tuto vlnu propadla.	An enemy leaked from the arena, the chest for this wave is forfeited.
+Nepritel prosel z areny, odmena za tuto vlnu propadla.	An enemy leaked from the arena, the reward for this wave is forfeited.
+Arena vycistena! +	Arena cleared! +
+% rychlost na	% speed for
+s, pomoz u hradu.	s, help at the castle.
+Arena vycistena: +	Arena cleared: +
+% rychlost.	% speed.
+Hra zacina:	Game starting:
+x rychlost pohybu, vypne se	x movement speed, turns off
+s pred prvni vlnou.	s before the first wave.
+Vlna porazena:	Wave defeated:
+s pred dalsi vlnou.	s before the next wave.
+s, zabito	s, killed
+, proslo	, leaked
+, padlych jednotek	, fallen units
+, HP nepratele	, enemy HP
+Boss se nepodarilo vytvorit (chybi v databazi, spust Aktualizovat.bat). Hra pokracuje dalsi vlnou.	The boss could not be created (missing in the database, run Aktualizovat.bat). The game continues with the next wave.
+Boss se blizi po zavodni draze! Vsichni k hradu!	The boss approaches along the racetrack! Everyone to the castle!
+Zadna vlna nebezi.	No wave is running.
+Cheat: vlna zabita.	Cheat: wave killed.
+Bezi boss, dalsi vlna neni.	A boss is running, there is no next wave.
+Vsechny vlny uz probehly.	All waves have already passed.
+v tabulce hd_wave neni.	is not in the hd_wave table.
+Zatezovy test:	Stress test:
+aren,	arenas,
+vezi,	units,
+nepratel	enemies
+Zatezovy test hotov:	Stress test done:
+nepratel, tick prumer	enemies, tick avg
+z kazde role jedna nahodna jednotka ostatnich ras a	one random unit of each role from the other races and
+Stavis za rasu	You build as race
+. Veze jsou v liste vezi a ve spellbooku.	. Units are in the unit bar and the spellbook.
+Pocet aren (aktivnich:	Arena count (active:
+Spustit boss kolo (test)	Start boss round (test)
+Testovaci zed zapnout / vypnout	Toggle test wall on / off
+Zrusit vlnu a obnovit hrad	Cancel wave and restore castle
+Rohy aren zobrazit / skryt	Show / hide arena corners
+Odstranit vsechny jednotky	Remove all units
+Vypnout vsechny areny	Disable all arenas
+Zapnout vsechny areny	Enable all arenas
+Ozijes na konci kola ve sve arene.	You respawn at the end of the round in your arena.
+Stavba vezi (rasa:	Unit building (race:
+Hra bezi: hracu	Game running: players
+, vln	, waves
+, tvoje arena	, your arena
+, nehrajes	, you are not playing
+Odejit ze hry	Leave game
+Pripojit se do hry	Join game
+Spustit hru	Start game
+--- Zebricek Argent Stand: nejlepsi hry ---	--- Argent Stand Leaderboard: best games ---
+Zatim zadna dohrana hra.	No finished game yet.
+. hra #	. game #
+vln,	waves,
+hracu,	players,
+--- Nejlepsi hraci (zabiti celkem) ---	--- Best players (total kills) ---
+Zatim zadny hrac.	No players yet.
+zabiti,	kills,
+proniku k hradu, her	leaks to the castle, games
+Cheaty (level, goldy, vlny)...	Cheats (level, gold, waves)...
+Poslat dalsi vlnu hned	Send next wave now
+Skoc na vlnu...	Jump to wave...
+Ukazka varovani na zemi (u me)	Ground warning preview (on me)
+Zabit soucasnou vlnu (boss = vyhra)	Kill current wave (boss = win)
+HP (test prohry)	HP (loss test)
+nepratel v kazde	enemies in each
+stesti (knizky, do konce hry)	luck (books, until end of game)
+boss Velky kodo	boss Great Kodo
+regenerace, assassini	regeneration, assassins
+minibossove, rozpad	minibosses, splitting
+lecitele a stitonosi	healers and shield bearers
+zurivost, assassini	frenzy, assassins
+kryptovi lordi	crypt lords
+kontrolni mix	crowd-control mix
+hejno, assassini	swarm, assassins
+vyber ze vseho, kolos	pick of everything, colossus
+Dalsi vlny...	More waves...
+Elita (od vlny	Elite (from wave
+): jeden nahodny nepritel pristi vlny ma	): one random enemy of the next wave has
+zivoty a	health and
+poskozeni. Da	damage. It gives
+goldy a XP a v arene z nej vzdy padne kus vybavy.	gold and XP and always drops a piece of gear in the arena.
+Zavolat elitu do vlny	Call an elite for wave
+Vyvojarske okno je jen pro GM ucet.	The developer window is for GM accounts only.
+ukonceno vyvojarem	ended by the developer
+Pocet aren jde menit jen mimo hru.	Arena count can only be changed outside a game.
+Lobby je u hradu.	The lobby is at the castle.
+Nejdriv se pripoj do lobby.	Join the lobby first.
+Druhy Whirlwind	Second Whirlwind
+Blesk:	Lightning:
+% poskozeni zasahu, ktery ho spustil (zasah uz ma vsechny bonusy hrdiny: silu kouzel a utoku, level, karty, talenty).	% damage of the hit that triggered it (the hit already has all hero bonuses: spell and attack power, level, cards, talents).
+~Sance	~Chance
+% se hazi pri kazdem primem zasahu schopnosti (i kazdy cil plosneho kouzla), ne pri tiku DoT, plose na zemi ani utoku zbrani.	% is rolled on every direct ability hit (including each target of an area spell), not on DoT ticks, ground areas or weapon attacks.
+~Tato hra:	~This game:
+zasahu schopnosti,	ability hits,
+blesku (	lightnings (
+), poskozeni blesky %llu (prumer	), lightning damage %llu (avg
+na cil).	per target).
+Tato hra: poskozeni %llu (	This game: damage %llu (
+zasahu).	hits).
+Roh zurivosti	Horn of Fury
+Mrazivy krystal	Frost Crystal
+Utheruv stit	Uther's Shield
+Utheruv stit:	Uther's Shield:
+s bez poskozeni.	s without damage.
+Ankh vzkriseni	Ankh of Resurrection
+Amulet boure	Storm Amulet
+Vybuch Pyroblastu	Pyroblast Explosion
+Odraz Shadow Boltu	Shadow Bolt Reflection
+Hunter's Mark preskocil	Hunter's Mark jumped
+Corruption preskocila	Corruption jumped
+Vedes lobby.	You lead the lobby.
+odesel z lobby.	left the lobby.
+vstoupil do lobby.	joined the lobby.
+Hrac neni online.	Player is not online.
+Pozvanka uz neplati.	The invitation is no longer valid.
+odmitl pozvanku.	declined the invitation.
+zamitl zadost o vstup do lobby.	declined the request to join the lobby.
+te vyradil z lobby.	removed you from the lobby.
+Takovy ucet neni.	No such account.
+Seznam pratel je plny.	Your friends list is full.
+je v pratelich.	is in your friends.
+uz neni v pratelich.	is no longer in your friends.
+(ucet	(account
+Restoration neni pro solo hru: lecis a posilujes jednotky a spoluhrace, bosse sam neporazis.	Restoration is not for solo play: you heal and buff units and teammates, you can't defeat bosses alone.
+neni pro solo hru. Sam poskozeni nedavas, lecis a posilujes jednotky a spoluhrace. V boss kole bojuji jen hrdinove.	is not for solo play. You deal no damage yourself, you heal and buff units and teammates. Only heroes fight in the boss round.
+POZOR: neni pro solo hru (sam poskozeni nedavas)	WARNING: not for solo play (you deal no damage yourself)
+% sance uderit hned znovu (bez cooldownu)	% chance to strike again immediately (no cooldown)
+Ohen popali i	Fire also burns
+nepratele do	enemies within
+yd od cile (	yd of the target (
+Vir zpomali zasazene o	Whirlpool slows those hit by
+Leci navic	Heals an extra
+% zivotu cile	% of target's health
+Jednotky u totemu dostavaji o	Units near the totem take
+% mene poskozeni	% less damage
+Nepratele u totemu jsou o	Enemies near the totem are
+% pomalejsi	% slower
+Vyboj preskoci na	Discharge jumps to
+dalsi nepratele (	more enemies (
+Kdyz stit skonci, vyleci cil o	When the shield ends, it heals the target for
+% zivotu	% health
+Cil dava navic o	Target deals
+% vic poskozeni	% more damage
+Zpomali cil o	Slows the target by
+Cil dostava o	Target takes
+Cil dava o	Target deals
+Zmrazi cil na	Freezes the target for
+Omraci cil na	Stuns the target for
+Zapali cil:	Ignites the target:
+% poskozeni za	% damage over
+Tve DoTy preskoci na	Your DoTs jump to
+Odhodi cil o	Knocks the target back by
+Nepratele utoci na tebe	Enemies attack you
+Jednotky davaji o	Units deal
+Jednotky dostavaji o	Units take
+Vyleci jednotky o	Heals units for
+% zivota	% health
+Vyleci te o	Heals you for
+Obnovi cooldown vsech tvych ostatnich schopnosti	Resets the cooldown of all your other abilities
+Serpent Sting na cili zustane (jed pusobi dal)	Serpent Sting stays on the target (the poison keeps working)
+Cil utoci o	Target attacks
+% pomaleji	% slower
+Fyzicke poskozeni	Physical damage
+Magicke poskozeni	Magic damage
+Legendarni:	Legendary:
+!Cile	!Targets
+;Strom	;Tree
+;Startovni kouzlo	;Starting spell
+Talenty stromu	Talents of tree
+na nem stavi	builds on it
+(tvoje rasa)	(your race)
+Knizku pouzij ve hre.	Use the spellbook in a game.
+Nove kouzlo:	New spell:
+Vylepseni:	Upgrade:
+Prehodit jde jen otevrenou nabidku karet kouzel.	Only an open spell card offer can be rerolled.
+Nemas zadne prehozeni karet. Zeton prehozeni koupis na Cernem trhu nebo padne z nepratel.	You have no rerolls. Buy a reroll token at the Black Market or get one from enemies.
+Jine karty uz v nabidce byt nemuzou.	Other cards can no longer be in the offer.
+Karty prehozeny. Zbyva prehozeni:	Cards rerolled. Rerolls left:
+Zeton prehozeni:	Reroll token:
+prehozeni karet pri vyberu kouzla (mas	card rerolls when choosing a spell (you have
+Stesti:	Luck:
+Fyzicke	Physical
+Magicke	Magical
+Tento talent nepatri tve class.	This talent is not for your class.
+Talent uz ma nejvyssi rank.	Talent is already at max rank.
+Nemas volny bod talentu (dalsi s levelem).	You have no free talent point (more with level).
+Startovni kouzlo uz mas, vzit jde jen jedno.	You already have a starting spell, only one can be taken.
+Nejdriv vyber startovni kouzlo (horni talent jednoho ze stromu).	First pick a starting spell (top talent of one of the trees).
+Nejdriv nauc predchozi talent ve vetvi na plny rank.	First learn the previous talent in the branch to full rank.
+PX;S;Spell_Shadow_ManaBurn;Clearcasting: kouzlo zdarma	PX;S;Spell_Shadow_ManaBurn;Clearcasting: free spell
+;Hot streak: Pyroblast pripraven	;Hot streak: Pyroblast ready
+Veze se stavi jen v arenach u hradu.	Units can only be built in arenas by the castle.
+Strelec	Ranged
+Kouzelnik	Caster
+Boj zblizka	Melee
+Lecitel	Healer
+Oblehaci stroj	Siege engine
+Zpomalujici aura	Slowing aura
+Aura zranitelnosti	Vulnerability aura
+Aura poskozeni v case	Damage-over-time aura
+Aura poskozeni hrdiny	Hero damage aura
+Aura goldu	Gold aura
+Aura zkusenosti	Experience aura
+Vyvolavani	Summoning
+Plocha u nepritele	Area at the enemy
+Plocha na nejvetsi skupinu	Area on the largest group
+Plocha v miste dopadu	Area at the impact point
+Sud TNT	TNT Barrel
+Zmrazeni kolem sebe	Freeze around self
+Korinky	Roots
+Paprsek	Beam
+Dalsi Moonfire	Extra Moonfire
+Kuzel pred sebou	Cone in front
+Jed, ktery se siri	Spreading poison
+Aura poskozeni jednotek	Unit damage aura
+Aura brneni jednotek	Unit armor aura
+Zrychleni jednotek	Unit haste
+Velitelske aury	Commander auras
+Aura vysavani zivota	Life drain aura
+Ozivovani	Reanimation
+Kletba	Curse
+Strely	Shots
+Hniloba	Rot
+Retezove leceni	Chain heal
+Sit	Net
+Rasa	Race
+ze	of
+Cena vylepseni	Upgrade cost
+(cela jednotka	(whole unit
+Cena stavby	Build cost
+% (o tolik mene poskozeni od nepratel)	% (that much less damage from enemies)
+Rychlost pohybu	Movement speed
+, zblizka	, melee
+, na dalku	, ranged
+Poskozeni za sekundu	Damage per second
+na kazdy z	on each of
+cilu	targets
+Kriticke zasahy	Critical hits
+Plosny zasah	Area hit
+% poskozeni do	% damage within
+yd od cile	yd of the target
+Preskoky	Jumps
+x na dalsi nepratele do	x to other enemies within
+yd, kazdy	yd, each
+% predchoziho	% of the previous
+Poskozeni v case	Damage over time
+% zasahu behem	% of the hit over
+(sance	(chance
+Zpomaleni	Slow
+Zpomaleni utoku	Attack slow
+Zranitelnost	Vulnerability
+zasazeny dostava o	hit target takes
+Leceni	Healing
+HP kazdych	HP every
+do	up to
+cile	targets
+jde do prvni linie, kazdych	goes to the front line, every
+provokuje nepratele do	taunts enemies within
+Vzkriseni	Resurrection
+po padu vstane s plnymi zivoty, jednou za vlnu	rises with full health after falling, once per wave
+% poskozeni dalsim	% damage to next
+nepratelum do	enemies within
+% sance pri utoku: +	% chance on attack: +
+% poskozeni a +	% damage and +
+% rychlosti utoku na	% attack speed for
+% sance pri utoku:	% chance on attack:
+neredukovatelneho poskozeni	unreducible damage
+nepratelum	to enemies
+Vybuch pri padu	Explosion on death
+poskozeni do	damage within
+Zmrazeni	Freeze
+% sance pri dopadu zmrazit nepratele do	% chance on impact to freeze enemies within
+yd na	yd for
+Schopnost:	Ability:
+Jak casto	How often
+Polomer	Radius
+Trvani	Duration
+% behem	% over
+, brneni	, armor
+Vyvola	Summons
+Popis	Description
+Strom vylepseni	Upgrade tree
+Hodnosti	Ranks
+Posledni uroven stromu jde dal vylepsovat hodnostmi, nejvys	The last tier of the tree can be upgraded further with ranks, at most
+x. Kazda hodnost stoji	x. Each rank costs
+a pridava	and adds
+% poskozeni, zivotu a leceni (pocita se ze zakladu).	% damage, health and healing (based on the base).
+Jak jednotky funguji	How units work
+Stavba a vylepseni	Building and upgrades
+Jednotky stavis kouzly sve rasy ve stavebni fazi. Kazda linie ma tri urovne: zakladni jednotku, vylepseni a dve koncove varianty, ze kterych si vybiras. Vylepseni se plati zvlast, cena cele jednotky je soucet.	You build units with your race's spells in the build phase. Each line has three tiers: a base unit, an upgrade and two final variants to choose from. Upgrades are paid separately, the price of the whole unit is the sum.
+Rasu si vybiras na zacatku hry na kartach, zmenit ji jde u Game mastera.	You pick your race on cards at the start of the game, change it at the Game Master.
+Koncova varianta jde dal vylepsovat hodnostmi: nejvys	The final variant can be upgraded further with ranks: at most
+x, kazda stoji	x, each costs
+% ceny cele jednotky a pridava	% of the whole unit's price and adds
+% poskozeni, zivotu a leceni.	% damage, health and healing.
+Prodej jednotky vrati	Selling a unit refunds
+% zaplacenych goldu (stavba, vylepseni i hodnosti).	% of the gold paid (build, upgrades and ranks).
+Boj	Combat
+Jednotka, ktera padne, se na konci kola vrati. Fyzicke utoky snizuje brneni nepratel, magicke jejich magicka odolnost, neredukovatelne poskozeni neodoli nic.	A unit that falls returns at the end of the round. Physical attacks are reduced by enemy armor, magic by their magic resistance, nothing resists unreducible damage.
+Plosny utok jednotky zasahne nejvys	A unit's area attack hits at most
+nepratel najednou.	enemies at once.
+Zivoty jednotky rostou s jeji cenou:	Unit health grows with its cost:
+za kazdy gold stavby a vylepseni, tank ma vic.	per gold of building and upgrades, tanks have more.
+Rasy	Races
+nahodnych linii jinych ras	random lines of other races
+Jde prednostne po hrdinovi sve areny.	Prefers to target the hero of its arena.
+Kazdych	Every
+vyleci	heals
+nejvic zranene nepratele do	the most wounded enemies within
+yd o	yd for
+% zivotu.	% health.
+Stitonos	Shield Bearer
+da nepratelum do	gives enemies within
+yd stit na	yd a shield of
+, ktery pohlti	, which absorbs
+% jejich zivotu.	% of their health.
+Rozpad	Split
+Po smrti se rozpadne na	On death splits into
+mensi s	smaller ones with
+% zivotu, ti uz se nerozpadaji a davaji	% health; they no longer split and give
+% odmeny.	% of the reward.
+Kdyz	When
+nedostane zasah, leci si	it is not hit, it heals
+% zivotu za sekundu.	% health per second.
+Zurivost	Fury
+Pod	Below
+% zivotu je o	% health it is
+% rychlejsi a dava o	% faster and deals
+% vic poskozeni.	% more damage.
+Zmrazeni, omraceni, site a strach na nem trvaji jen	Freeze, stun, nets and fear last only
+% doby.	% as long.
+Strili na	Shoots up to
+yd a bliz k cili nejde.	yd and does not come closer to its target.
+Oslabovac	Weakener
+oslabi jednotky hracu do	weakens player units within
+yd: na	yd: for
+davaji o	they deal
+% mene poskozeni. Hrdinu neoslabuje.	% less damage. Does not weaken the hero.
+Omraceni	Stun
+plni varovny kruh	fills a warning circle of
+yd, pak omraci jednotky a hrdinu v nem na	yd, then stuns units and the hero in it for
+Vybuch	Explosion
+yd, pak da vsem v nem	yd, then deals to everyone in it
+% sve rany.	% of its hit.
+Sipka nad hrdinou a pruh siroky	Arrow above the hero and a lane
+yd, ktery ho	yd wide that
+sleduje. Pak boss vybehne az	follows him. Then the boss charges up to
+yd a zasahne vse v pruhu. Uhni do strany.	yd and hits everything in the lane. Step aside.
+Kruh	Circle
+yd kolem bosse se	yd around the boss
+plni, pak uder. Utec z kruhu.	fills, then it strikes. Run out of the circle.
+dupe. Kazdych	stomps. Every
+pada kamen na kazdeho hrdinu a	a boulder falls on each hero and
+dalsi nahodne, kruhy	more at random, circles of
+yd dopadnou za	yd land in
+salvy po	volleys of
+: kruh	: a circle of
+yd u kazdeho hrdiny, dopad za	yd at each hero, lands in
+Vysec	Cone
+stupnu do	degrees up to
+yd k nahodnemu hrdinovi, varovani	yd toward a random hero, warning
+. Pak	. Then
+hori a otaci se, zasah kazdych	burns and turns, hitting every
+min kolem bosse, lezi	mines around the boss, lying
+. Slapnuti = vybuch do	. Stepping on one = explosion within
+Prehrati: boss	Overheat: the boss
+stoji a dostava o	stands still and takes
+% vic poskozeni. Cas na nejsilnejsi utoky.	% more damage. Time for your strongest attacks.
+Mrazivy dech: sipka nad hrdinou, vysec	Frost Breath: arrow above the hero, cone
+yd, zasah za	yd, hits in
+. Zustane	. Leaves behind
+louzi ledu (	ice pools (
+), ktere berou	), which deal
+Hluboky dech: pruh	Deep Breath: lane
+yd, varovani	yd, warning
+, pak boss pruh preleti a zmrazi ho. Louze ledu berou	, then the boss flies over the lane and freezes it. Ice pools deal
+Privola	Summons
+mladat (assassini, jdou po hrdinech).	whelps (assassins, they go after heroes).
+Schopnosti bosse	Boss abilities
+Poskozeni schopnosti je pevne (cast maximalnich zivotu), prezit ho jde jen uhnutim. Stity hrdinu ho pohlti.	Ability damage is fixed (a part of max health); the only way to survive it is to dodge. Hero shields absorb it.
+poprve za	first in
+, pak nejdriv po	, then at the earliest every
+, nejvys	, at most
+x za boj	x per fight
+Kdy	When
+Mladata	Whelps
+HP, rana	HP, hit
+% maximalnich zivotu	% of max health
+Hrdinovi	To hero
+Jednotkam	To units
+Jak vlny funguji	How waves work
+Prubeh hry	Game flow
+Hra ma	The game has
+vln. Pred prvni vlnou je	waves. Before the first wave there are
+na stavbu, mezi vlnami	to build, between waves
+od zabiti posledniho nepritele.	from the last enemy's death.
+Kazdy hrac ma svou arenu a v ni cely pocet nepratel vlny. Nepritel, ktery projde, jde na hrad a ubere mu zivoty. Boss jde po vlastni ceste na vsechny hrace najednou, posledni boss hrad znici.	Each player has their own arena with the wave's full enemy count. An enemy that gets through goes to the castle and takes its lives. The boss takes its own path to all players at once; the last boss destroys the castle.
+Goldy a zkusenosti	Gold and experience
+Goldy na startu	Starting gold
+Prijem po vlne	Income per wave
+, roste o	, grows by
+g kazde	g every
+vlny	waves
+Goldy za zabiti dostava hrac, v jehoz arene nepritel padl. Zkusenosti jsou v encyklopedii uz prepoctene, kazdy level hrdiny je bod talentu a vyber karty kouzla.	Gold for a kill goes to the player in whose arena the enemy fell. Experience in the encyclopedia is already recalculated; each hero level is a talent point and a spell card pick.
+Obtiznost	Difficulty
+Zivoty nepratel v encyklopedii plati pro hrdiny na levelu	Enemy health in the encyclopedia applies to heroes at level
+Za kazdy level prumerneho hrdiny ve hre maji nepratele o	For each level of the average hero in the game, enemies have
+% zivotu vic.	% more health.
+Zivoty bosse se nasobi poctem hracu.	Boss health is multiplied by the number of players.
+Odolnost fyzicka snizuje fyzicke poskozeni (zbrane, vetsina jednotek), magicka poskozeni kouzel.	Physical resistance reduces physical damage (weapons, most units), magical resistance reduces spell damage.
+Elita na zavolani	Elite on call
+Od vlny	From wave
+jde u Vyvolavace elit zavolat silnejsiho nepritele:	you can call a stronger enemy at the Elite Summoner:
+% zivotu,	% health,
+% poskozeni a	% damage and
+% odmeny bezneho nepritele vlny, s lepsi sanci na predmet.	% of the reward of the wave's normal enemy, with a better item chance.
+Nepritel	Enemy
+x pocet hracu	x number of players
+na arenu, jeden kazdych	per arena, one every
+Rana	Hit
+fyzicka	physical
+%, magicka	%, magical
+Kdyz dojde k hradu	When it reaches the castle
+ubere	takes
+zivotu hradu	castle lives
+ubere polovinu zivotu hradu	takes half of the castle's lives
+Prunik k hradu	Leak to the castle
+Odmena za zabiti	Kill reward
+Goldy po vlne	Gold per wave
+kazdemu hraci	to each player
+(truhla)	(chest)
+Vlastnosti	Traits
+Skupiny navic	Extra groups
+, rychlost	, speed
+Luk a puska	Bow and rifle
+Strelne	Ranged
+Uhyb (%)	Dodge (%)
+Blok (%)	Block (%)
+Kriticka sance (%)	Critical chance (%)
+Kriticke poskozeni (%)	Critical damage (%)
+Kratsi cooldown schopnosti (%)	Shorter ability cooldown (%)
+jen Shaman	Shaman only
+poskozeni	damage
+brneni	armor
+sila bloku	block strength
+Jak predmety funguji	How items work
+Odkud jsou	Where they come from
+Predmety padaji z nepratel (bezny nepritel mene casto, miniboss a boss casteji) a kupuji se na Cernem trhu v arene. Plati jen pro jednu hru. Hrdina dostane jen kusy, ktere unese jeho class.	Items drop from enemies (normal enemies less often, minibosses and bosses more often) and are bought from the Black Market in the arena. They apply to one game only. A hero only gets items his class can carry.
+Sance na raritu bez stesti, v poradi Uncommon / Rare / Epic / Legendary:	Rarity chance without luck, in order Uncommon / Rare / Epic / Legendary:
+Z nepritele	From an enemy
+Z elity na zavolani	From an elite on call
+Z bosse	From a boss
+Na Cernem trhu	At the Black Market
+Stesti a cislo vlny posouvaji raritu i uroven nahoru. Uroven kusu (	Luck and wave number push rarity and level up. Item level (
+) roste s vlnou: do vlny	) grows with the wave: up to wave
+jen uroven	only level
+, od vlny	, from wave
+i uroven	also level
+(stesti to uspisi).	(luck speeds it up).
+Modifikatory	Modifiers
+Kazdy kus krome trinketu dostane nahodne modifikatory, ktere se neopakuji. Pocet podle rarity:	Each item except a trinket gets random modifiers, which do not repeat. Count by rarity:
+Helma, hrudnik, nohy, boty a prsten hazi z modifikatoru classy hrdiny, zbrane a legendarni kusy z utocnych, stit z obrannych a stitovych. Hodnoty se nasobi urovni kusu: cisla x	Helmet, chest, legs, boots and ring roll from the hero's class modifiers, weapons and legendary items from offensive ones, shield from defensive and shield ones. Values are multiplied by item level: numbers x
+, procenta x	, percentages x
+. Legendarni kus ma horni polovinu rozsahu Epic.	. A legendary item has the upper half of the Epic range.
+U kazdeho kusu v encyklopedii jsou rozsahy uz prepoctene na jeho uroven, v poradi Uncommon / Rare / Epic.	Each item in the encyclopedia shows ranges already recalculated for its level, in order Uncommon / Rare / Epic.
+Stropy z predmetu	Item caps
+uhyb	dodge
+%, blok	%, block
+%, kriticka sance	%, critical chance
+Cerny trh	Black Market
+Obchodnik v arene ma kazdou vlnu novou nabidku. Zacinas s	The arena merchant has a new offer every wave. You start with
+slotem nabidky, dalsi se kupuji (prvni	offer slots, more can be bought (first
+g, kazdy dalsi o tolik drazsi, nejvys	g, each next one costs that much more, at most
+). Novou nabidku jde koupit za	). A new offer can be bought for
+Ceny na vlne	Prices per wave
+, kazda vlna +	, each wave +
+Stesti cenu snizuje, nejvys o	Luck lowers the price, by at most
+%. Obcas je v nabidce zeton prehozeni karet.	%. Sometimes a card reroll token is in the offer.
+uroven	level
+Druh	Type
+Zaklad podle rarity	Base by rarity
+Prsten nema zakladni staty, jen modifikatory.	A ring has no base stats, only modifiers.
+Mozne modifikatory (Uncommon / Rare / Epic)	Possible modifiers (Uncommon / Rare / Epic)
+Trinket nema modifikatory, jen svou mechaniku. Sila roste s raritou.	A trinket has no modifiers, only its own mechanic. Power grows with rarity.
+Legenda	Legend
+Legendarni ucinek	Legendary effect
+Legendarni kus pada jen hrdinovi sve class, v urovni podle vlny.	A legendary item drops only for a hero of its class, at a level by wave.
+Zaklad podle urovne	Base by level
+Mozne modifikatory (uroven	Possible modifiers (level
+Kouzla na jeden cil	Single-target spells
+Plosna kouzla	Area spells
+Podpora	Support
+Obrana	Defense
+Poskozeni +%	Damage +%
+Sila +%	Power +%
+Cena -%	Cost -%
+Sesilani -%	Cast time -%
+Trvani +%	Duration +%
+Plocha +%	Area +%
+Kriticky zasah +%	Critical hit +%
+Cile navic	Extra targets
+Kriticke poskozeni +%	Critical damage +%
+ano, da ho koren stromu talentu	yes, a talent tree root grants it
+Sesilani	Cast time
+many	mana
+% zakladni many	% of base mana
+Typ poskozeni	Damage type
+Vylepseni z karet	Upgrades from cards
+Karta vylepseni prida kouzlu jedno z techto vylepseni (ktere, je nahoda). Hodnota je dana raritou karty: Common / Uncommon / Rare / Epic / Legendary.	An upgrade card adds one of these upgrades to a spell (which one is random). The value depends on the card's rarity: Common / Uncommon / Rare / Epic / Legendary.
+za kartu (Uncommon a lepsi), nejvys +	per card (Uncommon and better), at most +
+Legendarni karta	Legendary card
+Legendarni karta da kouzlu tento ucinek. Kdyz ho uz ma, da bezne vylepseni v legendarni hodnote.	A legendary card gives the spell this effect. If it already has it, it gives a normal upgrade at the legendary value.
+Talenty k tomuto kouzlu	Talents for this spell
+Jak hrdinove funguji	How heroes work
+Kouzla	Spells
+Hrdina zacina bez kouzla. Prvni si vybere na kartach: startovni kouzlo jednoho ze dvou stromu talentu. Za kazdy novy level pak vybira ze	The hero starts with no spell. The first is picked from cards: the starting spell of one of two talent trees. For each new level he then picks from
+karet: nove kouzlo, nebo vylepseni kouzla, ktere uz ma.	cards: a new spell, or an upgrade of a spell he already has.
+Nejvic kouzel	Most spells
+Nejvyssi rank kouzla	Highest spell rank
+(kazde vylepseni +	(each upgrade +
+Prehozeni karet	Card reroll
+na zacatku hry, dalsi ze zetonu	at the start of the game, more from tokens
+Knizka kouzel da vyber navic. Kouzlo, na ktere mas nauceny talent, nabizeji karty	The spellbook gives an extra pick. A spell you have a talent for is offered by cards
+x casteji.	x more often.
+Rarita karet	Card rarity
+Sance bez stesti (%)	Chance without luck (%)
+V poradi Common / Uncommon / Rare / Epic / Legendary. Stesti (talenty, predmety) posouva sance k lepsim raritam.	In order Common / Uncommon / Rare / Epic / Legendary. Luck (talents, items) shifts chances toward better rarities.
+Hodnoty vylepseni podle rarity karty	Upgrade values by card rarity
+Ktere vylepseni karta nabidne, je nahoda, kazde kouzlo ma ale svuj seznam moznych vylepseni (v jeho detailu). Cooldown, cenu a sesilani jde snizit nejvys o	Which upgrade a card offers is random, but each spell has its own list of possible upgrades (in its detail). Cooldown, cost and cast time can be reduced by at most
+Za kazdy level jeden bod, prvni uz na levelu	One point per level, the first already at level
+. Talenty plati jen pro jednu hru. Kazda class ma dva stromy: nahore koren (startovni kouzlo, vzit jde jen jeden), pod nim prvni talent, dve vetve a dole vrchol. Dalsi talent se odemkne, az ma predchozi plny rank.	. Talents apply to one game only. Each class has two trees: the root at the top (starting spell, only one can be taken), below it the first talent, two branches and the capstone at the bottom. The next talent unlocks once the previous one has full rank.
+Talenty:	Talents:
+Strom	Tree
+Rada	Row
+Ranku	Ranks
+Vyzaduje	Requires
+nic, je to prvni talent hry	nothing, it is the first talent
+(plny rank)	(full rank)
+koren nektereho stromu	root of one of the trees
+Hodnoty jsou pro rank	Values are for rank
+Kouzla, kterych se tyka	Spells it affects
+Vyvazena armada	Balanced Army
+- Vsestranne jednotky	- Versatile units
+- Kriticke zasahy	- Critical hits
+- Zpomaleni a zmrazeni	- Slows and freezes
+- Vojaci od Kapitana	- Soldiers from the Captain
+% poskozeni	% damage
+Strelba a magie	Archery and Magic
+- Vetsina utoci z dalky	- Most attack from range
+- Glevy a blesky preskakuji	- Glaives and bolts bounce
+- Treant: nejodolnejsi tank	- Treant: toughest tank
+- Druid vyvolava enty	- Druid summons ents
+Hruba sila	Brute Force
+- Silne utoky zblizka	- Strong melee attacks
+- Jedy a krvaceni	- Poisons and bleeds
+- Bloodlust pro jednotky	- Bloodlust for units
+- Golem a TNT proti houfum	- Golem and TNT against crowds
+- Zranitelnost nepratel	- Enemy vulnerability
+Drahe a silne kusy	Expensive, Strong Units
+- Drazsi jednotky, mene kusu	- Pricier units, fewer of them
+- Kostlivci vstavaji z mrtvych	- Skeletons rise from the dead
+- Abominace pri padu vybuchne	- Abomination explodes when it dies
+- Kletby a omraceni	- Curses and stuns
+- Ledovy drak za	- Frost Wyrm for
+Site a plosne poskozeni	Nets and Area Damage
+- Site: nepratele se nehnou	- Nets: enemies cannot move
+- Zpomalovaci jedy a led	- Slowing poisons and ice
+- Utoky zasahnou i okoli	- Attacks also hit nearby enemies
+- Na jeden cil slabsi	- Weaker against single targets
+- Nagy: tank a carodejka	- Nagas: tank and sorceress
+Najemnici a stroje	Mercenaries and Machines
+jednotek jinych ras	units of other races
+- Z kazde role jedna nahodna	- One random per role
+- Pri kazdem vyberu jine	- Different on each pick
+- Skreti trhac: odolny, pila	- Goblin Shredder: sturdy, saw
+- Zpusobuje krvaceni	- Causes bleeding
+Puskar	Rifleman
+Knez	Priest
+Kapitan	Captain
+Mag boure	Storm Mage
+Mrazivy mag	Frost Mage
+Sermir	Fencer
+Lovkyne	Huntress
+Medvedi druid	Bear Druid
+Vrhac sekyr	Axe Thrower
+Saman	Shaman
+Temny mag	Dark Mage
+Sitar	Netter
+Vestec	Seer
+Jedovatec	Poisoner
+Harpunar	Harpooner
+Privolavac prilivu	Tide Caller
+Naga Sirena	Naga Siren
+Skreti trhac	Goblin Shredder
+, odolnost fyzicka	, physical resistance
+Magicky utok.	Magic attack.
+Fyzicky utok.	Physical attack.
+Lecitel: kazdych	Healer: every
+s leci	s heals
+HP dvema nejvic zranenym jednotkam.	HP to the two most wounded units.
+HP nejvic zranene jednotce.	HP to the most wounded unit.
+Tank: jde do prvni linie a provokuje nepratele.	Tank: moves to the front line and taunts enemies.
+Poskozeni +%v %	Damage +%v %
+Sila +%v %	Power +%v %
+Cena -%v %	Cost -%v %
+Sesilani -%v %	Cast time -%v %
+Trvani +%v %	Duration +%v %
+Plocha +%v %	Area +%v %
+Kriticky zasah +%v %	Critical hit +%v %
+Cile +%v	Targets +%v
+Kriticke poskozeni +%v %	Critical damage +%v %
+Rychle utoky	Quick Attacks
+Jedova strela	Poison Shot
+Uder zbrani: poskozeni zbrane +	Weapon strike: weapon damage +
+poskozeni.	damage.
+Krvaceni:	Bleed:
+poskozeni kazde	damage every
+s po	s for
+Silny uder zbrani: poskozeni zbrane +	Mighty weapon strike: weapon damage +
+Uder zasahne az	The strike hits up to
+nepratele pred tebou, kazdemu poskozeni zbrane +	enemies in front of you, each for weapon damage +
+Vir: zasahne vsechny nepratele do	Whirl: hits all enemies within
+yd, kazdemu poskozeni zbrane +	yd, each for weapon damage +
+Uder do zeme:	Ground slam:
+poskozeni vsem do	damage to all within
+yd a zpomali je o	yd and slows them by
+Tve jednotky do	Your units within
+yd davaji o	yd deal
+% vic poskozeni po	% more damage for
+Nepratele do	Enemies within
+% mene poskozeni po	% less damage for
+yd utoci	yd attack
+s jen na tebe (chrani jednotky).	s only you (protects units).
+Dostavas o	You take
+Okamzite ti vrati	Instantly restores
+% maximalniho zivota.	% of max health.
+Po	For
+s vracis uder kazdemu, kdo te zasahne nablizko.	s you strike back at anyone who hits you in melee.
+Rychla arkanni strela: poskozeni zbrane +	Quick arcane shot: weapon damage +
+arkanniho poskozeni navic.	extra arcane damage.
+Jed:	Poison:
+s. Sili s DPS zbrane.	s. Scales with weapon DPS.
+Mirena strela: poskozeni zbrane +	Aimed shot: weapon damage +
+poskozeni navic.	extra damage.
+Strela zasahne	The shot hits
+nepratele, kazdemu poskozeni zbrane +	enemies, each for weapon damage +
+Dest sipu na zem:	Rain of arrows on the ground:
+poskozeni kazdou sekundu vsem do	damage every second to all within
+yd po	yd for
+s. Sili s DPS zbrane. Hrdina muze dal bojovat.	s. Scales with weapon DPS. The hero can keep fighting.
+Vybusna past pod nejblizsiho nepritele do	Explosive trap under the nearest enemy within
+yd: vybuch za	yd: explosion for
+ohniveho poskozeni vsem do	fire damage to all within
+yd a horici zem na	yd and burning ground for
+s, ktera kazdou sekundu pali za	s, which burns every second for
+% vybuchu). Sili se silou utoku z predmetu, DPS zbrane ji nesili.	% of the explosion). Scales with attack power from items, not weapon DPS.
+Mraziva past pod nejblizsiho nepritele do	Frost trap under the nearest enemy within
+yd: zamrzla zem	yd: frozen ground for
+s, kdo v ni je, zpomali se o	s; anyone in it is slowed by
+Oznaceny nepritel dostava o	The marked enemy takes
+% vic poskozeni od vseho (hrdinove i jednotky) po	% more damage from everything (heroes and units) for
+Na	For
+s maji schopnosti, ktere v te dobe pouzijes, o	s, abilities you use during that time have
+% kratsi cooldown (vylepseni Sila zkracuje vic, cooldown celkem nejvys o	% shorter cooldown (the Power upgrade shortens it more, total cooldown at most
+Aspekt orla: kriticky zasah vsech tvych schopnosti +	Aspect of the Eagle: critical hit of all your abilities +
+%. Trva, dokud nepadnes.	%. Lasts until you fall.
+Strela spotrebuje tvuj Serpent Sting na cili a hned da poskozeni vsech jeho zbylych tiku +	The shot consumes your Serpent Sting on the target and instantly deals the damage of all its remaining ticks +
+jedoveho poskozeni navic. Kdyz cil Serpent Sting nema, strela nic neudela.	extra poison damage. If the target has no Serpent Sting, the shot does nothing.
+Ohniva koule za	Fireball for
+Ledova strela za	Frostbolt for
+poskozeni, zpomali nepritele o	damage, slows the enemy by
+Obri ohniva koule za	Giant fireball for
+Vybuch arkanni sily:	Arcane blast:
+Ledova boure na zem:	Ice storm on the ground:
+s. Hrdina muze dal bojovat.	s. The hero can keep fighting.
+Ohen na zem:	Fire on the ground:
+yd a pak	yd and then
+za kazde	for every
+yd dostavaji o	yd take
+Obnovi	Restores
+% many kazde	% mana every
+s. Okamzite, hrdina muze dal bojovat.	s. Instant, the hero can keep fighting.
+Ledovy stit pohlti	Ice shield absorbs
+poskozeni. Vydrzi	damage. Lasts
+Stit z many pohlti	Mana shield absorbs
+Zmrazi nepratele do	Freezes enemies within
+yd na miste na	yd in place for
+s a da jim	s and deals them
+Okamzite:	Instantly:
+s (celkem	s (total
+), bez uvodniho zasahu.	), without the initial hit.
+Stinova strela za	Shadow bolt for
+Ohen:	Fire:
+poskozeni a pak	damage and then
+kazde	every
+Ohnivy dest na zem:	Fire rain on the ground:
+s vsem do	s to all within
+poskozeni a tve DoTy a kletby z cile preskoci na az	damage, and your DoTs and curses jump from the target to up to
+nepratel do	enemies within
+Kletba: nepritel dava o	Curse: the enemy deals
+% mene poskozeni a u hradu ubere o	% less damage and takes, at the castle,
+% mene. Trva	% less. Lasts
+Kletba: nepritel dostava o	Curse: the enemy takes
+% vic poskozeni od vseho po	% more damage from everything for
+Brneni +	Armor +
+a obnova	and regeneration of
+zivota kazde	health every
+Stit pohlti	The shield absorbs
+Vysava	Drains
+zivota kazdou sekundu po	health every second for
+s a leci te o ne. Hrdina muze dal bojovat.	s and heals you for it. The hero can keep fighting.
+Dva udery sekerami: hlavni rukou do cile za poskozeni zbrane +	Two axe strikes: main hand hits the target for weapon damage +
+poskozeni a vedlejsi rukou do nejblizsiho dalsiho nepritele na dosah (	damage, and off hand hits the nearest other enemy in range (
+% poskozeni te sekery +	% of that axe's damage +
+). Kdyz tam dalsi nepritel neni, jdou oba udery do cile. Kazdy uder spousti ocarovani seker. Cooldown zkracuje jen rychlost utoku (Flurry, Windfury Totem, Bloodlust). Jen se sekerou do jedne ruky v hlavni ruce.	). If there is no other enemy, both strikes hit the target. Each strike triggers axe enchantments. Cooldown is shortened only by attack speed (Flurry, Windfury Totem, Bloodlust). One-handed axe in main hand only.
+Ocaruje obe tve sekery ohnem. Ocarovat jde jen sekery do jedne ruky, hul ne. Kazdy uder Quick Strike da	Enchants both your axes with fire. Only one-handed axes can be enchanted, not staves. Each Quick Strike deals
+ohniveho poskozeni navic a zapali nepritele:	extra fire damage and ignites the enemy:
+s. S Windfury Weapon se scita: sekery maji obe ocarovani naraz.	s. Stacks with Windfury Weapon: axes have both enchantments at once.
+Ocaruje obe tve sekery vetrem. Ocarovat jde jen sekery do jedne ruky, hul ne. Kazdy uder Quick Strike ma	Enchants both your axes with wind. Only one-handed axes can be enchanted, not staves. Each Quick Strike has
+% sanci na vir: az	% chance of a whirl: up to
+yd dostane poskozeni uderu +	yd take the strike's damage +
+. S Fiery Weapon se scita: sekery maji obe ocarovani naraz.	. Stacks with Fiery Weapon: axes have both enchantments at once.
+Ledovy sok za	Ice shock for
+poskozeni, zpomali pohyb nepritele o	damage, slows enemy movement by
+Zemni sok za	Earth shock for
+poskozeni, nepritel utoci o	damage, the enemy attacks
+Vlna leceni vyleci	Healing wave heals
+nejvic zranene jednotky nebo hrdiny do	the most wounded units or heroes within
+yd, kazdemu	yd, each for
+zivotu. Sili se silou kouzel a s levelem.	health. Scales with spell power and level.
+Totem vedle tebe stoji	The totem next to you stands for
+s: tve jednotky a hrdinove do	s: your units and heroes within
+yd utoci o	yd attack
+% rychleji a maji o	% faster and have
+% kratsi cooldown schopnosti.	% shorter ability cooldown.
+Stit z blesku na	Lightning shield for
+s pro jednotku nebo hrdinu, na ktereho utoci nejvic nepratel (do	s on the unit or hero attacked by the most enemies (within
+yd). Kdyz na nikoho nikdo neutoci, dostane ho tva jednotka s nejvic zivoty. V boss kole ho dostane spoluhrac s nejvic zivoty. Kazdy utok na nej vrati utocnikovi	yd). If nobody is attacked, your unit with the most health gets it. In a boss round the teammate with the most health gets it. Each attack on it returns to the attacker
+poskozeni, nejvys jednou za sekundu. Sili se silou kouzel.	damage, at most once per second. Scales with spell power.
+Stit ze zeme na	Earth shield for
+yd). Kdyz na nikoho nikdo neutoci, dostane ho tva jednotka s nejvic zivoty. V boss kole ho dostane spoluhrac s nejvic zivoty. Pohlti	yd). If nobody is attacked, your unit with the most health gets it. In a boss round the teammate with the most health gets it. It absorbs
+poskozeni. Sili se silou kouzel a s levelem.	damage. Scales with spell power and level.
+s zrychli tvou nejsilnejsi jednotku do	s speeds up your strongest unit within
+yd (bez jednotek nejblizsiho spoluhrace, jinak tebe): utoci o	yd (without units: the nearest teammate's, otherwise yours): attacks
+% rychleji a ma o	% faster and has
+Raketova salva	Rocket Volley
+Plamenomet	Flamethrower
+Miny	Mines
+Prehrati	Overheat
+Ohnivy dech	Flame Breath
+Hluboky dech	Deep Breath
+Draceta	Whelps
+= jednotky jdou stavet i behem vlny,	= units can be built during a wave,
+= jen ve stavebni fazi	= build phase only
+stavebni faze mezi vlnami, od zabiti posledniho nepritele (s)	build phase between waves, from the last enemy's death (s)
+= truhla po vlne,	= chest after wave,
+= goldy z truhly rovnou hracum bez pruniku	= chest gold goes straight to players without a leak
+rana nepratel v % hodnot z hd_wave.damage, ladeni obtiznosti bez upravy vln;	enemy damage as % of hd_wave.damage values, difficulty tuning without editing waves;
+po testech	after testing
+(tanci vydrzeli moc)	(tanks lasted too long)
++ % zivotu nepratel za kazdy level prumerneho hrdiny ve hre nad	+ % enemy health per level of the average hero in game above
+= bez skalovani)	= no scaling)
+zivoty nepratel v % hodnot z hd_wave (vcetne bosse), ladeni obtiznosti bez upravy vln;	enemy health as % of hd_wave values (including boss), difficulty tuning without editing waves;
+(vlny padaly za	(waves fell in
+stavebni faze pred prvni vlnou (s)	build phase before the first wave (s)
++ % poskozeni hrdiny za kazdy level nad	+ % hero damage per level above
+(do	(until
+: hrdina delal polovinu vseho poskozeni)	: the hero did half of all damage)
+prijem: zakladni prijem po vlne	income: base income after a wave
+(cele goldy), po kazde vlne vsem hracum, i po pruniku	(full gold), after every wave to all players, even after a leak
+prijem: zakladni prijem roste o	income: base income grows by
+gold za kazdych tolik vln (	gold every this many waves (
+= neroste)	= does not grow)
+drop gearu z nepratel: v prumeru	gear drop from enemies: on average
+kus za tolik XP (sance za zabiti = XP / loot_xp),	item per this much XP (chance per kill = XP / loot_xp),
+= bez dropu;	= no drops;
+od	from
+(driv	(previously
+rage Warriora za utok bosse na nej	Warrior rage per boss attack on him
+rage Warriora za kazdy utok bezneho nepritele na nej, i kdyz uhne nebo vykryje (plna rage je	Warrior rage per attack by a regular enemy on him, even if he dodges or parries (full rage is
+rage Warriora za zasah mechanikou bosse (ohnive louze ne)	Warrior rage per hit by a boss mechanic (not fire pools)
+prodej jednotky vrati tolik % zaplacenych goldu (stavba, vylepseni, hodnosti)	selling a unit refunds this % of gold paid (build, upgrades, ranks)
+goldy na startu hry (cele goldy);	gold at game start (full gold);
+od balancu	from balance
+strop plosnych utoku jednotek: jeden uder nebo tik zasahne nejvys tolik nepratel (	cap on unit area attacks: one hit or tick hits at most this many enemies (
+= bez stropu)	= no cap)
+poskozeni jednotek hracu v % hodnot z hd_tower (hrdina ma tahnout zacatek hry)	player unit damage as % of hd_tower values (hero should carry the early game)
+= DoT ze zasahu jednotky se pri dalsim zasahu scita se zbytkem,	= DoT from a unit hit stacks with the remainder on the next hit,
+= jen se obnovi (jako do	= it just refreshes (as until
+zivoty jednotek hracu (i vyvolanych) v % vzorce, ladeni vydrze jednotek	player unit health (including summoned) as % of formula, unit durability tuning
+hodnosti: + % poskozeni, zivotu a leceni jednotky za kazdou hodnost (ze zakladu)	ranks: + % unit damage, health and healing per rank (of base)
+hodnosti: cena jedne hodnosti v % ceny cele jednotky (stavba a vylepseni)	ranks: cost of one rank as % of the whole unit's cost (build and upgrades)
+hodnosti: kolikrat jde vylepsit jednotku na posledni urovni stromu (	ranks: how many times a unit can be upgraded at the last tier of the tree (
+= vypnuto)	= disabled)
+XP za zabiti v % hodnot z hd_wave (kazdy level = vyber kouzla)	XP per kill as % of hd_wave values (each level = spell choice)
+Kozena kapuce (helma T	Leather Hood (helmet T
+Krouzkova prilba (helma T	Mail Helm (helmet T
+Platova helma (helma T	Plate Helm (helmet T
+Kozena vesta (hrudnik T	Leather Vest (chest T
+Krouzkova kosile (hrudnik T	Mail Shirt (chest T
+Platovy kyrys (hrudnik T	Plate Cuirass (chest T
+Kozene kalhoty (nohy T	Leather Pants (legs T
+Krouzkove nohavice (nohy T	Mail Leggings (legs T
+Platove nohavice (nohy T	Plate Leggings (legs T
+Kozene boty (boty T	Leather Boots (boots T
+Krouzkove boty (boty T	Mail Boots (boots T
+Platove boty (boty T	Plate Boots (boots T
+Dreveny stit (stit T	Wooden Shield (shield T
+Zelezny stit (stit T	Iron Shield (shield T
+Mithrilovy stit (stit T	Mithril Shield (shield T
+Medeny prsten (prsten T	Copper Ring (ring T
+Stribrny prsten (prsten T	Silver Ring (ring T
+Zlaty prsten (prsten T	Gold Ring (ring T
+Kratky mec (mec T	Short Sword (sword T
+Dlouhy mec (mec T	Long Sword (sword T
+Runovy mec (mec T	Runic Sword (sword T
+Sekyrka (sekera T	Hatchet (axe T
+Valecna sekera (sekera T	War Axe (axe T
+Runova sekera (sekera T	Runic Axe (axe T
+Jasanova hul (hul T	Ash Staff (staff T
+Carodejna hul (hul T	Sorcerer's Staff (staff T
+Runova hul (hul T	Runic Staff (staff T
+Lovecky luk (luk T	Hunting Bow (bow T
+Dlouhy luk (luk T	Longbow (bow T
+Runovy luk (luk T	Runic Bow (bow T
+Puska (puska T	Rifle (rifle T
+Musketa (puska T	Musket (rifle T
+Runova puska (puska T	Runic Rifle (rifle T
+Zarivy Ankh vzkriseni (trinket	Radiant Ankh of Resurrection (trinket
+Opotrebovany Utheruv stit (trinket	Worn Uther's Shield (trinket
+Zarivy Utheruv stit (trinket	Radiant Uther's Shield (trinket
+Prastary Utheruv stit (trinket	Ancient Uther's Shield (trinket
+Opotrebovany Hand of Midas (trinket	Worn Hand of Midas (trinket
+Zarivy Hand of Midas (trinket	Radiant Hand of Midas (trinket
+Prastary Hand of Midas (trinket	Ancient Hand of Midas (trinket
+Opotrebovany Cloak of Flames (trinket	Worn Cloak of Flames (trinket
+Zarivy Cloak of Flames (trinket	Radiant Cloak of Flames (trinket
+Prastary Cloak of Flames (trinket	Ancient Cloak of Flames (trinket
+Opotrebovany Gem of Echoes (trinket	Worn Gem of Echoes (trinket
+Zarivy Gem of Echoes (trinket	Radiant Gem of Echoes (trinket
+Prastary Gem of Echoes (trinket	Ancient Gem of Echoes (trinket
+Opotrebovana Book of Knowledge (trinket	Worn Book of Knowledge (trinket
+Zariva Book of Knowledge (trinket	Radiant Book of Knowledge (trinket
+Prastara Book of Knowledge (trinket	Ancient Book of Knowledge (trinket
+Opotrebovany Four-leaf Clover (trinket	Worn Four-leaf Clover (trinket
+Zarivy Four-leaf Clover (trinket	Radiant Four-leaf Clover (trinket
+Prastary Four-leaf Clover (trinket	Ancient Four-leaf Clover (trinket
+Opotrebovany Building Hammer (trinket	Worn Building Hammer (trinket
+Zarivy Building Hammer (trinket	Radiant Building Hammer (trinket
+Prastary Building Hammer (trinket	Ancient Building Hammer (trinket
+Opotrebovany Upiri tesak (trinket	Worn Vampire Fang (trinket
+Zarivy Upiri tesak (trinket	Radiant Vampire Fang (trinket
+Prastary Upiri tesak (trinket	Ancient Vampire Fang (trinket
+Opotrebovany Prapor velitele (trinket	Worn Commander's Banner (trinket
+Zarivy Prapor velitele (trinket	Radiant Commander's Banner (trinket
+Prastary Prapor velitele (trinket	Ancient Commander's Banner (trinket
+Opotrebovany Kamen strazce (trinket	Worn Guardian Stone (trinket
+Zarivy Kamen strazce (trinket	Radiant Guardian Stone (trinket
+Prastary Kamen strazce (trinket	Ancient Guardian Stone (trinket
+Opotrebovane Presypaci hodiny (trinket	Worn Hourglass (trinket
+Zarive Presypaci hodiny (trinket	Radiant Hourglass (trinket
+Prastare Presypaci hodiny (trinket	Ancient Hourglass (trinket
+Opotrebovany Roh zurivosti (trinket	Worn Horn of Fury (trinket
+Zarivy Roh zurivosti (trinket	Radiant Horn of Fury (trinket
+Prastary Roh zurivosti (trinket	Ancient Horn of Fury (trinket
+Opotrebovany Mrazivy krystal (trinket	Worn Frost Crystal (trinket
+Zarivy Mrazivy krystal (trinket	Radiant Frost Crystal (trinket
+Prastary Mrazivy krystal (trinket	Ancient Frost Crystal (trinket
+Opotrebovany Amulet boure (trinket	Worn Storm Amulet (trinket
+Zarivy Amulet boure (trinket	Radiant Storm Amulet (trinket
+Prastary Amulet boure (trinket	Ancient Storm Amulet (trinket
+Opotrebovany Trnity idol (trinket	Worn Thorn Idol (trinket
+Zarivy Trnity idol (trinket	Radiant Thorn Idol (trinket
+Prastary Trnity idol (trinket	Ancient Thorn Idol (trinket
+Opotrebovany Zloduv mesec (trinket	Worn Villain's Moon (trinket
+Zarivy Zloduv mesec (trinket	Radiant Villain's Moon (trinket
+Prastary Zloduv mesec (trinket	Ancient Villain's Moon (trinket
+Vichrova sekera (legendary	Whirlwind Axe (legendary
+Hromova pecet (legendary	Thunder Seal (legendary
+Struna tisice sipu (legendary	String of a Thousand Arrows (legendary
+Lovcova trofej (legendary	Hunter's Trophy (legendary
+Hul plamenneho srdce (legendary	Staff of the Flame Heart (legendary
+Prsten vecne zimy (legendary	Ring of Eternal Winter (legendary
+Hul morove duse (legendary	Staff of the Plague Soul (legendary
+Lebka zatracence (legendary	Skull of Damnation (legendary
+Sekera bouri (legendary	Storm Axe (legendary
+Prsten zhaveho jadra (legendary	Ring of the Glowing Core (legendary
+Hul prilivu (legendary	Staff of the Tide (legendary
+Pecet predku (legendary	Seal of the Ancestors (legendary
+Startovni kouzlo stromu. Vzit jde jen jedno, druhy strom zustane pristupny od sveho prvniho talentu.	Starting spell of the tree. You can take only one; the other tree stays available from its first talent.
+Cleave a Whirlwind davaji o	Cleave and Whirlwind deal
+Rend dava o	Rend deals
+Cleave zasahne +	Cleave hits +
+cil.	targets.
+Heroic Strike a Mortal Strike davaji o	Heroic Strike and Mortal Strike deal
+% vic nepratelum s tvym Rend.	% more damage to enemies with your Rend.
+Kdyz sam zabijes nepritele, dostanes	When you kill an enemy yourself, you gain
+Tve schopnosti davaji o	Your abilities deal
+% vic nepratelum pod	% more damage to enemies below
+Cooldown Whirlwind je o	Whirlwind cooldown is
+s kratsi.	s shorter.
+Kazde tve zabiti ti na	Each of your kills, for
+s zvysi poskozeni o	s, raises your damage by
+%, scita se do	%, stacks up to
+Zdravi +	Health +
+Battle Shout, Demoralizing Shout a Challenging Shout maji o	Battle Shout, Demoralizing Shout and Challenging Shout have
+% vetsi dosah.	% more range.
+Na zacatku kazde vlny dostanes	At the start of each wave you gain
+Battle Shout dava tvym jednotkam o	Battle Shout gives your units
+% poskozeni navic (zaklad	% extra damage (base
+Demoralizing Shout je o	Demoralizing Shout is
+% silnejsi.	% stronger.
+Cooldown Shield Wall a Last Stand je o	Shield Wall and Last Stand cooldown is
+Rana, ktera by te zabila, te misto toho vyleci na	A blow that would kill you instead heals you to
+% zivotu. Jednou za vlnu.	% health. Once per wave.
+Arcane Shot dava o	Arcane Shot deals
+Dosah strel, Volley a Hunter's Mark +	Range of shots, Volley and Hunter's Mark +
+Po kritickem zasahu Arcane Shot ma tvuj pristi Arcane Shot +	After an Arcane Shot crit, your next Arcane Shot has +
+Multi-Shot a Volley davaji o	Multi-Shot and Volley deal
+Dokud bezi Rychle utoky, ma kazda tva strela (ne past)	While Rapid Fire is active, each of your shots (not traps)
+% sanci vratit ti	% chance to give you back
+many.	mana.
+Kazdy tik Serpent Sting ma	Each Serpent Sting tick has a
+% sanci rozsirit ho na vsechny nepratele do	% chance to spread it to all enemies within
+yd. Rozsireny jed se dal nesiri.	yd. Spread poison does not spread further.
+Multi-Shot ma	Multi-Shot has a
+% sanci zpomalit vsechny zasazene o	% chance to slow all targets hit by
+Vsechny tve strely maji +	All your shots have +
+Explosive Trap (vybuch i horici zem) dava o	Explosive Trap (blast and burning ground) deals
+Cooldown Explosive Trap a Frost Trap je o	Explosive Trap and Frost Trap cooldown is
+Kdyz oznaceny nepritel zemre, Hunter's Mark preskoci na nejblizsiho nepritele do	When a marked enemy dies, Hunter's Mark jumps to the nearest enemy within
+yd se zbytkem trvani.	yd with the remaining duration.
+Horici zem po Explosive Trap pali o	Burning ground after Explosive Trap burns
+% vic.	% more.
+Trueshot Aura dava tvym jednotkam o	Trueshot Aura gives your units
+Nepritel, ktery vstoupi do Frost Trap, ma	An enemy entering Frost Trap has a
+% sanci na	% chance to be frozen for
+s zmrznout na miste (boss ne).	s in place (not bosses).
+Nepratele ve Frost Trap dostavaji o	Enemies in Frost Trap take
+% vic poskozeni od hrdinu i jednotek.	% more damage from heroes and units.
+Kazda past se polozi dvakrat: druha pod dalsiho nejblizsiho nepritele.	Each trap is placed twice: the second under the next nearest enemy.
+Startovni kouzlo stromu, dostanes dve sekery. Vzit jde jen jedno, druhy strom zustane pristupny od sveho prvniho talentu.	Starting spell of the tree, you get two axes. You can take only one; the other tree stays available from its first talent.
+Quick Strike dava o	Quick Strike deals
+Sekera ve vedlejsi ruce dava vic poskozeni:	The off-hand axe deals more damage:
+% poskozeni zbrane, s druhym rankem	% weapon damage, with the second rank
+% (zaklad	% (base
+Cooldown Ice Shock a Earth Shock je o	Ice Shock and Earth Shock cooldown is
+Vir Windfury Weapon dava o	Windfury Weapon Vortex deals
+Fiery Weapon zapali nepritele za dalsich	Fiery Weapon ignites enemies for another
+% zasahu (zaklad	% of hit (base
+Kriticky zasah sekerou ti na	An axe critical hit, for
+s zrychli utok zbrani o	s, speeds up your weapon attacks by
+Ice Shock a Earth Shock davaji o	Ice Shock and Earth Shock deal
+% vic poskozeni a jejich zpomaleni trva o	% more damage and their slow lasts
+s dele za kazdy rank.	s longer per rank.
+Vir Windfury Weapon obnovi cooldown Ice Shock a Earth Shock a tvuj pristi sok do	Windfury Weapon Vortex resets Ice Shock and Earth Shock cooldown and your next shock within
+s zasahne +	s hits +
+cile.	targets.
+Startovni kouzlo stromu, dostanes hul. NENI PRO SOLO HRU: sam poskozeni nedavas, lecis a posilujes jednotky a spoluhrace. Vzit jde jen jedno.	Starting spell of the tree, you get a staff. NOT FOR SOLO PLAY: you deal no damage yourself, you heal and empower units and teammates. You can take only one.
+Totem of Power dava o dalsi	Totem of Power gives another
+% poskozeni (zaklad	% damage (base
+Totem of Power a Windfury Totem maji o	Totem of Power and Windfury Totem have
+% vetsi dosah (+	% more range (+
+yd za rank).	yd per rank).
+Healing Wave vyleci +	Healing Wave heals +
+Windfury Totem zrychluje utok a zkracuje cooldown schopnosti o dalsi	Windfury Totem speeds up attacks and shortens ability cooldown by another
+Healing Wave leci o	Healing Wave heals
+Bloodlust trva o	Bloodlust lasts
+% dele (+	% longer (+
+s za rank).	s per rank).
+Lightning Shield a Earth Shield jsou o	Lightning Shield and Earth Shield are
+Prvni tva jednotka, ktera ve vlne padne v dosahu tveho totemu, hned vstane s	The first of your units to fall in a wave within your totem's range immediately rises with
+Fireball, Pyroblast a Flamestrike davaji o	Fireball, Pyroblast and Flamestrike deal
+Fireball, Pyroblast a Flamestrike maji +	Fireball, Pyroblast and Flamestrike have +
+% sanci na kriticky zasah.	% chance to crit.
+Flamestrike hori o	Flamestrike burns
+% dele (	% longer (
+s misto	s instead of
+Kriticky zasah Fireballem, Pyroblastem nebo Flamestrike zapali cil:	A critical hit with Fireball, Pyroblast or Flamestrike ignites the target:
+% zasahu navic behem	% of the hit extra over
+Seslani Fireballu, Pyroblastu nebo Flamestrike ma	Casting Fireball, Pyroblast or Flamestrike has a
+% sanci, ze tve pristi kouzlo nestoji manu.	% chance that your next spell costs no mana.
+Kriticky zasah Fireballem ma	A Fireball critical hit has a
+% sanci obnovit cooldown Pyroblastu.	% chance to reset Pyroblast cooldown.
+Flamestrike ma pri dopadu	On impact, Flamestrike has a
+% sanci omracit zasazene na	% chance to stun targets hit for
+s (boss ne).	s (not bosses).
+Kazdy ohnivy zasah bez kritu ti na	Each non-critical fire hit, for
+s prida +	s, adds +
+% sance na kriticky zasah (scita se, dalsi zasah trvani obnovi). Kriticky zasah bonus vynuluje.	% critical hit chance (stacks, another hit refreshes the duration). A critical hit resets the bonus.
+Frostbolt a Blizzard davaji o	Frostbolt and Blizzard deal
+Blizzard a Frost Nova maji o	Blizzard and Frost Nova have
+% vetsi plochu.	% larger area.
+Cooldown Frost Nova je o	Frost Nova cooldown is
+Zmrazenym a omracenym nepratelum davaji tva kouzla primym zasahem o	Your direct hits on frozen and stunned enemies deal
+Dampen Magic ubira tvym jednotkam o dalsich	Dampen Magic reduces damage to your units by another
+Kazdy tik Blizzardu ma	Each Blizzard tick has a
+% sanci zmrazit nepritele na	% chance to freeze an enemy for
+Ice Barrier a Mana Shield jsou o	Ice Barrier and Mana Shield are
+Kdyz Blizzard skonci, zmrazi vsechny nepratele ve sve plose na	When Blizzard ends, it freezes all enemies in its area for
+Corruption a Immolate davaji o	Corruption and Immolate deal
+Kazdy tik Corruption ma	Each Corruption tick has a
+% sanci, ze tvuj pristi Shadow Bolt da dvojnasobne poskozeni.	% chance that your next Shadow Bolt deals double damage.
+Kazdy tik Rain of Fire ma	Each Rain of Fire tick has a
+% sanci zapalit zasazeneho tvym Immolate (i kdyz Immolate nemas).	% chance to ignite the target with your Immolate (even if you have no Immolate).
+Shadow Bolt dava o	Shadow Bolt deals
+% vic za tvou Corruption a o dalsich	% more per your Corruption and another
+% za tvuj Immolate na cili.	% per your Immolate on the target.
+Kazdy tik Corruption, Immolate a Rain of Fire ma	Each Corruption, Immolate and Rain of Fire tick has
+Nepritel, ktery zemre s tvou Corruption, vybuchne:	An enemy that dies with your Corruption explodes:
+% jejiho zbyleho poskozeni vsem do	% of its remaining damage to all within
+Corruption, Immolate a Rain of Fire maji +	Corruption, Immolate and Rain of Fire have +
+% sanci, ze nepritel na	% chance for an enemy to flee in fear for
+s utece ve strachu. Poskozeni ho neprobere (boss ne).	s. Damage does not wake it (not bosses).
+Curse of Weakness a Curse of the Elements jsou o	Curse of Weakness and Curse of the Elements are
+Nepratele s tvou kletbou jsou o	Enemies with your curse are
+% pomalejsi.	% slower.
+Kdyz zemre nepritel s tvou kletbou, vyleci tve jednotky do	When an enemy with your curse dies, it heals your units within
+Nepratele s tvou kletbou maji o	Enemies with your curse have
+% nizsi brneni i magickou odolnost.	% lower armor and magic resistance.
+Blood Pact ubira tvym jednotkam o dalsich	Blood Pact reduces damage to your units by another
+Tve kletby zasahnou +	Your curses hit +
+Demon Skin a Shadow Ward jsou o	Demon Skin and Shadow Ward are
+Seslani jedne kletby da cili ucinky obou, i kdyz druhou nemas.	Casting one curse gives the target the effects of both, even if you lack the other.
+Strelec: strili na nejblizsiho nepritele.	Ranged: shoots the nearest enemy.
+Ostrostrelec	Sharpshooter
+Silnejsi strely.	Stronger shots.
+Odstrelovac	Sniper
+Velky dosah a kriticke zasahy (	Long range and critical hits (
+Kulometcik	Machine Gunner
+Rychla palba na	Rapid fire at
+nepratele najednou.	enemies at once.
+Neutoci, leci jednotky kolem sebe.	Does not attack, heals nearby units.
+Biskup	Bishop
+Silnejsi leceni.	Stronger healing.
+Svetice	Priestess
+Leci a aura: jednotky a tvuj hrdina do	Heals and aura: units and your hero within
+Inkvizitor	Inquisitor
+Leci a navic utoci svatym svetlem.	Heals and also attacks with holy light.
+Oblehaci stroj: koule s plosnym poskozenim. Brneni	Siege engine: balls with area damage. Armor
+Parni tank	Steam Tank
+Silnejsi koule. Brneni	Stronger balls. Armor
+Strili na velkou dalku, vetsi vybuch. Brneni	Fires from very far, bigger blast. Armor
+Navic kazdych	Also every
+s ohnivy kuzel: poskozeni a horeni vsem pred sebou. Brneni	s a fire cone: damage and burning to everything in front. Armor
+Tank zblizka. Kazdych	Melee tank. Every
+s posle vojaka (zije	s sends a soldier (lives
+s). Brneni	s). Armor
+Velitel	Commander
+Silnejsi utoky a vojaci. Brneni	Stronger attacks and soldiers. Armor
+Ochrance	Protector
+Vojak se stitem provokuje nepratele. Brneni	A soldier with a shield taunts enemies. Armor
+s posle	s sends
+silne vojaky s meci. Brneni	strong soldiers with swords. Armor
+Blesk preskoci na dalsiho nepritele do	Lightning jumps to another enemy within
+Arcimag boure	Storm Archmage
+Blesk preskoci na	Lightning jumps to
+dalsi.	more.
+Kriticky mag	Critical Mage
+Kriticke zasahy (	Critical hits (
+Bourlivec	Stormcaller
+s bourka nad nejvetsi skupinou:	s a storm over the biggest group:
+s blesky a zpomaleni.	s of lightning and slow.
+Ledova strela zpomali cil a vse do	Ice bolt slows the target and everything within
+Ledovy mag	Ice Mage
+Silnejsi led.	Stronger ice.
+Mrazik	Jack Frost
+s Frost Nova: nepratele do	s Frost Nova: enemies within
+yd zamrznou na	yd freeze for
+Ledova boure	Ice Storm
+s ledova plocha:	s ice area:
+s poskozeni a zpomaleni o	s damage and slow by
+Bojovnik zblizka. Brneni	Melee fighter. Armor
+Mistr mece	Swordmaster
+Silnejsi utoky. Brneni	Stronger attacks. Armor
+Duelant	Duelist
+). Brneni	). Armor
+Kazdy utok zasahne vsechny nepratele kolem. Brneni	Each attack hits all enemies around. Armor
+Lucistnice s velkym dosahem.	Archer with long range.
+Elitni Sentinel	Elite Sentinel
+Silnejsi sipy.	Stronger arrows.
+Strazkyne mesice	Moon Guardian
+Kazdy	Every
+. vystrel Starfall:	. shot Starfall:
+hvezd na nahodne nepratele v dosahu.	stars at random enemies in range.
+Stoparka	Tracker
+Zasazeny nepritel dostava	The hit enemy, for
+s o	s, takes
+% vic poskozeni od vsech.	% more damage from everyone.
+Pradavny wisp	Ancient Wisp
+Mraziva studna	Frost Well
+Leci a aura zpomali nepratele do	Heals and aura slows enemies within
+Jedova studna	Poison Well
+Leci a aura otravuje nepratele do	Heals and aura poisons enemies within
+Gleva se odrazi na	The glaive bounces to
+dalsi nepratele do	more enemies within
+Lovkyne s glevou	Glaive Huntress
+Odraz na	Bounces to
+Dvojita gleva	Double Glaive
+dalsich nepratel do	more enemies within
+Rotujici gleva	Spinning Glaive
+dalsi a v miste dopadu se	more, and at the impact point a glaive spins for
+s toci gleva a zranuje vse do	s, damaging everything within
+Moonfire: zasah a horeni (	Moonfire: hit and burn (
+Moonkin bojovnik	Moonkin Fighter
+Silnejsi Moonfire.	Stronger Moonfire.
+Zatmeni	Eclipse
+% sance na dalsi Moonfire na jineho nepritele do	% chance of another Moonfire on a different enemy within
+Hvezdny dest	Starry Rain
+hvezd na nepratele v dosahu.	stars at enemies in range.
+Odolny tank zblizka (o	Durable melee tank (
+% vic zivotu nez jini tanci). Brneni	% more health than other tanks). Armor
+Stary treant	Old Treant
+Strazce haje	Grove Guardian
+Aura: jednotky do	Aura: units within
+yd maji o	yd have
+% vic brneni. Brneni	% more armor. Armor
+Jedovaty treant	Poisonous Treant
+Kazdy zasah zanecha	Each hit leaves a
+s jedovatou plochu (silny jed). Brneni	s poisonous area (strong poison). Armor
+Dve hlavy: strili na	Two heads: shoots at
+nepratele.	enemies.
+Dospela chimera	Adult Chimera
+Kyselinova chimera	Acid Chimera
+Kyselina:	Acid:
+Bourna chimera	Storm Chimera
+Blesky preskoci na	Lightning jumps to
+dalsi nepratele.	more enemies.
+Druid drapu	Claw Druid
+Zurivy medved	Raging Bear
+s. Brneni	s. Armor
+Druid Cenaria	Cenarion Druid
+s vyvola	s summons
+enty (ziji	ents (live
+Hazi sekery na nejblizsiho nepritele.	Throws axes at the nearest enemy.
+Berserker vrhac	Berserker Thrower
+Silnejsi sekery.	Stronger axes.
+Krvavy vrhac	Bloody Thrower
+Velmi rychle hazeni.	Very fast throwing.
+Jedovaty vrhac	Poison Thrower
+Jed (	Poison (
+s). Otraveny pri smrti vybuchne a jed preskoci do	s). A poisoned enemy explodes on death and the poison jumps within
+Starsi saman	Elder Shaman
+Saman zeme	Earth Shaman
+Saman krve	Blood Shaman
+Leci a kazdych	Heals and every
+s Bloodlust: vsechny utocici jednotky do	s Bloodlust: all attacking units within
+% rychleji	% faster
+Hazi balvany s plosnym poskozenim. Brneni	Throws boulders with area damage. Armor
+Tezky golem	Heavy Golem
+Silnejsi balvany. Brneni	Stronger boulders. Armor
+Lavovy golem	Lava Golem
+V miste dopadu	At the impact point
+s horici lava. Brneni	s burning lava. Armor
+Rozbijec	Smasher
+s sud TNT pod nejblizsiho nepritele: velky vybuch a omraceni. Brneni	s a TNT barrel under the nearest enemy: big blast and stun. Armor
+Stinove strely: zasazeny dostava	Shadow bolts: the hit enemy takes
+Mag stinu	Shadow Mage
+Mag smrti	Death Mage
+Aura: nepratele do	Aura: enemies within
+Pan duchu	Lord of Spirits
+Paprsek: kazdou sekundu na stejnem cili +	Beam: every second on the same target +
+Mistr cepele	Blade Master
+Krvavy berserker	Bloody Berserker
+Rychle utoky a krvaceni (	Fast attacks and bleed (
+Tank zblizka. Brneni	Melee tank. Armor
+Tauren valecnik	Tauren Warrior
+Nacelnik	Chieftain
+Silne brneni. Brneni	Strong armor. Armor
+Nicitel	Destroyer
+Kazdy uder zasahne vsechny nepratele kolem. Brneni	Each hit strikes all enemies around. Armor
+Rychly jezdec: jedova zihadla (	Fast rider: poison stingers (
+Elitni jezdec	Elite Rider
+Silnejsi zihadla.	Stronger stingers.
+Bourny jezdec	Storm Rider
+Jedovy jezdec	Poison Rider
+s jedovy vir:	s poison vortex:
+s poskozeni a jed.	s damage and poison.
+Kostlivec zblizka. Skeletal resurrection:	Melee skeleton. Skeletal resurrection:
+s po padu vstane s plnymi zivoty (jednou za vlnu).	s after falling it rises with full health (once per wave).
+nepratelum kolem cile. Brneni	to enemies around the target. Armor
+Bez utoku. Aura zurivosti: jednotky a hrdina do	No attack. Fury aura: units and hero within
+% vic poskozeni. Aura regenerace:	% more damage. Regeneration aura:
+HP za sekundu. Nestackuji se. Brneni	HP per second. Do not stack. Armor
+Skeletal resurrection a Cleave. Enrage:	Skeletal resurrection and Cleave. Enrage:
+% sance pri utoku na +	% chance on attack for +
+Kouzelnik: stinove strely. Kazdych	Caster: shadow bolts. Every
+s vyvola kosteneho strelce (	s summons a bone archer (
+Silnejsi strely, kazdych	Stronger bolts, every
+kostene strelce.	bone archers.
+s vyvola Infernala (	s summons an Infernal (
+HP, brneni	HP, armor
+%): pali nepratele kolem	%): burns enemies around
+HP za sekundu.	HP per second.
+Raise dead: kazdych	Raise dead: every
+s ozivi nejsilnejsi padlou jednotku do	s revives the strongest fallen unit within
+yd s polovinou zivotu (ne vyvolanou).	yd with half health (not a summoned one).
+% sance pri utoku na	% chance on attack for
+neredukovatelneho poskozeni nahodnemu nepriteli v dosahu.	unmitigable damage to a random enemy in range.
+nahodnym nepratelum.	to random enemies.
+s kletba na nejvetsi skupinu (	s curse on the biggest group (
+yd): prokleti nepratele	yd): cursed enemies for
+s minou utok s	s miss attacks with a
+% sanci.	% chance.
+strely na nahodne nepratele v dosahu:	shoots random enemies in range:
+poskozeni a omraceni na	damage and stun for
+s (boss bez omraceni).	s (bosses not stunned).
+Tank. Flesh explosion: pri padu	Tank. Flesh explosion: on death
+poskozeni nepratelum do	damage to enemies within
+yd. Brneni	yd. Armor
+Huge flesh explosion: pri padu	Huge flesh explosion: on death
+Massive flesh explosion: pri padu	Massive flesh explosion: on death
+neredukovatelneho poskozeni za sekundu nepratelum do	unreducible damage per second to enemies within
+yd (nestackuje se). Brneni	yd (does not stack). Armor
+Oblehaci: obr ze sesitych tel hazi maso s plosnym poskozenim (	Siege: stitched-body giant throws flesh with area damage (
+% do	% within
+yd). Brneni	yd). Armor
+Silnejsi zasahy. Brneni	Stronger hits. Armor
+Neredukovatelne poskozeni (ignoruje brneni i odolnost), splash	Unreducible damage (ignores armor and resistance), splash
+Magicke poskozeni, splash	Magic damage, splash
+yd. Kazdy dopad necha	yd. Each impact leaves
+s horici zem (stackuje se). Brneni	s of burning ground (stacks). Armor
+Leci nejvic zranenou jednotku nebo hrdinu (	Heals the most wounded unit or hero (
+HP kazde	HP every
+HP nejvic zranenemu a dalsim	HP to the most wounded and the next
+(odraz do	(jump within
+Leci	Heals
+HP. Aura: jednotky a hrdina do	HP. Aura: units and hero within
+yd si vyleci	yd heal
+% zpusobeneho poskozeni.	% of damage dealt.
+Ultimatni jednotka. Mraziva strela, splash	Ultimate unit. Frost bolt, splash
+yd, zpomali pohyb o	yd, slows movement by
+% a utok o	% and attack by
+%. Brneni	%. Armor
+Neredukovatelne poskozeni i splash (ignoruje brneni i odolnost). Brneni	Unreducible damage and splash (ignores armor and resistance). Armor
+% sance zmrazit vsechny do	% chance to freeze all within
+s (boss ne). Brneni	s (not bosses). Armor
+s hodi sit: cil a	s throws a net: target and
+dalsich do	others within
+yd se	yd are
+s nehnou a bijou jen toho, kdo je na dosah.	s rooted, hitting only whoever is in range.
+Lovec	Hunter
+Sit kazdych	Net every
+s na	s for
+s (cil a	s (target and
+Lovec do siti	Net Hunter
+Velka sit kazdych	Big net every
+s: cil a	s: target and
+Ostnata sit	Barbed Net
+dalsich). Chyceni krvaceji a dostavaji o	others). Netted enemies bleed and take an extra
+Starsi vestec	Elder Seer
+Prilivovy vestec	Tidal Seer
+Vestec hlubin	Deep Seer
+Retezove leceni:	Chain heal:
+Jed: zpomali o	Poison: slows by
+s a	s and
+s. Rana zasahne i	s. Wound also hits
+dalsi vedle cile za	more next to the target for
+Plizivec	Creeper
+Silnejsi jed a rany. Brneni	Stronger poison and wounds. Armor
+Paralyzujici jed: zpomali o	Paralyzing poison: slows by
+% a otraveny utoci o	% and poisoned enemies attack
+% pomaleji. Brneni	% slower. Armor
+Morovy plizivec	Plague Creeper
+Jedovy oblak: nepratele do	Poison cloud: enemies within
+yd kolem nej jsou otraveni. Brneni	yd around it are poisoned. Armor
+Harpuna zrani i okoli:	Harpoon also hurts surroundings:
+% vsem do	% to all within
+yd od cile.	yd of the target.
+Stary harpunar	Old Harpooner
+Silnejsi harpuna.	Stronger harpoon.
+Trojzubec	Trident
+Trojzubec preskoci na	Trident jumps to
+Lovec prilivu	Tide Hunter
+Vetsi vybuch (	Bigger blast (
+yd) a zpomaleni o	yd) and slow by
+Vodni strela:	Water bolt:
+yd a zpomaleni o	yd and slow by
+Prilivovy saman	Tidal Shaman
+Silnejsi vodni strela.	Stronger water bolt.
+Vodni smrst	Waterspout
+s vir:	s whirl:
+Bourny privolavac	Storm Summoner
+Tank. Rana zasahne i	Tank. Wound also hits
+dalsi nepratele vedle cile za	more enemies next to the target for
+Naga bojovnik	Naga Warrior
+Vic zivotu a silnejsi rany. Brneni	More health and stronger wounds. Armor
+Hadi straz	Serpent Guard
+Zasazeni nepratele utoci o	Hit enemies attack
+Britvoocas	Razoreye
+Rana zasahne i	Wound also hits
+dalsi nepratele za	more enemies for
+% a krvaceni (	% and bleed (
+Ledova strela:	Frostbolt:
+Naga carodejka	Naga Sorceress
+Silnejsi ledova strela.	Stronger Frostbolt.
+Morska carodejnice	Sea Witch
+Rozvetveny blesk na	Forked lightning on
+nepratele najednou, zpomali o	enemies at once, slows by
+Sirena hlubin	Deep Siren
+s vir na nejvetsi shluk:	s whirl on the biggest cluster:
+Drahy a odolny stroj. Pila zasahne i	Costly, sturdy machine. Saw also hits
+dalsi nepratele kolem cile za	more enemies around the target for
+% a zpusobi krvaceni (	% and causes bleed (
+Tezky trhac	Heavy Ripper
+Vic zivotu a silnejsi pila. Brneni	More health and stronger saw. Armor
+Tezebni stroj	Mining Machine
+Velka pila: zasahne i	Big saw: also hits
+dalsich nepratel za	more enemies for
+Krvava pila	Bloody Saw
+Hluboke rany: krvaceni	Deep wounds: bleed
+Zajici	Rabbits
+Koboldi	Kobolds
+Murloci	Murlocs
+Plainstrideri (rychli)	Plainstriders (fast)
+Quilboarove (brneni)	Quilboars (armor)
+Gnollove + assassini	Gnolls + assassins
+Raptori (rychli)	Raptors (fast)
+Ghoulove (odolni magii)	Ghouls (magic resistant)
+Ogrove (brneni)	Ogres (armor)
+BOSS: Velky kodo	BOSS: Great Kodo
+Kentauri + lecitele	Centaurs + healers
+Harpyje (rychle)	Harpies (fast)
+Bazilisci + assassini	Basilisks + assassins
+Skorpidi (minibossove, odolni magii)	Scorpids (minibosses, magic resistant)
+Satyrove + stitonosi	Satyrs + shieldbearers
+Pavouci (hejno)	Spiders (swarm)
+Trollove (regenerace) + assassini	Trolls (regeneration) + assassins
+Zemni elementalove (minibossove, rozpad)	Earth Elementals (minibosses, split)
+Furbolgove (zurivost)	Furbolgs (enrage)
+BOSS: Goblinsky drtic	BOSS: Goblin Crusher
+Nagy + lecitele + stitonosi	Nagas + healers + shieldbearers
+Worgove (zurivost, rychli) + assassini	Worgs (enrage, fast) + assassins
+Kostlivci (rozpad)	Skeletons (split)
+Ohnivi elementalove (minibossove, rozpad)	Fire Elementals (minibosses, split)
+Kamenni golemove (brneni, pomali)	Stone Golems (armor, slow)
+Kentauri: kontrolni mix	Centaurs: control mix
+Dracci (hejno, rychli) + assassini	Whelps (swarm, fast) + assassins
+Ogri magove (minibossove, brneni i odolnost)	Ogre Mages (minibosses, armor and resistance)
+Vyber ze vseho + kolos	Mix of everything + colossus
+BOSS: Cerny drak	BOSS: Black Dragon
+Zajic	Rabbit
+Prekazka	Obstacle
+Velky kodo	Great Kodo
+Strazce hradu	Castle Guard
+Hero Defense - testy	Hero Defense - tests
+Knihovnik	Librarian
+Hero Defense - knizky kouzel	Hero Defense - spell books
+Hero Defense - hrbitov	Hero Defense - graveyard
+Nabidka na kazdou vlnu	Offer every wave
+Goblinsky drtic	Goblin Crusher
+Cerny drak	Black Dragon
+Svitek zkusenosti	Experience Scroll
+Test: helmy	Test: helmets
+Hero Defense - test itemu	Hero Defense - item test
+Test: hrudniky	Test: chests
+Test: nohy	Test: legs
+Test: boty	Test: boots
+Test: prsteny	Test: rings
+Test: zbrane	Test: weapons
+Test: luky a pusky	Test: bows and guns
+Test: stity	Test: shields
+Test: trinkety	Test: trinkets
+Hero Defense - jednotka	Hero Defense - unit
+% zkusenosti do dalsiho levelu.	% experience to next level.
+Zeton prehozeni	Reroll Token
+Hero Defense: dalsi prehozeni karet pri vyberu kouzla.	Hero Defense: another card reroll when choosing a spell.
+Startovni sekera	Starting Axe
+Hero Defense: startovni sekera Shamana.	Hero Defense: Shaman's starting axe.
+Kniha utoku	Book of Attack
+Vyber ze	Choose from
+karet: kouzlo na jeden cil nebo jeho vylepseni.	cards: single-target spell or its upgrade.
+Kniha zkazy	Book of Doom
+karet: plosne kouzlo nebo jeho vylepseni.	cards: area spell or its upgrade.
+Kniha podpory	Book of Support
+karet: kouzlo podpory jednotek nebo jeho vylepseni.	cards: unit support spell or its upgrade.
+Kniha obrany	Book of Defense
+karet: obranne kouzlo nebo jeho vylepseni.	cards: defensive spell or its upgrade.
+Kozena kapuce	Leather Hood
+Krouzkova prilba	Mail Helm
+Platova helma	Plate Helmet
+Kozena vesta	Leather Vest
+Krouzkova kosile	Mail Hauberk
+Platovy kyrys	Plate Cuirass
+Kozene kalhoty	Leather Pants
+Krouzkove nohavice	Mail Pants
+Platove nohavice	Plate Pants
+Kozene boty	Leather Boots
+Krouzkove boty	Mail Boots
+Platove boty	Plate Boots
+Dreveny stit	Wooden Shield
+Zelezny stit	Iron Shield
+Mithrilovy stit	Mithril Shield
+Medeny prsten	Copper Ring
+Stribrny prsten	Silver Ring
+Zlaty prsten	Gold Ring
+Kratky mec	Short Sword
+Dlouhy mec	Long Sword
+Runovy mec	Runic Sword
+Sekyrka	Hatchet
+Valecna sekera	War Axe
+Runova sekera	Runic Axe
+Jasanova hul	Ash Staff
+Carodejna hul	Sorcerer's Staff
+Runova hul	Runic Staff
+Lovecky luk	Hunting Bow
+Dlouhy luk	Longbow
+Runovy luk	Runic Bow
+Puska	Rifle
+Musketa	Musket
+Runova puska	Runic Rifle
+Zarivy Ankh vzkriseni	Radiant Ankh of Resurrection
+Kdyz padnes, za	When you fall, in
+s te na miste ozivi. Cooldown	s you revive on the spot. Cooldown
+Opotrebovany Utheruv stit	Worn Uther's Shield
+Pri poklesu na	When dropping to
+% zivotu Divine Shield na	% health, Divine Shield for
+s (zadne poskozeni). Cooldown	s (no damage). Cooldown
+Zarivy Utheruv stit	Radiant Uther's Shield
+Prastary Utheruv stit	Ancient Uther's Shield
+Opotrebovany Hand of Midas	Worn Hand of Midas
+% sance, ze zabiti da	% chance a kill gives
+x goldy a XP (i zabiti tvou jednotkou).	x gold and XP (also kills by your unit).
+Zarivy Hand of Midas	Radiant Hand of Midas
+Prastary Hand of Midas	Ancient Hand of Midas
+Opotrebovany Cloak of Flames	Worn Cloak of Flames
+Ohen kolem tebe:	Fire around you:
+poskozeni za sekundu nepratelum do	damage per second to enemies within
+yd (roste s urovni predmetu).	yd (scales with item level).
+Zarivy Cloak of Flames	Radiant Cloak of Flames
+Prastary Cloak of Flames	Ancient Cloak of Flames
+Opotrebovany Gem of Echoes	Worn Gem of Echoes
+% sance, ze se kouzlo nebo utok provede znovu.	% chance for a spell or attack to repeat.
+Zarivy Gem of Echoes	Radiant Gem of Echoes
+Prastary Gem of Echoes	Ancient Gem of Echoes
+Opotrebovana Book of Knowledge	Worn Book of Knowledge
+% zkusenosti.	% experience.
+Zariva Book of Knowledge	Radiant Book of Knowledge
+Prastara Book of Knowledge	Ancient Book of Knowledge
+Opotrebovany Four-leaf Clover	Worn Four-leaf Clover
+stesti (lepsi karty kouzel, vic itemu a lepsi rarita).	luck (better spell cards, more items and better rarity).
+Zarivy Four-leaf Clover	Radiant Four-leaf Clover
+Prastary Four-leaf Clover	Ancient Four-leaf Clover
+Opotrebovany Building Hammer	Worn Building Hammer
+% sance, ze postavena jednotka vrati svou cenu.	% chance a built unit refunds its cost.
+Zarivy Building Hammer	Radiant Building Hammer
+Prastary Building Hammer	Ancient Building Hammer
+Opotrebovany Upiri tesak	Worn Vampiric Cleaver
+Tvoje poskozeni te leci o	Your damage heals you for
+Zarivy Upiri tesak	Radiant Vampiric Cleaver
+Prastary Upiri tesak	Ancient Vampiric Cleaver
+Opotrebovany Prapor velitele	Worn Commander's Banner
+yd od tebe davaji o	yd from you deal
+Zarivy Prapor velitele	Radiant Commander's Banner
+Prastary Prapor velitele	Ancient Commander's Banner
+Opotrebovany Kamen strazce	Worn Guardian Stone
+yd od tebe dostavaji o	yd from you take
+% mene poskozeni.	% less damage.
+Zarivy Kamen strazce	Radiant Guardian Stone
+Prastary Kamen strazce	Ancient Guardian Stone
+Opotrebovane Presypaci hodiny	Worn Hourglass
+% sance, ze zabiti obnovi vsechny tve cooldowny.	% chance a kill resets all your cooldowns.
+Zarive Presypaci hodiny	Radiant Hourglass
+Prastare Presypaci hodiny	Ancient Hourglass
+Opotrebovany Roh zurivosti	Worn Horn of Fury
+Po schopnosti s cooldownem aspon	After an ability with a cooldown of at least
+s davas	s you deal
+Zarivy Roh zurivosti	Radiant Horn of Fury
+Prastary Roh zurivosti	Ancient Horn of Fury
+Opotrebovany Mrazivy krystal	Worn Frost Crystal
+% sance, ze tvuj zasah zpomali cil o	% chance your hit slows the target by
+Zarivy Mrazivy krystal	Radiant Frost Crystal
+Prastary Mrazivy krystal	Ancient Frost Crystal
+Opotrebovany Amulet boure	Worn Storm Amulet
+% sance pri primem zasahu tve schopnosti (ne tik DoT): blesk na	% chance on direct hit of your ability (not DoT ticks): lightning for
+% poskozeni toho zasahu (s bonusy hrdiny).	% of that hit's damage (with hero bonuses).
+Zarivy Amulet boure	Radiant Storm Amulet
+Prastary Amulet boure	Ancient Storm Amulet
+Opotrebovany Trnity idol	Worn Thorny Idol
+Odrazi	Reflects
+% poskozeni z ran nepratel zpet na utocnika.	% of damage from enemy wounds back to the attacker.
+Zarivy Trnity idol	Radiant Thorny Idol
+Prastary Trnity idol	Ancient Thorny Idol
+Opotrebovany Zloduv mesec	Worn Thief's Moon
+% goldu za zabiti (i tvou jednotkou).	% gold per kill (also by your unit).
+Zarivy Zloduv mesec	Radiant Thief's Moon
+Prastary Zloduv mesec	Ancient Thief's Moon
+Vichrova sekera	Whirlwind Axe
+Whirlwind: Whirlwind se po	Whirlwind: Whirlwind spins a second time after
+s zatoci podruhe. Kazdy zasazeny nepritel zkrati jeho cooldown o	s. Each enemy hit reduces its cooldown by
+s (nejvic	s (max
+Hromova pecet	Thunder Seal
+Thunder Clap: Thunder Clap omraci zasazene na	Thunder Clap: Thunder Clap stuns enemies hit for
+s (bosse ne) a dava o	s (not bosses) and gives
+Struna tisice sipu	String of a Thousand Arrows
+Multi-Shot: Multi-Shot zasahne o	Multi-Shot: Multi-Shot hits
+cile vic. Kazdy zasah zkrati cooldown Aimed Shot o	more targets. Each hit reduces Aimed Shot cooldown by
+Lovcova trofej	Hunter's Trophy
+Hunter's Mark: Kdyz oznaceny nepritel zemre, Hunter's Mark preskoci na nejblizsiho do	Hunter's Mark: When a marked enemy dies, Hunter's Mark jumps to the nearest within
+yd. Oznaceni dostavaji o	yd. Marked enemies take
+Hul plamenneho srdce	Staff of the Flame Heart
+Pyroblast: Kriticky Pyroblast vybuchne kolem cile (	Pyroblast: Critical Pyroblast explodes around the target (
+% poskozeni). Kazdy Pyroblast zkrati svuj cooldown o	% damage). Each Pyroblast reduces its cooldown by
+Prsten vecne zimy	Ring of Eternal Winter
+Frost Nova: Nepratele zmrazeni Frost Novou dostavaji o	Frost Nova: Enemies frozen by Frost Nova take
+% vic poskozeni. Cooldown Frost Novy o	% more damage. Frost Nova cooldown is shorter by
+Hul morove duse	Staff of the Plague Soul
+Corruption: Corruption tika o	Corruption: Corruption ticks
+% rychleji a po smrti cile preskoci na	% faster and on target death jumps to
+nejblizsi nepratele bez Corruption.	nearest enemies without Corruption.
+Lebka zatracence	Skull of the Damned
+Shadow Bolt: Shadow Bolt se odrazi na	Shadow Bolt: Shadow Bolt bounces to
+% poskozeni).	% damage).
+Sekera bouri	Storm Axe
+Windfury Weapon: Vir Windfury Weapon zasahne o	Windfury Weapon: Windfury Weapon whirl hits
+nepratele vic do	more enemies within
+yd a zkrati cooldown soku o	yd and reduces Shock cooldown by
+Prsten zhaveho jadra	Ring of the Glowing Core
+Fiery Weapon: Zapaleni z Fiery Weapon hori o	Fiery Weapon: Ignite from Fiery Weapon burns
+% vic a po smrti cile preskoci se zbytkem poskozeni na	% more and on target death jumps with the remaining damage to
+nejblizsi nepratele.	nearest enemies.
+Hul prilivu	Staff of the Tide
+Healing Wave: Healing Wave leci o	Healing Wave: Healing Wave heals
+cile vic. Preleceni zustane	more targets. Overhealing stays
+s jako stit (nejvys polovina leceni).	s as a shield (at most half of the healing).
+Pecet predku	Seal of the Ancestors
+Bloodlust: Bloodlust dostanou i	Bloodlust: Bloodlust also affects
+nejblizsi jednotky u cile a trva o	nearest units near the target and lasts
+s dele.	s longer.
+Truhla po vlne	Wave Chest
+Hero Defense: hrad	Hero Defense: castle
+s zrychli Quick Strike o	s speeds up Quick Strike by
+% (kratsi cooldown).	% (shorter cooldown).
+Hero Defense: puvodni vybava pryc	Hero Defense: original gear removed
+Mraziva vila	Frost Fairy
+Jedovata dryada	Poison Dryad
+Gan'argove + lecitele	Gan'args + healers
+Pekelni psi (rychli)	Hellhounds (fast)
+Voidwalkeri + assassini	Voidwalkers + assassins
+Doomguardi (minibossove, odolni magii)	Doomguards (minibosses, magic resistant)
+Wrathguardi + stitonosi	Wrathguards + shieldbearers
+Impove (hejno)	Imps (swarm)
+Sukuby (regenerace) + assassini	Succubi (regeneration) + assassins
+Abyssalove (minibossove, rozpad)	Abyssals (minibosses, split)
+Felguardi (zurivost)	Felguards (enrage)
+Vargulove + lecitelky + stitonosi	Vargul + healers + shieldbearers
+Geistove (zurivost, rychli) + assassini	Geists (enrage, fast) + assassins
+Kosteni pavouci (rozpad)	Bone Spiders (split)
+Mrazivi prizraci (minibossove, rozpad)	Cold Wraiths (minibosses, split)
+Kryptovi lordi (brneni, pomali)	Crypt Lords (armor, slow)
+Pohroma: kontrolni mix	Scourge: control mix
+Gargoyly (hejno, rychle) + assassini	Gargoyles (swarm, fast) + assassins
+San'layn (minibossove, brneni i odolnost)	San'layn (minibosses, armor and resistance)
+Pekelna salva	Hellfire Volley
+Pekelny plamen	Hellflame
+Pekelne miny	Hell Mines
+Mrazivy dech	Frost Breath
+Gnollove + lovci a assassini	Gnolls + hunters and assassins
+Impove (hejno, strili)	Imps (swarm, ranged)
+Gargoyly (hejno, strili) + assassini	Gargoyles (swarm, ranged) + assassins
+Pekelni psi (rychli) + oslabovacky	Hellhounds (fast) + debuffers
+Felguardi (zurivost) + oslabovacky	Felguards (enrage) + debuffers
+Kosteni pavouci (rozpad) + oslabovaci	Bone Spiders (split) + debuffers
+Kryptovi lordi (brneni, pomali) + oslabovaci	Crypt Lords (armor, slow) + debuffers
+Doomguardi (minibossove, odolni magii, omracuji)	Doomguards (minibosses, magic resistant, stun)
+Abyssalove (minibossove, rozpad, vybuchy)	Abyssals (minibosses, split, blasts)
+Mrazivi prizraci (minibossove, rozpad, vybuchy)	Cold Wraiths (minibosses, split, blasts)
+San'layn (minibossove, brneni, omracuji)	San'layn (minibosses, armor, stun)
+drop gearu: bezny nepritel jen s tolika % sance z loot_xp, miniboss vlny s celou	gear drop: normal enemy only with this % chance from loot_xp, wave miniboss with the full
+elita na zavolani (Vyvolavac elit): zivoty v % bezneho nepritele vlny	on-call elite (Elite Summoner): health in % of the wave's normal enemy
+elita na zavolani: rana (i vybuch minibosse a strela) v % bezneho nepritele vlny	on-call elite: wound (also miniboss blast and bolt) in % of the wave's normal enemy
+elita na zavolani: goldy a XP za zabiti v % bezneho nepritele vlny	on-call elite: gold and XP per kill in % of the wave's normal enemy
+elita na zavolani: nejdriv do vlny s timto cislem (	on-call elite: earliest in the wave with this number (
+= az po prvnim bossovi)	= only after the first boss)
+Vyvolavac elit	Elite Summoner
+Elita do pristi vlny	Elite for next wave
+Zakoupit dalsi slot	Buy another slot
+Hero Defense: Cerny trh ti bude kazdou vlnu nabizet o jeden kus vic.	Hero Defense: The Black Market will offer you one more item each wave.
+Fel Reaver: driv zasahl hrdinu az	Fel Reaver: previously hit heroes up to
+yd od stredu	yd from the center
+Hero Defense: vchod do instance hry	Hero Defense: game instance entrance
+Tank gnomu	Gnome Tank
+Tank goblinu	Goblin Tank
+Hero Defense: tank na zavodisti	Hero Defense: racetrack tank
+Hero Defense: Cannon zasahuje tank gnomu	Hero Defense: Cannon hits the Gnome Tank
+Hero Defense: Cannon zasahuje tank goblinu	Hero Defense: Cannon hits the Goblin Tank
+PAUZA	PAUSED
+ano	yes
+assassini	assassins
+cena	price
+chyba	bug
+chybi	missing
+fyzicke	physical
+hejno	swarm
+hra	game
+jednotka	unit
+jine	other
+koren	root
+lecitele	healers
+magicke	magic
+minibossove	minibosses
+moje	mine
+napad	idea
+nepritel	enemy
+neutoci	does not attack
+nevybrana	not chosen
+nikdo	nobody
+obrany	defense
+odpojen	disconnected
+okamzite	instant
+omraceni	stun
+oslabovaci	debuffers
+plocha	area
+podpory	support
+pozvanka	invitation
+prohra	defeat
+regenerace	regeneration
+rozpad	decay
+sila	strength
+startovni	starting
+stitonosi	shieldbearers
+strelci	ranged
+trvani	duration
+ucet	account
+ukonceno	ended
+utoku	attack
+vsichni	everyone
+vybuchy	explosions
+vyhra	victory
+vzdy	always
+zblizka	melee
+zkazy	doom
+zurivost	fury
+- Starfall a Moonfire	- Starfall and Moonfire
+yd a	yd and
+Uder zbrani:	Weapon strike:
+Silny uder zbrani:	Heavy weapon strike:
+nepratele pred tebou, kazdemu	enemies in front of you, each for
+Rychla arkanni strela: poskozeni zbrane (	Quick arcane shot: weapon damage (
+s. Sili s DPS zbrane (	s. Scales with weapon DPS (
+Mirena strela: poskozeni zbrane (	Aimed shot: weapon damage (
+nepratele, kazdemu poskozeni zbrane (	enemies, each for weapon damage (
+). Hrdina muze dal bojovat.	). The hero can keep fighting.
+Dva udery sekerami: hlavni rukou do cile za	Two axe strikes: main hand hits the target for
+poskozeni zbrane +	weapon damage +
+poskozeni zbrane	weapon damage
+zbran +	weapon +
+ostatni	other
+item:	item:
+Portrait	Portrait
+Middle	Middle
+Tab	Tab
+Highlight	Highlight
+Tooltip	Tooltip
+Header	Header
+Key Bindings	Key Bindings
+Log Out	Log Out
+Exit Game	Exit Game
+Return to Game	Return to Game
+Options	Options
+Main Menu	Main Menu
+Game Menu	Game Menu
+Background	Background
+Name	Name
+Backdrop	Backdrop
+Item	Item
+Melee	Melee
+Ranged	Ranged
+Spell	Spell
+Shaman	Shaman
+Finger	Finger
+Slot	Slot
+Trinket	Trinket
+Mana	Mana
+Rage	Rage
+-  level	-  level
+General	General
+Trade	Trade
+azerothcore	azerothcore
+HP	HP
+arena	arena
+arenas;	arenas;
+level	level
+lvl;	lvl;
+tp;castle	tp;castle
+tp;arena	tp;arena
+jump;	jump;
+min)	min)
+vendor;	vendor;
+Legendary	Legendary
+DV;open	DV;open
+Feedback	Feedback
+FB;OK	FB;OK
+FB;X;	FB;X;
+scale	scale
+Argent Stand: /hdui scale	Argent Stand: /hdui scale
+LOG;L;	LOG;L;
+yd)	yd)
+Boss	Boss
+g	g
+off	off
+s	s
+yd	yd
+Splash	Splash
+Argent Stand	Argent Stand
+mag.	mag.
+Arena	Arena
+MVP:	MVP:
+AUTO	AUTO
+Lobby	Lobby
+PV;	PV;
+Left	Left
+Right	Right
+Mid	Mid
+Support	Support
+Summon	Summon
+Online (	Online (
+Cheer	Cheer
+ff	ff
+eff	eff
+dd	dd
+ffa	ffa
+ee	ee
+ffff	ffff
+talent;	talent;
+Rank	Rank
+(level	(level
+UNIT_	UNIT_
+Boss:	Boss:
+Glow	Glow
+Lobby (	Lobby (
+Account	Account
+Password	Password
+Label	Label
+Fill	Fill
+Menu	Menu
+realmList	realmList
+Level	Level
+charcreate	charcreate
+realmwizard	realmwizard
+SELECT `ability`, `name`, `first_ms`, `cooldown_ms`, `warn_ms`, `radius`, `width`, `damage`, `damage_pct`, `unit_damage_pct`, `duration_ms`, `interval_ms`, `count`, `speed`, `arc`, `entry`, `zone_radius`, `zone_ms`, `zone_damage_pct`, `add_health`, `uses` FROM `hd_boss_ability` WHERE `boss` =	SELECT `ability`, `name`, `first_ms`, `cooldown_ms`, `warn_ms`, `radius`, `width`, `damage`, `damage_pct`, `unit_damage_pct`, `duration_ms`, `interval_ms`, `count`, `speed`, `arc`, `entry`, `zone_radius`, `zone_ms`, `zone_damage_pct`, `add_health`, `uses` FROM `hd_boss_ability` WHERE `boss` =
+ORDER BY `ability`	ORDER BY `ability`
+Ready	Ready
+Illidan	Illidan
+(arena	(arena
+INSERT INTO `hd_game` (`id`, `started_at`, `ended_at`, `players`, `waves`, `result`) VALUES (	INSERT INTO `hd_game` (`id`, `started_at`, `ended_at`, `players`, `waves`, `result`) VALUES (
+, FROM_UNIXTIME(	, FROM_UNIXTIME(
+), NOW(),	), NOW(),
+INSERT INTO `hd_game_player` (`game_id`, `player_guid`, `player_name`, `arena`, `kills`, `leaks`, `hero_damage`, `tower_damage`, `gold_earned`, `account`, `hero_level`) VALUES (	INSERT INTO `hd_game_player` (`game_id`, `player_guid`, `player_name`, `arena`, `kills`, `leaks`, `hero_damage`, `tower_damage`, `gold_earned`, `account`, `hero_level`) VALUES (
+Elite	Elite
+READY:	READY:
+HP.	HP.
+yd.	yd.
+Hand of Midas:	Hand of Midas:
+x	x
+SELECT `wave`, `name`, `creature_entry`, `count`, `health`, `speed`, `castle_damage`, `spawn_interval_ms`, `bounty`, `xp`, `is_boss`, `chest_gold`, `damage`, `attack_ms`, `armor_pct`, `resist_pct`, `trait` FROM `hd_wave` ORDER BY `wave`	SELECT `wave`, `name`, `creature_entry`, `count`, `health`, `speed`, `castle_damage`, `spawn_interval_ms`, `bounty`, `xp`, `is_boss`, `chest_gold`, `damage`, `attack_ms`, `armor_pct`, `resist_pct`, `trait` FROM `hd_wave` ORDER BY `wave`
+SELECT `wave`, `creature_entry`, `count`, `trait`, `health_pct`, `damage_pct`, `speed_pct` FROM `hd_wave_group` ORDER BY `wave`, `creature_entry`	SELECT `wave`, `creature_entry`, `count`, `trait`, `health_pct`, `damage_pct`, `speed_pct` FROM `hd_wave_group` ORDER BY `wave`, `creature_entry`
+SELECT `t`.`entry`, `line`, `parent`, `name`, `description`, `cost`, `t`.`damage_min`, `t`.`damage_max`, `attack_interval_ms`, `range_yd`, `targets`, `projectile_spell`, `splash_radius`, `splash_pct`, `chain_count`, `chain_radius`, `chain_pct`, `t`.`dot_pct`, `t`.`dot_ms`, `dot_chance`, `dot_spell`, `t`.`slow_pct`, `slow_ms`, `vuln_pct`, `vuln_ms`, `crit`, `melee`, `impact_spell`, COALESCE(`a`.`ability`, ''), COALESCE(`a`.`cooldown_ms`,	SELECT `t`.`entry`, `line`, `parent`, `name`, `description`, `cost`, `t`.`damage_min`, `t`.`damage_max`, `attack_interval_ms`, `range_yd`, `targets`, `projectile_spell`, `splash_radius`, `splash_pct`, `chain_count`, `chain_radius`, `chain_pct`, `t`.`dot_pct`, `t`.`dot_ms`, `dot_chance`, `dot_spell`, `t`.`slow_pct`, `slow_ms`, `vuln_pct`, `vuln_ms`, `crit`, `melee`, `impact_spell`, COALESCE(`a`.`ability`, ''), COALESCE(`a`.`cooldown_ms`,
+), COALESCE(`a`.`radius`,	), COALESCE(`a`.`radius`,
+), COALESCE(`a`.`duration_ms`,	), COALESCE(`a`.`duration_ms`,
+), COALESCE(`a`.`damage_min`,	), COALESCE(`a`.`damage_min`,
+), COALESCE(`a`.`damage_max`,	), COALESCE(`a`.`damage_max`,
+), COALESCE(`a`.`value`,	), COALESCE(`a`.`value`,
+), COALESCE(`a`.`count`,	), COALESCE(`a`.`count`,
+), COALESCE(`a`.`dot_pct`,	), COALESCE(`a`.`dot_pct`,
+), COALESCE(`a`.`dot_ms`,	), COALESCE(`a`.`dot_ms`,
+), COALESCE(`a`.`slow_pct`,	), COALESCE(`a`.`slow_pct`,
+), COALESCE(`a`.`summon_entry`,	), COALESCE(`a`.`summon_entry`,
+), COALESCE(`a`.`spell`,	), COALESCE(`a`.`spell`,
+), COALESCE(`a`.`visual_spell`,	), COALESCE(`a`.`visual_spell`,
+), COALESCE(`a`.`health`,	), COALESCE(`a`.`health`,
+), COALESCE(`a`.`armor`,	), COALESCE(`a`.`armor`,
+) FROM `hd_tower` `t` LEFT JOIN `hd_tower_ability` `a` ON `a`.`entry` = `t`.`entry`	) FROM `hd_tower` `t` LEFT JOIN `hd_tower_ability` `a` ON `a`.`entry` = `t`.`entry`
+SELECT `line`, `heal_hp`, `heal_per_tier`, `heal_radius`, `heal_ms`, `tank`, `health_pct`, `taunt_radius`, `taunt_ms`, `magic`, `role` FROM `hd_unit_role`	SELECT `line`, `heal_hp`, `heal_per_tier`, `heal_radius`, `heal_ms`, `tank`, `health_pct`, `taunt_radius`, `taunt_ms`, `magic`, `role` FROM `hd_unit_role`
+SELECT `entry`, `armor_pct`, `speed_pct`, `health`, `dmg_type`, `heal_hp`, `heal_targets`, `revive_ms`, `cleave_count`, `cleave_pct`, `cleave_radius`, `enrage_chance`, `enrage_damage_pct`, `enrage_haste_pct`, `enrage_ms`, `enrage_icd_ms`, `coil_chance`, `coil_targets`, `coil_damage_min`, `coil_damage_max`, `explode_damage_min`, `explode_damage_max`, `explode_radius`, `attack_slow_pct`, `freeze_chance`, `freeze_radius`, `freeze_ms` FROM `hd_unit_stats`	SELECT `entry`, `armor_pct`, `speed_pct`, `health`, `dmg_type`, `heal_hp`, `heal_targets`, `revive_ms`, `cleave_count`, `cleave_pct`, `cleave_radius`, `enrage_chance`, `enrage_damage_pct`, `enrage_haste_pct`, `enrage_ms`, `enrage_icd_ms`, `coil_chance`, `coil_targets`, `coil_damage_min`, `coil_damage_max`, `explode_damage_min`, `explode_damage_max`, `explode_radius`, `attack_slow_pct`, `freeze_chance`, `freeze_radius`, `freeze_ms` FROM `hd_unit_stats`
+SELECT DISTINCT `itemid` FROM `playercreateinfo_item`	SELECT DISTINCT `itemid` FROM `playercreateinfo_item`
+g.	g.
+s.	s.
+x (+	x (+
+Building Hammer:	Building Hammer:
+g).	g).
+O;	O;
+Wave	Wave
+INSERT INTO `hd_balance_wave` (`game_started`, `wave`, `wave_name`, `wave_seconds`, `enemy_health`, `armor_pct`, `resist_pct`, `players`, `player_guid`, `player_name`, `class`, `level`, `hero_damage`, `unit_damage`, `kills`, `leaks`, `gold`, `gold_spent`, `units`, `unit_tiers`, `income`, `income_level`) VALUES (FROM_UNIXTIME(	INSERT INTO `hd_balance_wave` (`game_started`, `wave`, `wave_name`, `wave_seconds`, `enemy_health`, `armor_pct`, `resist_pct`, `players`, `player_guid`, `player_name`, `class`, `level`, `hero_damage`, `unit_damage`, `kills`, `leaks`, `gold`, `gold_spent`, `units`, `unit_tiers`, `income`, `income_level`) VALUES (FROM_UNIXTIME(
+s, max	s, max
+ms, max	ms, max
+ms	ms
+SELECT `id`, `players`, `waves`, `result`, `ended_at` FROM `hd_game` ORDER BY `waves` DESC, `players` DESC, `id` ASC LIMIT	SELECT `id`, `players`, `waves`, `result`, `ended_at` FROM `hd_game` ORDER BY `waves` DESC, `players` DESC, `id` ASC LIMIT
+SELECT `player_name`, SUM(`kills`), SUM(`leaks`), COUNT(*) FROM `hd_game_player` GROUP BY `player_guid`, `player_name` ORDER BY SUM(`kills`) DESC LIMIT	SELECT `player_name`, SUM(`kills`), SUM(`leaks`), COUNT(*) FROM `hd_game_player` GROUP BY `player_guid`, `player_name` ORDER BY SUM(`kills`) DESC LIMIT
+boss Fel Reaver	boss Fel Reaver
+boss Sindragosa	boss Sindragosa
+SELECT c.`name`, COUNT(*), SUM(g.`result` = 'vyhra'), MAX(g.`waves`), SUM(p.`kills`), SUM(p.`hero_damage`), SUM(p.`tower_damage`), SUM(p.`leaks`) FROM `characters` c JOIN `hd_game_player` p ON p.`player_guid` = c.`guid` JOIN `hd_game` g ON g.`id` = p.`game_id` WHERE c.`account` =	SELECT c.`name`, COUNT(*), SUM(g.`result` = 'vyhra'), MAX(g.`waves`), SUM(p.`kills`), SUM(p.`hero_damage`), SUM(p.`tower_damage`), SUM(p.`leaks`) FROM `characters` c JOIN `hd_game_player` p ON p.`player_guid` = c.`guid` JOIN `hd_game` g ON g.`id` = p.`game_id` WHERE c.`account` =
+GROUP BY c.`guid`, c.`name`	GROUP BY c.`guid`, c.`name`
+SELECT c.`name`, c.`class`, COUNT(*) AS her, SUM(g.`result` = 'vyhra') AS vyher, MAX(g.`waves`) AS vlna FROM `hd_game_player` p JOIN `hd_game` g ON g.`id` = p.`game_id` JOIN `characters` c ON c.`guid` = p.`player_guid` GROUP BY p.`player_guid`, c.`name`, c.`class` ORDER BY vyher DESC, vlna DESC, her ASC LIMIT	SELECT c.`name`, c.`class`, COUNT(*) AS her, SUM(g.`result` = 'vyhra') AS vyher, MAX(g.`waves`) AS vlna FROM `hd_game_player` p JOIN `hd_game` g ON g.`id` = p.`game_id` JOIN `characters` c ON c.`guid` = p.`player_guid` GROUP BY p.`player_guid`, c.`name`, c.`class` ORDER BY vyher DESC, vlna DESC, her ASC LIMIT
+SELECT `item`, `kind`, `tier`, `rarity`, `class_mask`, `trinket`, `value`, `cooldown_ms`, `legendary` FROM `hd_item`	SELECT `item`, `kind`, `tier`, `rarity`, `class_mask`, `trinket`, `value`, `cooldown_ms`, `legendary` FROM `hd_item`
+Gem of Echoes	Gem of Echoes
+HeroDefense.log	HeroDefense.log
+Restoration:	Restoration:
+!Bonus:	!Bonus:
+Bonus:	Bonus:
+Common	Common
+Uncommon	Uncommon
+Rare	Rare
+Epic	Epic
+, rank	, rank
+SELECT `id`, `class`, `tree`, `tier`, `col`, `max_rank`, `effect`, `value`, `icon`, `name`, `descr`, `base`, `spells`, `req	SELECT `id`, `class`, `tree`, `tier`, `col`, `max_rank`, `effect`, `value`, `icon`, `name`, `descr`, `base`, `spells`, `req
+`, `req	`, `req
+` FROM `hd_talent`	` FROM `hd_talent`
+PX;S;Spell_Shadow_Twilight;Nightfall: Shadow Bolt x	PX;S;Spell_Shadow_Twilight;Nightfall: Shadow Bolt x
+PX;S;Spell_Fire_Fireball	PX;S;Spell_Fire_Fireball
+PX;S;Spell_Holy_AshesToAshes;Last bastion	PX;S;Spell_Holy_AshesToAshes;Last bastion
+PX;S;Spell_Shadow_AnimateDead;Raise dead:	PX;S;Spell_Shadow_AnimateDead;Raise dead:
+Tank	Tank
+Bloodlust	Bloodlust
+Arcane Explosion	Arcane Explosion
+Starfall	Starfall
+Role	Role
+Cleave	Cleave
+Enrage	Enrage
+Death Coil	Death Coil
+Assassin	Assassin
+Miniboss	Miniboss
+yd,	yd,
+SELECT `ability`, `name`, `first_ms`, `cooldown_ms`, `warn_ms`, `radius`, `width`, `damage`, `damage_pct`, `unit_damage_pct`, `duration_ms`, `interval_ms`, `count`, `speed`, `arc`, `zone_radius`, `zone_ms`, `zone_damage_pct`, `add_health`, `uses` FROM `hd_boss_ability` WHERE `boss` =	SELECT `ability`, `name`, `first_ms`, `cooldown_ms`, `warn_ms`, `radius`, `width`, `damage`, `damage_pct`, `unit_damage_pct`, `duration_ms`, `interval_ms`, `count`, `speed`, `arc`, `zone_radius`, `zone_ms`, `zone_damage_pct`, `add_health`, `uses` FROM `hd_boss_ability` WHERE `boss` =
+ORDER BY `first_ms`	ORDER BY `first_ms`
+XP	XP
+, DPS	, DPS
+SELECT `item`, `kind`, `tier`, `rarity`, `class_mask`, `trinket`, `value`, `cooldown_ms`, `legendary` FROM `hd_item` ORDER BY `item`	SELECT `item`, `kind`, `tier`, `rarity`, `class_mask`, `trinket`, `value`, `cooldown_ms`, `legendary` FROM `hd_item` ORDER BY `item`
+Uncommon / Rare / Epic / Legendary	Uncommon / Rare / Epic / Legendary
+/ x	/ x
+%, cooldown	%, cooldown
+(g)	(g)
+Cooldown -%	Cooldown -%
+Class	Class
+Cooldown	Cooldown
+rage	rage
+SELECT `id`, `class`, `tree`, `tier`, `col`, `max_rank`, `effect`, `value`, `base`, `name`, `descr`, `spells`, `req	SELECT `id`, `class`, `tree`, `tier`, `col`, `max_rank`, `effect`, `value`, `base`, `name`, `descr`, `spells`, `req
+` FROM `hd_talent` ORDER BY `class`, `tree`, `tier`, `col`	` FROM `hd_talent` ORDER BY `class`, `tree`, `tier`, `col`
+Human	Human
+Night Elf	Night Elf
+Orc	Orc
+Undead	Undead
+Murlok	Murlok
+The Venture Co.	The Venture Co.
+- Aura: +	- Aura: +
+Mechano-tank	Mechano-tank
+Sentinel	Sentinel
+Wisp	Wisp
+Moonkin	Moonkin
+Treant	Treant
+Chimera	Chimera
+Golem	Golem
+Grunt	Grunt
+Tauren	Tauren
+Wind Rider	Wind Rider
+Skeletal Warrior	Skeletal Warrior
+Necromancer	Necromancer
+Banshee	Banshee
+Abomination	Abomination
+Flesh Hurler	Flesh Hurler
+Dark Priest	Dark Priest
+Young Frost Wyrm	Young Frost Wyrm
+Naga Myrmidon	Naga Myrmidon
+Cooldown -%v %	Cooldown -%v %
+Heroic Strike	Heroic Strike
+Rend	Rend
+Mortal Strike	Mortal Strike
+Whirlwind	Whirlwind
+Thunder Clap	Thunder Clap
+Battle Shout	Battle Shout
+Demoralizing Shout	Demoralizing Shout
+Challenging Shout	Challenging Shout
+Shield Wall	Shield Wall
+Last Stand	Last Stand
+Retaliation	Retaliation
+Arcane Shot	Arcane Shot
+Serpent Sting	Serpent Sting
+Aimed Shot	Aimed Shot
+Multi-Shot	Multi-Shot
+Volley	Volley
+Explosive Trap	Explosive Trap
+Frost Trap	Frost Trap
+Hunter's Mark	Hunter's Mark
+Trueshot Aura	Trueshot Aura
+Aspect of the Eagle	Aspect of the Eagle
+Fireball	Fireball
+Frostbolt	Frostbolt
+Pyroblast	Pyroblast
+Blizzard	Blizzard
+Flamestrike	Flamestrike
+Arcane Brilliance	Arcane Brilliance
+Dampen Magic	Dampen Magic
+Evocation	Evocation
+Ice Barrier	Ice Barrier
+Mana Shield	Mana Shield
+Frost Nova	Frost Nova
+Corruption	Corruption
+Shadow Bolt	Shadow Bolt
+Immolate	Immolate
+Rain of Fire	Rain of Fire
+Epidemic	Epidemic
+Curse of Weakness	Curse of Weakness
+Curse of the Elements	Curse of the Elements
+Blood Pact	Blood Pact
+Demon Skin	Demon Skin
+Shadow Ward	Shadow Ward
+Drain Life	Drain Life
+Quick Strike	Quick Strike
+Fiery Weapon	Fiery Weapon
+Windfury Weapon	Windfury Weapon
+Ice Shock	Ice Shock
+Earth Shock	Earth Shock
+Healing Wave	Healing Wave
+Totem of Power	Totem of Power
+Windfury Totem	Windfury Totem
+Lightning Shield	Lightning Shield
+Earth Shield	Earth Shield
+HeroDefense: hrad guid	HeroDefense: hrad guid
+stoji	stoji
+yd od mista hradu, je to stary spawn. Nesrovnavam ho a zustane neaktivni; smazat ho pres .npc spawn delete.	yd od mista hradu, je to stary spawn. Nesrovnavam ho a zustane neaktivni; smazat ho pres .npc spawn delete.
+HeroDefense: hrad stal o	HeroDefense: hrad stal o
+stupnu jinde, srovnavam ho na	stupnu jinde, srovnavam ho na
+, natoceni	, natoceni
+Charge	Charge
+Slam	Slam
+Boulder Shower	Boulder Shower
+s)	s)
+U)	U)
+R)	R)
+E)	E)
+T	T
+Cruelty	Cruelty
+Deep wounds	Deep wounds
+Sweeping strikes	Sweeping strikes
+Impale	Impale
+Blood craze	Blood craze
+rage.	rage.
+Sudden death	Sudden death
+Bladestorm	Bladestorm
+Rampage	Rampage
+Toughness	Toughness
+Booming voice	Booming voice
+Bloodrage	Bloodrage
+Commanding presence	Commanding presence
+Thick skin	Thick skin
+Intimidation	Intimidation
+Veteran	Veteran
+Last bastion	Last bastion
+Arcane proficiency	Arcane proficiency
+Sniper	Sniper
+Arcane potential	Arcane potential
+AOE master	AOE master
+Rapid mana	Rapid mana
+Dangerous poison	Dangerous poison
+Dazing Multishot	Dazing Multishot
+Double barrel	Double barrel
+Explosive expert	Explosive expert
+Quick setup	Quick setup
+Inherited mark	Inherited mark
+Scorched earth	Scorched earth
+Commander	Commander
+Entrapment	Entrapment
+Brittle ice	Brittle ice
+Double trap	Double trap
+Weapon mastery	Weapon mastery
+Dual wield	Dual wield
+Reverberation	Reverberation
+Unleashed wind	Unleashed wind
+Searing flames	Searing flames
+Flurry	Flurry
+Elemental fury	Elemental fury
+Maelstrom	Maelstrom
+Totemic focus	Totemic focus
+Totemic reach	Totemic reach
+Tidal reach	Tidal reach
+Storm call	Storm call
+Purification	Purification
+Lasting fury	Lasting fury
+Elemental wards	Elemental wards
+Reincarnation	Reincarnation
+Fire power	Fire power
+Critical mass	Critical mass
+Lingering flames	Lingering flames
+s).	s).
+Ignite	Ignite
+Clearcasting	Clearcasting
+Hot streak	Hot streak
+Impact	Impact
+Combustion	Combustion
+Piercing ice	Piercing ice
+Arctic reach	Arctic reach
+Cold snap	Cold snap
+Shatter	Shatter
+Frozen aegis	Frozen aegis
+Winter's chill	Winter's chill
+Ice shields	Ice shields
+Ice age	Ice age
+Lingering pain	Lingering pain
+Nightfall	Nightfall
+Pyroclasm	Pyroclasm
+Malediction	Malediction
+Mana feed	Mana feed
+Death's echo	Death's echo
+Devastation	Devastation
+Terror	Terror
+Amplify curse	Amplify curse
+Exhaustion	Exhaustion
+Soul harvest	Soul harvest
+Weakened resolve	Weakened resolve
+Demonic resilience	Demonic resilience
+Mass curse	Mass curse
+Fel armor	Fel armor
+Twin curse	Twin curse
+Fury	Fury
+Marksman	Marksman
+Trap master	Trap master
+Enhancement	Enhancement
+Restoration	Restoration
+Fire	Fire
+Frost	Frost
+Affliction	Affliction
+Curse master	Curse master
+% x	% x
+Berserker	Berserker
+Blademaster	Blademaster
+Skeletal Reaver	Skeletal Reaver
+Skeletal resurrection. Cleave:	Skeletal resurrection. Cleave:
+Skeletal Commander	Skeletal Commander
+Skeletal Berserker	Skeletal Berserker
+s,	s,
+HP).	HP).
+Elite Necromancer	Elite Necromancer
+Gul'dan	Gul'dan
+Kel'Thuzad	Kel'Thuzad
+Death Coil:	Death Coil:
+Elite Banshee	Elite Banshee
+Cursed Spirit	Cursed Spirit
+Vengeful Spirit	Vengeful Spirit
+Huge Abomination	Huge Abomination
+Massive Abomination	Massive Abomination
+Rotting Abomination	Rotting Abomination
+Rot:	Rot:
+Flesh Giant	Flesh Giant
+Rotting Flesh Giant	Rotting Flesh Giant
+Burning Flesh Titan	Burning Flesh Titan
+yd).	yd).
+Elite Dark Priest	Elite Dark Priest
+Greater heal:	Greater heal:
+Dark Cleric	Dark Cleric
+Chain heal:	Chain heal:
+Undead Bishop	Undead Bishop
+Frost Wyrm	Frost Wyrm
+Dark Frost Wyrm	Dark Frost Wyrm
+Chilling Frost Wyrm	Chilling Frost Wyrm
+Nova:	Nova:
+Paralyzer	Paralyzer
+split,elite	split,elite
+assassin,regen	assassin,regen
+assassin,enrage	assassin,enrage
+Hero Defense	Hero Defense
+Hero Defense boss	Hero Defense boss
+Game master	Game master
+Tester	Tester
+Spirit Healer	Spirit Healer
+Kobold	Kobold
+Murloc	Murloc
+Plainstrider	Plainstrider
+Quilboar	Quilboar
+Gnoll	Gnoll
+Raptor	Raptor
+Ghoul	Ghoul
+Ogre	Ogre
+Centaur	Centaur
+Centaur Mystic	Centaur Mystic
+Harpy	Harpy
+Basilisk	Basilisk
+Scorpid	Scorpid
+Satyr	Satyr
+Satyr Shieldbearer	Satyr Shieldbearer
+Spider	Spider
+Troll	Troll
+Earth Elemental	Earth Elemental
+Furbolg	Furbolg
+Naga	Naga
+Naga Priestess	Naga Priestess
+Naga Shieldbearer	Naga Shieldbearer
+Worg	Worg
+Skeleton	Skeleton
+Fire Elemental	Fire Elemental
+Stone Golem	Stone Golem
+Centaur Shieldbearer	Centaur Shieldbearer
+Whelp	Whelp
+Ogre Mage	Ogre Mage
+Stone Colossus	Stone Colossus
+Gnoll Assassin	Gnoll Assassin
+Basilisk Assassin	Basilisk Assassin
+Troll Assassin	Troll Assassin
+Worg Assassin	Worg Assassin
+Centaur Assassin	Centaur Assassin
+Whelp Assassin	Whelp Assassin
+Test: legendary	Test: legendary
+Elite Guard Tower	Elite Guard Tower
+Fire imbued Guard Tower	Fire imbued Guard Tower
+Mortar Bastion	Mortar Bastion
+TNT factory	TNT factory
+Tank Academy	Tank Academy
+Swordsmen Barracks	Swordsmen Barracks
+Chain Coil	Chain Coil
+Critical Lightning Tower	Critical Lightning Tower
+Nova Generator	Nova Generator
+Ice Blaster	Ice Blaster
+Arcane Overcharger	Arcane Overcharger
+Beam Tower	Beam Tower
+Double Beam Tower	Double Beam Tower
+Triple Beam Tower	Triple Beam Tower
+Elite Sentinel Tower	Elite Sentinel Tower
+Poison imbued Sentinel Tower	Poison imbued Sentinel Tower
+Spinning Glaive Tower	Spinning Glaive Tower
+Eclipse Tower	Eclipse Tower
+Lunar Tower	Lunar Tower
+Rooter	Rooter
+Toxic Treant	Toxic Treant
+Fiery Chimaera	Fiery Chimaera
+Storm Chimaera	Storm Chimaera
+Tripleheaded Fiery Chimaera	Tripleheaded Fiery Chimaera
+Tripleheaded Storm Chimaera	Tripleheaded Storm Chimaera
+Stormcaller	Stormcaller
+Ent Summoner	Ent Summoner
+Elite Watch Tower	Elite Watch Tower
+Fire imbued Watch Tower	Fire imbued Watch Tower
+Monstrous Catapult	Monstrous Catapult
+Lavapult	Lavapult
+Thunderous Spirit Tower	Thunderous Spirit Tower
+Dark Spirit Tower	Dark Spirit Tower
+Venomancer Tower	Venomancer Tower
+Breeding Serpent Tower	Breeding Serpent Tower
+Breeding Double Serpent	Breeding Double Serpent
+Bred Quad Serpent	Bred Quad Serpent
+Slamming Ironhoof Tower	Slamming Ironhoof Tower
+Kodo Summoner	Kodo Summoner
+Whirlwind Wyvern Tower	Whirlwind Wyvern Tower
+Stormy Wyvern Tower	Stormy Wyvern Tower
+Soldier	Soldier
+Shield Soldier	Shield Soldier
+Swordsman	Swordsman
+Kodo	Kodo
+Ent	Ent
+Skeletal Archer	Skeletal Archer
+Infernal	Infernal
+HD Zone	HD Zone
+Hero Defense:	Hero Defense:
+min.	min.
+yd (	yd (
+Workshop Door	Workshop Door
+Lever	Lever
+Hero Defense:%	Hero Defense:%
+Hero Defense: Recruit's Pants	Hero Defense: Recruit's Pants
+Hero Defense: Recruit's Boots	Hero Defense: Recruit's Boots
+Hero Defense: Worn Shortsword	Hero Defense: Worn Shortsword
+Hero Defense: Rugged Trapper's Pants	Hero Defense: Rugged Trapper's Pants
+Hero Defense: Rugged Trapper's Boots	Hero Defense: Rugged Trapper's Boots
+Hero Defense: Old Blunderbuss	Hero Defense: Old Blunderbuss
+Hero Defense: Primitive Kilt	Hero Defense: Primitive Kilt
+Hero Defense: Apprentice's Robe	Hero Defense: Apprentice's Robe
+Hero Defense: Apprentice's Pants	Hero Defense: Apprentice's Pants
+Hero Defense: Apprentice's Boots	Hero Defense: Apprentice's Boots
+Hero Defense: Bent Staff	Hero Defense: Bent Staff
+Hero Defense: Acolyte's Robe	Hero Defense: Acolyte's Robe
+Hero Defense: Acolyte's Pants	Hero Defense: Acolyte's Pants
+Hero Defense: Acolyte's Shoes	Hero Defense: Acolyte's Shoes
+Scourge Ghoul	Scourge Ghoul
+Frostbrood Spawn	Frostbrood Spawn
+Gan'arg	Gan'arg
+Gan'arg Tinkerer	Gan'arg Tinkerer
+Felhound	Felhound
+Voidwalker	Voidwalker
+Voidwalker Assassin	Voidwalker Assassin
+Doomguard	Doomguard
+Wrathguard	Wrathguard
+Eredar Warder	Eredar Warder
+Imp	Imp
+Succubus	Succubus
+Succubus Assassin	Succubus Assassin
+Abyssal	Abyssal
+Felguard	Felguard
+Vargul	Vargul
+Val'kyr	Val'kyr
+Vargul Runecaster	Vargul Runecaster
+Geist	Geist
+Geist Assassin	Geist Assassin
+Bone Spider	Bone Spider
+Cold Wraith	Cold Wraith
+Crypt Lord	Crypt Lord
+Vargul Deathwaker	Vargul Deathwaker
+Geist Stalker	Geist Stalker
+Gargoyle	Gargoyle
+Gargoyle Assassin	Gargoyle Assassin
+San'layn Prince	San'layn Prince
+Plague Colossus	Plague Colossus
+Fel Reaver	Fel Reaver
+Sindragosa	Sindragosa
+BOSS: Fel Reaver	BOSS: Fel Reaver
+BOSS: Sindragosa	BOSS: Sindragosa
+Gnoll Hunter	Gnoll Hunter
+Succubus Temptress	Succubus Temptress
+Wailing Wraith	Wailing Wraith
+elite,stun	elite,stun
+split,elite,blast	split,elite,blast
+elite,stun,blast	elite,stun,blast
+Kalimdor	Kalimdor
+stun:	stun:
+spread:	spread:
+slow:	slow:
+units_armor:	units_armor:
+vuln:	vuln:
+reset_cd	reset_cd
+keep_sting	keep_sting
+burn:	burn:
+root:	root:
+units_heal:	units_heal:
+shaman:	shaman:
+spell:	spell:

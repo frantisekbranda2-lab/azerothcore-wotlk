@@ -111,12 +111,14 @@ local heroesButton = MenuButton("HdMenuHeroes", "Hrdinove", -86);
 -- ktere jen oznamilo, ze nic neni).
 local talentsButton = MenuButton("HdMenuTalents", "Talenty (pripravujeme)", -132);
 talentsButton:Disable();
-local boardButton = MenuButton("HdMenuBoard", "Zebricek", -178);
-local optionsButton = MenuButton("HdMenuOptions", "Nastaveni", -224);
+-- Dokud talenty nejsou, tlacitko v menu neni videt vubec (changelog 63); tlacitka pod nim o 46 vys.
+talentsButton:Hide();
+local boardButton = MenuButton("HdMenuBoard", "Zebricek", -132);
+local optionsButton = MenuButton("HdMenuOptions", "Nastaveni", -178);
 -- Encyklopedie (HdWiki.lua, changelog 50) az pod ostatnimi, at se tlacitka nad ni neposouvaji.
-local wikiButton = MenuButton("HdMenuWiki", "Encyklopedie", -270);
+local wikiButton = MenuButton("HdMenuWiki", "Encyklopedie", -224);
 -- Feedback z beta testovani (HdFeedback.lua, changelog 58), take az pod ostatnimi.
-local feedbackButton = MenuButton("HdMenuFeedback", "Feedback", -316);
+local feedbackButton = MenuButton("HdMenuFeedback", "Feedback", -270);
 local quitButton = HDG.Button("HdMenuQuit", menu, "Odhlasit", 220, 40);
 quitButton:SetPoint("BOTTOM", menu, "BOTTOM", 0, 22);
 HDG.Divider(menu, 240, "BOTTOM", quitButton, "TOP", 0, 2);

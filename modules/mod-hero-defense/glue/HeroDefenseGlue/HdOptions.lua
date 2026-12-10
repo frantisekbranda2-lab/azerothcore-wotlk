@@ -124,3 +124,27 @@ for _, name in pairs(WINDOWS) do
         HeroDefense_SkinControls(f);
     end
 end
+
+-- Jazyk hry (HdLang.lua): tlacitko na listku pod rozcestnikem nastaveni (otevira ho Nastaveni na
+-- prihlasovaci obrazovce i v menu). Prepnuti prepise vsechny napisy hned.
+if ( HeroDefense_Lang and OptionsSelectFrame ) then
+    -- OptionsSelectFrame je pres celou obrazovku; okno rozcestniku je jeho dite.
+    local box;
+    for _, c in pairs({ OptionsSelectFrame:GetChildren() }) do
+        local h = c.GetHeight and c:GetHeight() or 0;
+        if ( c:GetObjectType() == "Frame" and h > 100 and h < 400 ) then box = c; end
+    end
+    local strip = HDG.Panel("HdLangStrip", OptionsSelectFrame, 240, 62);
+    if ( box ) then
+        strip:SetPoint("TOP", box, "BOTTOM", 0, -6);
+    else
+        strip:SetPoint("TOP", OptionsSelectFrame, "CENTER", 0, -120);
+    end
+    local b = HDG.Button("HdLangButton", strip, HeroDefense_Lang.Label(), 200, 38);
+    b:SetPoint("CENTER", strip, "CENTER", 0, 0);
+    b:SetScript("OnClick", function()
+        PlaySound("gsTitleOptionOK");
+        HeroDefense_Lang.Toggle();
+    end);
+    HeroDefense_Lang.OnChange(function() b:SetText(HeroDefense_Lang.Label()); end);
+end

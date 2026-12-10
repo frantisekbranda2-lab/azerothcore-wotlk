@@ -3,6 +3,73 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 10. 12. 2026 (63) – František: jazyk hry – čeština a angličtina
+
+Hráč si přepne jazyk hry a všechny nápisy se hned přepíšou. Výchozí je čeština.
+
+**Přepínač**
+
+- V menu: Nastavení (na přihlašovací obrazovce i v hlavním menu) má pod rozcestníkem tlačítko
+  „Jazyk: Cestina“ / „Language: English“ (`HdOptions.lua`).
+- Ve hře: stejné tlačítko na lístku pod nabídkou Esc (`Blizzard.lua`).
+- Volba je v CVaru `hdLanguage` (`cs` / `en`), klient si ji pamatuje (klient `cvars/table.rs`).
+
+**Jak překlad funguje**
+
+- Zdrojové texty zůstávají česky všude (addon, menu, server, data). Překládá je klient při
+  kreslení: `addon/HeroDefense/Lang.lua` obalí `SetText` nápisů a tlačítek, řádky tooltipů a
+  zprávy hry v chatu (zprávy hráčů ne). Server se neměnil a o jazyku hráče neví.
+- Slovník je „český kousek → anglicky“. Kousek je text mezi čísly, barvami a konci řádků
+  („Vlna 5 z 20“ = „Vlna“ a „z“), takže věty s dosazenými čísly nepotřebují vlastní řádek.
+  Kde jsou v textu dosazená jména, nahrazují se nejdelší známé fráze.
+- Kód addonu dál pracuje s českými texty: `GetText` vrací původní text.
+- Okno karet kreslí klient mimo Lua: nadpisy, nápovědu, tlačítka a vzácnost bere podle CVaru
+  (`cards.rs`), texty karet přeloží addon předem (`Spellbook.lua`); popis nového kouzla v jiném
+  jazyce než češtině pošle addon z tooltipu kouzla.
+- Encyklopedie: server posílá text detailu už zalomený, věty jsou tedy rozdělené mezi řádky.
+  V jiném jazyce se řádky odstavce spojí, přeloží a zalomí znovu (`Lang.lua` `Paragraphs`,
+  `Wiki.lua`, `HdWiki.lua`).
+
+**Slovník a nástroje** (`tools/preklad/`)
+
+- `en.tsv`: 2 867 řádků „česky TAB anglicky“ (2 293 přeložených, zbytek jsou názvy a texty,
+  které se nepřekládají: stejný text v obou sloupcích). Pokrývá addon, menu, texty serveru
+  (hlášky, encyklopedie, popisy kouzel a talentů), SQL data (jednotky, předměty, nepřátelé)
+  a popisy kouzel hrdinů z `tools/data/spells.csv`.
+- `python tools/preklad/sestav.py` z něj vyrobí `addon/HeroDefense/LangEN.lua` a kopie pro menu
+  (`glue/HeroDefenseGlue/HdLangEN.lua`, `HdLang.lua`). **`Lang.lua` se upravuje jen v addonu**,
+  kopii v menu přepisuje `sestav.py`.
+- `python tools/preklad/vytah.py` vypíše české texty, které ve slovníku chybí; s `--pridat` je
+  připíše na konec `en.tsv` k přeložení. Pouštět po každé změně textů.
+- Ladění ve hře: `HeroDefense_Lang.track = true` sbírá do `HeroDefense_Lang.missing` kousky,
+  které se nepodařilo přeložit.
+
+**Menu (opravy po zkoušce)**
+
+- **Panel přihlášení za hrdinou.** V hlavním menu občas zůstal za hrdinou vidět panel přihlášení
+  (od changelogu 62 v našem vzhledu). Stalo se při spuštění, které začalo úvodní obrazovkou
+  `movie` a přihlásilo se samo; zkouškou se to vyvolat nepodařilo (ta začíná rovnou na `login`).
+  Pojistka `HdLoginGuard` v `HdLogin.lua`: dokud je vidět výběr nebo tvorba hrdiny, přihlašovací
+  obrazovka i `AccountLoginUI` se schovají, po návratu na přihlášení se panel zase ukáže
+  (ověřeno: menu, zavření Nastavení, návrat ze hry, návrat na přihlášení).
+- **Talenty v menu nejsou vidět.** Šedé tlačítko „Talenty (pripravujeme)“ z changelogu 62 je
+  schované, tlačítka pod ním jsou o řádek výš (`HdSelect.lua`); z panelu „Pred hrou“ ve hře
+  zmizel řádek o permanentních talentech (`Lobby.lua`).
+
+**Ověřeno**: zkouška addonu bez okna česky 258 kroků bez chyby (anglicky spadne jen krok, který
+porovnává český text encyklopedie); snímky v angličtině: přihlášení, Nastavení s tlačítkem,
+hlavní menu, výběr rasy a karta nového levelu, HUD, chat, statistiky, nabídka Esc, Postava,
+encyklopedie, tooltip kouzla; přepnutí zpět do češtiny naživo.
+
+**Neověřeno a zbývá**
+
+- Klient v prohlížeči (potřebuje nové sestavení: `cards.rs`, CVar; nové soubory jsou
+  v `web/zasoba.txt`), klient na Windows z balíčku.
+- Jména nad hlavami jednotek a nepřátel kreslí klient mimo Lua a zůstávají česky.
+- Stránky webu (přihlášení, žádost o účet) jsou jen česky.
+- Překlad je strojový a neprošel korekturou rodilým mluvčím; jména jednotek bez předlohy ve
+  WoW jsou volně přeložená.
+
 ## 10. 12. 2026 (62) – František: úpravy rozhraní po revizi (karty, menu, okna ve hře, web)
 
 Revize rozhraní celé hry (backlog 45 až 71). Hotové body z backlogu zmizely, zbytek je v něm

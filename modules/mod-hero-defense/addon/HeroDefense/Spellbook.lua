@@ -137,6 +137,25 @@ local function Close()
     UpdateNewSpell()
 end
 
+-- Popis kouzla z jeho tooltipu (nejdelsi radek pod nazvem), nebo nil.
+local scanTip
+local function SpellDescription(spell)
+    if not scanTip then
+        scanTip = CreateFrame("GameTooltip", "HdSpellScanTip", UIParent, "GameTooltipTemplate")
+    end
+    scanTip:SetOwner(UIParent, "ANCHOR_NONE")
+    scanTip:ClearLines()
+    scanTip:SetHyperlink("spell:" .. spell)
+    local best
+    for i = 2, scanTip:NumLines() do
+        local fs = getglobal("HdSpellScanTipTextLeft" .. i)
+        local line = fs and fs:GetText()
+        if line and string.len(line) > 20 and (not best or string.len(line) > string.len(best)) then best = line end
+    end
+    scanTip:Hide()
+    return best
+end
+
 local function Show()
     open = true
     UpdateNewSpell()
@@ -148,7 +167,15 @@ local function Show()
         for i = 1, 8 do
             local c = cards[i]
             if c then
-                HeroDefense_CardsAdd(c.spell, c.rarity, c.isNew, c.rank, c.maxRank, c.name, c.tag, c.text)
+                -- Okno karet kresli klient mimo Lua: texty karet se prelozi uz tady. Popis noveho kouzla
+                -- si klient bere ze svych dat cesky; v jinem jazyce ho proto posle addon (z tooltipu kouzla).
+                local T = HD_T or function(s) return s end
+                local text = T(c.text)
+                if c.isNew and HeroDefense_Lang and HeroDefense_Lang.Get() ~= "cs" then
+                    local desc = SpellDescription(c.spell)
+                    if desc then text = T(desc) .. "^^" .. text end
+                end
+                HeroDefense_CardsAdd(c.spell, c.rarity, c.isNew, c.rank, c.maxRank, T(c.name), T(c.tag), text)
             end
         end
         -- Prehodit karty: klient tlacitko nakresli jen nabidce, kterou prehodit jde.

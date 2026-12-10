@@ -167,6 +167,16 @@ obchod, konec hry a klient v prohlížeči v revizi nebyly.
   Block, „Passive“ v knize kouzel, Cleave; Human, Night Elf, Undead). Přeložit by šlo jen na
   serveru (názvy kouzel v datech) a u ras v tabulkách hry; zatím se neřeší.
 
+### Jazyk hry (changelog 63)
+
+- **74 – Jména nad hlavami anglicky.** Jmenovky jednotek a nepřátel kreslí klient mimo Lua,
+  překlad z `Lang.lua` se k nim nedostane. Chce to překlad v klientu (Rust) nebo jména podle
+  jazyka ze serveru.
+- **75 – Stránky webu anglicky.** Přihlášení a žádost o účet (`web/index.html`, `zadost.html`)
+  jsou jen česky; přepínač CZ/EN a předání jazyka klientovi v prohlížeči.
+- **76 – Korektura angličtiny.** Slovník `tools/preklad/en.tsv` je strojový překlad; projít ho
+  ve hře (hlavně věty skládané z kousků kolem čísel) a sjednotit jména jednotek.
+
 ## Chyby
 
 - **23 – Účet bez hrdiny vidí v menu původní scénu WoW.** Výběr hrdiny má jako pozadí obrázek

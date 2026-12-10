@@ -520,3 +520,23 @@ for i = 1, 4 do
         f.Show = function() end
     end
 end
+
+-- Jazyk hry (Lang.lua): tlacitko na listku pod nabidkou Esc. Prepnuti prepise vsechny napisy hned.
+if HeroDefense_Lang and GameMenuFrame then
+    local strip = CreateFrame("Frame", "HdLangStrip", GameMenuFrame)
+    strip:SetWidth(GameMenuFrame:GetWidth() > 0 and GameMenuFrame:GetWidth() or 195)
+    strip:SetHeight(46)
+    strip:SetPoint("TOP", GameMenuFrame, "BOTTOM", 0, -4)
+    HeroDefense_Skin(strip)
+    local b = CreateFrame("Button", "HdLangButton", strip, "UIPanelButtonTemplate")
+    b:SetWidth(150)
+    b:SetHeight(24)
+    b:SetPoint("CENTER", strip, "CENTER", 0, 0)
+    HeroDefense_SkinButton(b)
+    b:SetText(HeroDefense_Lang.Label())
+    b:SetScript("OnClick", function()
+        PlaySound("igMainMenuOptionCheckBoxOn")
+        HeroDefense_Lang.Toggle()
+    end)
+    HeroDefense_Lang.OnChange(function() b:SetText(HeroDefense_Lang.Label()) end)
+end

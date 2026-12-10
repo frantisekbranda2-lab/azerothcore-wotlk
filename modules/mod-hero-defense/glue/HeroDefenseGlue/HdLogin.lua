@@ -356,6 +356,26 @@ local function HdLogin_Restyle()
              "AccountLoginShowLauncher", "OptionsButton", "AccountLoginUpgradeAccountButton");
 end
 
+-- Okno nastaveni z GlueXML po zavreni znovu ukaze AccountLoginUI, i kdyz se otevrelo z hlavniho
+-- menu: panel prihlaseni pak lezel za hrdinou. Dokud je videt vyber nebo tvorba hrdiny, prihlaseni
+-- se schova; na prihlasovaci obrazovce se zase ukaze.
+local guard = CreateFrame("Frame", "HdLoginGuard", GlueParent);
+local guardHid = false;
+guard:SetScript("OnUpdate", function()
+    local other = ( CharacterSelect and CharacterSelect:IsVisible() ) or ( CharacterCreate and CharacterCreate:IsVisible() );
+    if ( other ) then
+        if ( AccountLogin and AccountLogin:IsShown() ) then AccountLogin:Hide(); end
+        if ( AccountLoginUI:IsShown() ) then AccountLoginUI:Hide(); guardHid = true; end
+    elseif ( guardHid and AccountLogin and AccountLogin:IsVisible() ) then
+        local options = ( OptionsSelectFrame and OptionsSelectFrame:IsVisible() )
+            or ( VideoOptionsFrame and VideoOptionsFrame:IsVisible() ) or ( AudioOptionsFrame and AudioOptionsFrame:IsVisible() );
+        if ( not options ) then
+            guardHid = false;
+            AccountLoginUI:Show();
+        end
+    end
+end);
+
 local HdLogin_OrigOnShow = AccountLogin_OnShow;
 function AccountLogin_OnShow(self)
     HdLogin_OrigOnShow(self or AccountLogin);

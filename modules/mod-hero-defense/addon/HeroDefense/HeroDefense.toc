@@ -5,6 +5,8 @@
 ## Author: Argent Stand
 ## Version: 0.1
 ## SavedVariables: HeroDefenseDB
+LangEN.lua
+Lang.lua
 Skin.lua
 SkinControls.lua
 HeroDefense.lua

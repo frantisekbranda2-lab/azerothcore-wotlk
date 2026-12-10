@@ -84,8 +84,7 @@ infoText:SetWidth(216)
 infoText:SetJustifyH("LEFT")
 -- Pocet vln a bossove vlny podle tabulky hd_wave (30 vln, is_boss u 10, 20 a 30).
 infoText:SetText("|cffffd100Hra:|r 30 vln, boss ve vlnach 10, 20 a 30\n\n"
-    .. "|cffffd100Knihovnik:|r knizky kouzel az ve hre\n\n"
-    .. "|cffffd100Permanentni talenty:|r v hlavnim menu")
+    .. "|cffffd100Knihovnik:|r knizky kouzel az ve hre")
 
 -- ---- logika ---------------------------------------------------------------------------------
 
