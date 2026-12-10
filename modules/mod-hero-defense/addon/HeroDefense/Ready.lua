@@ -35,12 +35,12 @@ local button
 if HeroDefenseBar then
     button = CreateFrame("Button", "HeroDefenseReady", HeroDefenseBar, "UIPanelButtonTemplate")
     HeroDefense_StyleButton(button, 170)
-    button:SetPoint("TOP", HeroDefenseBar, "BOTTOM", 0, -2)
-    button:SetText("READY")
+    button:SetPoint("TOP", HeroDefenseBar, "BOTTOM", 0, 1)     -- prisazene k liste hradu (visi z ni)
+    button:SetText("Pripraven")
     button:SetScript("OnClick", Send)
     button:SetScript("OnEnter", function()
         GameTooltip:SetOwner(this, "ANCHOR_BOTTOM")
-        GameTooltip:SetText("READY")
+        GameTooltip:SetText("Pripraven")
         GameTooltip:AddLine("Jsi pripraven na dalsi vlnu. Kdyz to zmacknou vsichni hraci, vlna zacne hned.", 1, 0.82, 0, 1)
         GameTooltip:AddLine("Druhy stisk to vezme zpet.", 0.7, 0.7, 0.7, 1)
         GameTooltip:Show()
@@ -60,9 +60,9 @@ local function Refresh()
     local count = tonumber(state[3]) or 0
     local players = tonumber(state[4]) or 0
     if state[5] == "1" then
-        button:SetText("|cff20ff20READY|r   " .. count .. " / " .. players)
+        button:SetText("|cff20ff20Pripraven|r   " .. count .. " / " .. players)
     else
-        button:SetText("READY   " .. count .. " / " .. players)
+        button:SetText("Pripraven?   " .. count .. " / " .. players)
     end
     button:Show()
 end

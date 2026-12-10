@@ -173,6 +173,9 @@ local function AttachModel()
     model:SetFrameLevel(frame:GetFrameLevel() + 1)
     model:Show()
     model:SetUnit("player")
+    if HeroDefense_SkinArrows then
+        HeroDefense_SkinArrows("CharacterModelFrameRotateLeftButton", "CharacterModelFrameRotateRightButton")
+    end
 end
 
 -- ---- staty ----------------------------------------------------------------------------------
@@ -222,7 +225,7 @@ itemLine:SetPoint("TOP", frame, "TOP", 0, -442)
 
 local itemTitle = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 itemTitle:SetPoint("TOP", frame, "TOP", 0, -464)
-itemTitle:SetText("Bonusy z itemu")
+itemTitle:SetText("Bonusy z vybavy")
 
 local itemStats = {}
 for i = 1, ITEM_ROWS * 2 do
@@ -236,17 +239,25 @@ for i = 1, ITEM_ROWS * 2 do
     itemStats[i] = { label = l, value = v }
 end
 
+-- Jen bonusy, ktere hrdina opravdu ma (drive vsechny radky, bez vybavy same nuly); radky se
+-- plni odshora, zbytek je prazdny.
 local function UpdateItemStats()
+    local n = 0
     for i = 1, table.getn(ITEM_LABELS) do
-        local value = itemValues[ITEM_LABELS[i][3] or i] or 0
-        itemStats[i].label:SetText(ITEM_LABELS[i][1])
         -- Cela cisla (zaokrouhlene).
-        value = math.floor(value + 0.5)
-        if value == 0 then
-            itemStats[i].value:SetText("|cff8080800|r")
-        else
-            itemStats[i].value:SetText("+" .. value .. ITEM_LABELS[i][2])
+        local value = math.floor((itemValues[ITEM_LABELS[i][3] or i] or 0) + 0.5)
+        if value ~= 0 and itemStats[n + 1] then
+            n = n + 1
+            itemStats[n].label:SetText(ITEM_LABELS[i][1])
+            itemStats[n].value:SetText("+" .. value .. ITEM_LABELS[i][2])
         end
+    end
+    for i = n + 1, table.getn(itemStats) do
+        itemStats[i].label:SetText("")
+        itemStats[i].value:SetText("")
+    end
+    if n == 0 then
+        itemStats[1].label:SetText("|cff808080Zadne. Vybava je pridava.|r")
     end
 end
 

@@ -267,3 +267,63 @@ driver:SetScript("OnUpdate", function()
         if math.abs(h - (g.g:GetHeight() or 0)) > 0.5 then g.g:SetHeight(h) end
     end
 end)
+
+-- Posuvnik seznamu, ktery se posouva po radcich (encyklopedie): uzky pruh u praveho okraje owner,
+-- jezdec ukazuje, kde v seznamu jsme a kolik ho je; klik nebo tazeni v pruhu seznam posune
+-- (bar.onJump(prvni radek)). bar.Set(prvni radek, radku na obrazovce, radku celkem) po kazdem
+-- prekresleni; seznam, ktery se vejde cely, posuvnik nema.
+function HeroDefense_ScrollBar(owner)
+    local bar = CreateFrame("Frame", nil, owner)
+    bar:SetWidth(8)
+    bar:SetPoint("TOPRIGHT", owner, "TOPRIGHT", -4, -4)
+    bar:SetPoint("BOTTOMRIGHT", owner, "BOTTOMRIGHT", -4, 4)
+    bar:SetFrameLevel(owner:GetFrameLevel() + 4)
+    bar:EnableMouse(true)
+    local track = bar:CreateTexture(nil, "BACKGROUND")
+    track:SetTexture("Interface\\Buttons\\WHITE8X8")
+    track:SetVertexColor(1, 1, 1, 0.07)
+    track:SetAllPoints(bar)
+    local thumb = bar:CreateTexture(nil, "ARTWORK")
+    thumb:SetTexture("Interface\\Buttons\\WHITE8X8")
+    thumb:SetVertexColor(0.55, 0.45, 0.27, 1)
+    thumb:SetWidth(8)
+    bar.rows, bar.total = 0, 0
+    function bar.Set(offset, rows, total)
+        bar.rows, bar.total = rows, total
+        if total <= rows then
+            bar:Hide()
+            return
+        end
+        bar:Show()
+        local h = bar:GetHeight()
+        if not h or h <= 0 then h = owner:GetHeight() - 8 end
+        local th = math.max(18, h * rows / total)
+        thumb:SetHeight(th)
+        thumb:ClearAllPoints()
+        thumb:SetPoint("TOPLEFT", bar, "TOPLEFT", 0, -(h - th) * offset / (total - rows))
+    end
+    local function Jump()
+        local top, bottom = bar:GetTop(), bar:GetBottom()
+        if not top or not bottom or top <= bottom or bar.total <= bar.rows or not bar.onJump then
+            return
+        end
+        local _, y = GetCursorPosition()
+        y = y / bar:GetEffectiveScale()
+        local frac = (top - y) / (top - bottom)
+        if frac < 0 then frac = 0 elseif frac > 1 then frac = 1 end
+        bar.onJump(math.floor(frac * (bar.total - bar.rows) + 0.5))
+    end
+    bar:SetScript("OnMouseDown", function() bar.drag = true; Jump() end)
+    bar:SetScript("OnMouseUp", function() bar.drag = nil end)
+    bar:SetScript("OnHide", function() bar.drag = nil end)
+    bar:SetScript("OnUpdate", function()
+        if not bar.drag then return end
+        if IsMouseButtonDown and not IsMouseButtonDown("LeftButton") then
+            bar.drag = nil
+            return
+        end
+        Jump()
+    end)
+    bar:Hide()
+    return bar
+end

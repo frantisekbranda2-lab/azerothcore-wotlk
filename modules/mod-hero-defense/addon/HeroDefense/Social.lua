@@ -249,7 +249,7 @@ Redraw = function()
         end
     end
     if total > ROWS then
-        more:SetText((offset + 1) .. " - " .. math.min(offset + ROWS, total) .. " z " .. total .. " (kolecko mysi)")
+        more:SetText((offset + 1) .. " - " .. math.min(offset + ROWS, total) .. " z " .. total .. "  -  dalsi koleckem mysi")
     else
         more:SetText("")
     end

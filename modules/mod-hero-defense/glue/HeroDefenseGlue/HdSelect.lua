@@ -47,10 +47,11 @@ bgShade:SetAllPoints(bg);
 if ( HeroDefense_SetCVar ) then
     HeroDefense_SetCVar("hdMenuBackdrop", bgPainted and "1" or "0");
 end
--- Obrazek jen s vyberem postavy (ramec je mimo nej, na GlueParent).
+-- Obrazek jen s vyberem a tvorbou postavy (ramec je mimo ne, na GlueParent).
 local bgWatch = CreateFrame("Frame", "HdMenuBackgroundWatch", GlueParent);
 bgWatch:SetScript("OnUpdate", function()
-    if ( bgPainted and CharacterSelect and CharacterSelect:IsVisible() ) then
+    if ( bgPainted and ( ( CharacterSelect and CharacterSelect:IsVisible() ) or
+                         ( CharacterCreate and CharacterCreate:IsVisible() ) ) ) then
         if ( not bg:IsShown() ) then bg:Show(); end
     elseif ( bg:IsShown() ) then
         bg:Hide();
@@ -106,7 +107,10 @@ local heroesButton = MenuButton("HdMenuHeroes", "Hrdinove", -86);
 -- LAN hra (zakomentovano, changelog 42; tlacitka pod ni se posunula o 46 nahoru). Na prihlasovaci
 -- obrazovce zustava (HdLogin.lua): prihlaseny hrac uz na serveru je, adresu menit nepotrebuje.
 -- local lanButton = MenuButton("HdMenuLan", "LAN hra", -86);
-local talentsButton = MenuButton("HdMenuTalents", "Permanentni talenty", -132);
+-- Permanentni talenty server zatim neumi: tlacitko je sede a rika to rovnou (drive otevrelo okno,
+-- ktere jen oznamilo, ze nic neni).
+local talentsButton = MenuButton("HdMenuTalents", "Talenty (pripravujeme)", -132);
+talentsButton:Disable();
 local boardButton = MenuButton("HdMenuBoard", "Zebricek", -178);
 local optionsButton = MenuButton("HdMenuOptions", "Nastaveni", -224);
 -- Encyklopedie (HdWiki.lua, changelog 50) az pod ostatnimi, at se tlacitka nad ni neposouvaji.
@@ -147,8 +151,11 @@ end
 
 local newHero = HDG.Button("HdHeroNew", heroes, "Novy hrdina", 220, 40);
 newHero:SetPoint("BOTTOM", heroes, "BOTTOM", 0, 66);
-local backButton = HDG.Button("HdHeroBack", heroes, "Zpet", 220, 40);
-backButton:SetPoint("BOTTOM", heroes, "BOTTOM", 0, 22);
+-- Smazat je tady u seznamu, male a vedle Zpet: drive stalo hned pod velkym Hrat.
+local delete = HDG.Button("HdHeroDelete", heroes, "Smazat", 106, 40);
+delete:SetPoint("BOTTOMLEFT", heroes, "BOTTOMLEFT", 30, 22);
+local backButton = HDG.Button("HdHeroBack", heroes, "Zpet", 106, 40);
+backButton:SetPoint("BOTTOMRIGHT", heroes, "BOTTOMRIGHT", -30, 22);
 
 -- ---- vybrany hrdina vpravo ------------------------------------------------------------
 
@@ -166,7 +173,7 @@ local heroClass = HDG.Text(info, "GlueFontHighlight", "BOTTOMLEFT", heroIcon, "B
 
 HDG.Divider(info, 270, "TOP", info, "TOP", 0, -94);
 
-local STATS = { "Odehrane hry", "Vyhry", "Zabiti bossu", "Nejvyssi vlna", "Zabiti celkem", "Volne talenty" };
+local STATS = { "Odehrane hry", "Vyhry", "Zabiti bossu", "Nejvyssi vlna", "Zabiti celkem", "Level" };
 local statValues = {};
 for i = 1, table.getn(STATS) do
     local cell = HDG.Slot(nil, info, 132, 50);
@@ -178,15 +185,14 @@ for i = 1, table.getn(STATS) do
     statValues[i] = HDG.Text(cell, "GlueFontHighlight", "BOTTOMLEFT", cell, "BOTTOMLEFT", 10, 8);
     statValues[i]:SetText("-");
 end
-local statNote = HDG.Text(info, "GlueFontDisableSmall", "TOP", info, "TOP", 0, -302);
+-- Co udela Hrat (HdLobby.lua sem pise stav lobby): citelne a hned nad tlacitkem.
+local statNote = HDG.Text(info, "GlueFontHighlightSmall", "BOTTOM", info, "BOTTOM", 0, 124);
 statNote:SetWidth(270);
-statNote:SetText("Permanentni talenty pripravujeme.");
+statNote:SetText("Hrat spusti hru s vybranym hrdinou.");
 HdSelect.statNote = statNote;   -- se serverem, ktery umi lobby, tu HdLobby.lua ukazuje stav lobby
 
 local enter = HDG.Button("HdHeroEnter", info, "Hrat", 250, 58, true);
-enter:SetPoint("BOTTOM", info, "BOTTOM", 0, 74);
-local delete = HDG.Button("HdHeroDelete", info, "Smazat hrdinu", 200, 38);
-delete:SetPoint("BOTTOM", info, "BOTTOM", 0, 26);
+enter:SetPoint("BOTTOM", info, "BOTTOM", 0, 30);
 HDG.Divider(info, 270, "BOTTOM", enter, "TOP", 0, 4);
 
 -- ---- panel "pripravujeme" (talenty, zebricek, nastaveni) ------------------------------
@@ -220,7 +226,7 @@ HDG.Dim(board, function() board:Hide(); end);
 HDG.Header(board, "Zebricek", 260);
 
 -- Sloupce: poradi, hrdina, class, her, vyher, nejvyssi vlna.
-local BOARD_COLS = { { "#", 30 }, { "Hrdina", 150 }, { "Class", 90 }, { "Her", 60 }, { "Vyher", 70 }, { "Nejvyssi vlna", 100 } };
+local BOARD_COLS = { { "#", 30 }, { "Hrdina", 150 }, { "Trida", 90 }, { "Her", 60 }, { "Vyher", 70 }, { "Nejvyssi vlna", 100 } };
 local x = 30;
 for i = 1, table.getn(BOARD_COLS) do
     local h = HDG.Text(board, "GlueFontNormalSmall", "TOPLEFT", board, "TOPLEFT", x, -40);
@@ -232,6 +238,14 @@ HDG.Divider(board, 500, "TOP", board, "TOP", 0, -52);
 local boardRows = {};
 for r = 1, BOARD_ROWS do
     local row = {};
+    -- Podklad radku: sviti u hrdinu tohoto uctu.
+    row.mine = board:CreateTexture(nil, "ARTWORK");
+    row.mine:SetTexture(HDG.WHITE);
+    row.mine:SetVertexColor(1, 0.82, 0, 0.16);
+    row.mine:SetPoint("TOPLEFT", board, "TOPLEFT", 22, -79 - (r - 1) * 28);
+    row.mine:SetWidth(516);
+    row.mine:SetHeight(24);
+    row.mine:Hide();
     local cx = 30;
     for i = 1, table.getn(BOARD_COLS) do
         row[i] = HDG.Text(board, "GlueFontHighlightSmall", "TOPLEFT", board, "TOPLEFT", cx, -84 - (r - 1) * 28);
@@ -251,9 +265,14 @@ local CLASS_BY_ID = { [1] = "WARRIOR", [3] = "HUNTER", [7] = "SHAMAN", [8] = "MA
 local function UpdateBoard()
     local list = HdSelect.board or {};
     local n = table.getn(list);
+    local mine = {};
+    for i = 1, GetNumCharacters() do
+        mine[GetCharacterInfo(i) or ""] = true;
+    end
     for r = 1, BOARD_ROWS do
         local row = boardRows[r];
         local e = list[r];
+        if ( e and mine[e.name] ) then row.mine:Show(); else row.mine:Hide(); end
         for i = 1, table.getn(BOARD_COLS) do
             row[i]:SetText("");
         end
@@ -383,7 +402,7 @@ function HdSelect_Update()
         delete:Enable();
         -- Statistiky ze serveru; hrdina bez odehrane hry ma nuly.
         local s = HdSelect.stats[name] or {};
-        local values = { s.games or 0, s.wins or 0, s.bosses or 0, s.wave or 0, s.kills or 0, "-" };
+        local values = { s.games or 0, s.wins or 0, s.bosses or 0, s.wave or 0, s.kills or 0, level or 1 };
         for i = 1, table.getn(values) do
             statValues[i]:SetText(values[i]);
         end
@@ -469,6 +488,7 @@ local function HdSelect_Restyle()
              "CharSelectChangeRealmButton", "CharacterSelectAddonsButton", "CharacterSelectBackButton",
              "CharacterSelectLogo", "CharSelectRealmName", "CharSelectCreateCharacterButton",
              "CharSelectCharacterName", "CharacterSelectUpgradeAccountButton", "CharacterSelectRealmSplitButton");
+    if ( HeroDefense_SkinArrows ) then HeroDefense_SkinArrows("CharacterSelectRotateLeft", "CharacterSelectRotateRight"); end
 end
 
 local HdSelect_OrigOnShow = CharacterSelect_OnShow;

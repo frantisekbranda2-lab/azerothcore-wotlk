@@ -60,7 +60,7 @@ end
 -- ---- okno -----------------------------------------------------------------------------
 
 local panel = HDG.Panel("HdWikiPanel", root, WIDTH, HEIGHT);
-panel:SetPoint("CENTER", root, "CENTER", 0, 0);
+panel:SetPoint("CENTER", root, "CENTER", 0, -24);     -- pod nadpisem hry
 panel:SetFrameStrata("DIALOG");
 panel:EnableMouse(true);
 panel:Hide();
@@ -117,7 +117,7 @@ list:EnableMouseWheel(true);
 local listRows = {};
 for i = 1, LIST_ROWS do
     local r = CreateFrame("Button", "HdWikiRow"..i, list);
-    r:SetWidth(LIST_W - 8);
+    r:SetWidth(LIST_W - 22);      -- vpravo posuvnik
     r:SetHeight(LIST_H);
     r:SetPoint("TOPLEFT", list, "TOPLEFT", 4, -4 - (i - 1) * LIST_H);
     r.bg = r:CreateTexture(nil, "BACKGROUND");
@@ -143,7 +143,7 @@ local detailTitle = HDG.Text(detail, "GlueFontNormal", "TOPLEFT", detail, "TOPLE
 local detailRows = {};
 for i = 1, DETAIL_ROWS do
     local r = CreateFrame("Button", "HdWikiLine"..i, detail);
-    r:SetWidth(WIDTH - LIST_W - 76);
+    r:SetWidth(WIDTH - LIST_W - 90);
     r:SetHeight(DETAIL_H);
     r:SetPoint("TOPLEFT", detail, "TOPLEFT", 12, -34 - (i - 1) * DETAIL_H);
     r.text = r:CreateFontString(nil, "OVERLAY", "GlueFontHighlightSmall");
@@ -157,6 +157,8 @@ for i = 1, DETAIL_ROWS do
     detailRows[i] = r;
 end
 local detailMore = HDG.Text(panel, "GlueFontDisableSmall", "TOPRIGHT", detail, "BOTTOMRIGHT", -4, -8);
+local listBar = HDG.ScrollBar(list);
+local detailBar = HDG.ScrollBar(detail);
 
 local closeButton = HDG.Button("HdWikiClose", panel, "Zavrit", 150, 34);
 closeButton:SetPoint("BOTTOM", panel, "BOTTOM", 0, 14);
@@ -278,10 +280,11 @@ Redraw = function()
             r:Show();
         end
     end
+    listBar.Set(t.listOffset, LIST_ROWS, t.loaded and total or 0);
     if ( not t.loaded ) then
         listMore:SetText(t.asked and "Nacitam..." or "Server encyklopedii neumi.");
     elseif ( total > LIST_ROWS ) then
-        listMore:SetText((t.listOffset + 1).." - "..math.min(t.listOffset + LIST_ROWS, total).." z "..total.." (kolecko mysi)");
+        listMore:SetText((t.listOffset + 1).." - "..math.min(t.listOffset + LIST_ROWS, total).." z "..total);
     else
         listMore:SetText("");
     end
@@ -292,6 +295,7 @@ Redraw = function()
         SetColor(detailTitle, "d");
         for i = 1, DETAIL_ROWS do detailRows[i]:Hide(); end
         detailMore:SetText("");
+        detailBar.Set(0, DETAIL_ROWS, 0);
         return;
     end
     detailTitle:SetText(d.title);
@@ -341,8 +345,9 @@ Redraw = function()
             r:Show();
         end
     end
+    detailBar.Set(detailOffset, DETAIL_ROWS, lines);
     if ( lines > DETAIL_ROWS ) then
-        detailMore:SetText((detailOffset + 1).." - "..math.min(detailOffset + DETAIL_ROWS, lines).." z "..lines.." (kolecko mysi)");
+        detailMore:SetText((detailOffset + 1).." - "..math.min(detailOffset + DETAIL_ROWS, lines).." z "..lines);
     else
         detailMore:SetText("");
     end
@@ -362,6 +367,8 @@ local function DetailWheel(self, delta)
     detailOffset = detailOffset - (delta or 0) * 3;
     Redraw();
 end
+listBar.onJump = function(first) tabs[activeTab].listOffset = first; Redraw(); end;
+detailBar.onJump = function(first) detailOffset = first; Redraw(); end;
 list:SetScript("OnMouseWheel", ListWheel);
 detail:SetScript("OnMouseWheel", DetailWheel);
 for i = 1, LIST_ROWS do listRows[i]:SetScript("OnMouseWheel", ListWheel); end

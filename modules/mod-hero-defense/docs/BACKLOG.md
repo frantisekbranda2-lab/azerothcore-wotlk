@@ -144,6 +144,29 @@ a bossové Fel Reaver a Sindragosa changelog 17, seznam vzhledů a zmenšený kl
   veřejné lobby, do kterého se může přidat kdokoli bez pozvání; upřesnit s Františkem, co přesně
   má umět a jak se liší od dnešních lobby v menu.
 
+### Revize rozhraní 10. 12. 2026
+
+Z revize UX/UI celé hry (František 10. 12. 2026) zůstává to, co changelog 62 nevyřešil. Boj,
+obchod, konec hry a klient v prohlížeči v revizi nebyly.
+
+- **54 – Názvy tříd.** Melee, Ranged, Spell, DoT jsou role, pátá třída se jmenuje Shaman
+  (třída z WoW). Sjednotit znamená přejmenovat jednu, nebo druhou skupinu na serveru, v addonu,
+  v menu i v encyklopedii. **Rozhodnout:** jak se má pátá třída jmenovat (nebo jestli se mají
+  přejmenovat první čtyři).
+- **57 – Hrdina v menu je bez vybavení.** Stojí v menu jen v kalhotách; hrdina dostává vybavu až
+  ve hře. Rozhodnout, co má mít na sobě v menu (výchozí sadu třídy?). Vykukování hlavy nad okna
+  řeší od changelogu 62 silnější ztmavení pod okny.
+- **65 – Lišta akcí: větší ikony.** Tlačítka Postava, Kniha kouzel, Talenty, Encyklopedie a Menu
+  jsou původní drobná tlačítka WoW (28 px). Popisky po najetí myší mají česky (changelog 62),
+  velikost zůstala. Nápis „AUTO“ zůstal (běžné slovo, popisek tlačítka vysvětluje).
+- **72 – Diakritika ve hře potřebuje vlastní písmo.** Písma hry (`FRIZQT__`, `MORPHEUS`, `SKURRI`)
+  nemají ř, č, ě, ů, ť, ň a ď (ověřeno snímkem 10. 12. 2026), umí je jen `ARIALN` (chat). Hra je
+  proto celá bez diakritiky (changelog 62), web s ní. Kdyby měla diakritiku mít i hra, musí
+  dostat vlastní písmo s českými znaky pro nadpisy i text a všechny texty se přepíší.
+- **73 – Anglické názvy z dat hry.** Kouzla a rasy z dat WoW zůstávají anglicky (Auto Attack,
+  Block, „Passive“ v knize kouzel, Cleave; Human, Night Elf, Undead). Přeložit by šlo jen na
+  serveru (názvy kouzel v datech) a u ras v tabulkách hry; zatím se neřeší.
+
 ## Chyby
 
 - **23 – Účet bez hrdiny vidí v menu původní scénu WoW.** Výběr hrdiny má jako pozadí obrázek
@@ -164,13 +187,3 @@ a bossové Fel Reaver a Sindragosa changelog 17, seznam vzhledů a zmenšený kl
   se špatnou texturou; opravit. Zatím nezjištěno: ve kterém klientovi (prohlížeč, Windows),
   u kterých luků (hrdina, jednotky, nepřátelé) a jestli jde o všechny modely luků, nebo jen
   některé.
-- **38 – Kniha kouzel: pod oknem je navíc rámeček s nápisem „Spellbook“** (František 9. 12. 2026).
-  Pod levým dolním rohem okna Spellbook se kreslí samostatný tmavý rámeček s nápisem
-  „Spellbook“ (nejspíš záložka okna, která nemá být vidět). Odstranit rámeček i nápis.
-  Zatím nezjištěno: ve kterém klientovi (prohlížeč, Windows).
-- **39 – Tlačítko Statistiky před hrou nic nedělá** (František 9. 12. 2026). V lobby je panel
-  hráčů zobrazený vždy (`HD.UpdateStats` v `HeroDefense.lua`: `HD.statsShown or lobby`), takže
-  tlačítko na liště hradu jen přepne příznak a na obrazovce se nic nezmění; projeví se až po
-  startu hry (panel statistik pak je, nebo není vidět). Není to chyba výpočtu, ale tlačítko
-  mate. Návrh: v lobby tlačítko skrýt nebo vypnout (zašedlé), případně k němu dát nápovědu
-  „až za hry“. Rozhodnout, která varianta.

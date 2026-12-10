@@ -139,7 +139,7 @@ end
 
 local COLS = {
     { title = "Hrac",       width = 110, justify = "LEFT" },
-    { title = "Class",      width = 56,  justify = "LEFT" },
+    { title = "Trida",      width = 56,  justify = "LEFT" },
     { title = "Arena",      width = 40,  justify = "CENTER" },
     { title = "Dmg hrdina", width = 72,  justify = "RIGHT" },
     { title = "Dmg jednotek", width = 72,  justify = "RIGHT" },

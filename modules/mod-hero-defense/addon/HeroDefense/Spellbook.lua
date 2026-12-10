@@ -40,12 +40,32 @@ local function Send(cmd)
     SendAddonMessage("HD", cmd, "PARTY")
 end
 
-local RARITY = { "Common", "Uncommon", "Rare", "Epic", "Legendary" }
+local RARITY = { "Bezna", "Neobvykla", "Vzacna", "Epicka", "Legendarni" }
 local RARITY_COLOR = { "ffffffff", "ff1eff00", "ff0070dd", "ffa335ee", "ffff8000" }
 
 local cards = {}
 local category = 0
 local open = false
+
+-- Karty kresli klient nad vsemi okny Lua. Dokud jsou videt, okna pod nimi se schovaji (jinak z nich
+-- vykukuji okraje a nejdou pouzit) a banner hlasek mlci (HeroDefense.lua), at nelezi pod nadpisem.
+function HeroDefense_CardsOpen()
+    return open and HeroDefense_CardPick ~= nil
+end
+
+local COVERED = {
+    "HeroDefenseCharacterFrame", "HeroDefenseTalentFrame", "HeroDefenseWiki", "HeroDefenseSocial",
+    "HeroDefenseBankFrame", "HeroDefenseFeedback", "SpellBookFrame",
+    "ContainerFrame1", "ContainerFrame2", "ContainerFrame3", "ContainerFrame4", "ContainerFrame5",
+}
+local function HideCovered()
+    for _, name in pairs(COVERED) do
+        local f = getglobal(name)
+        if f and f:IsShown() then
+            f:Hide()
+        end
+    end
+end
 
 -- Pod kartami neviditelna vrstva, ktera chyti mys: klik na kartu nema jit do sveta (cil, kamera).
 local blocker = CreateFrame("Frame", "HeroDefenseCardBlocker", UIParent)
@@ -309,6 +329,7 @@ events:SetScript("OnUpdate", function()
     if not open or not HeroDefense_CardPick then
         return
     end
+    HideCovered()
     if HeroDefense_CardLater and HeroDefense_CardLater() then
         open = false
         blocker:Hide()
@@ -366,6 +387,17 @@ if SpellButton_UpdateButton then
     local origSpellButtonUpdate = SpellButton_UpdateButton
     SpellButton_UpdateButton = function(a1, a2, a3)
         FixSpellBook()
-        return origSpellButtonUpdate(a1, a2, a3)
+        local r1, r2 = origSpellButtonUpdate(a1, a2, a3)
+        -- Policko bez kouzla: zadna ikona (v poslednim policku zustavala hneda prazdna).
+        local b = a1 or this
+        local n = b and b.GetName and b:GetName()
+        if n then
+            local label = getglobal(n .. "SpellName")
+            local icon = getglobal(n .. "IconTexture")
+            if icon and (not label or not label:IsShown() or (label:GetText() or "") == "") then
+                icon:Hide()
+            end
+        end
+        return r1, r2
     end
 end

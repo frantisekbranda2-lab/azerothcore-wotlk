@@ -220,7 +220,97 @@ local function Dialog(name, extra)
     SkinWindow(name, spec)
 end
 
+-- Napisy puvodnich oken cesky: nabidka Esc, batoh, tlacitka spodni listy, kniha kouzel.
+local MENU_TEXT = {
+    GameMenuButtonOptions = "Obraz", GameMenuButtonSoundOptions = "Zvuk", GameMenuButtonUIOptions = "Rozhrani",
+    GameMenuButtonKeybindings = "Klavesy", GameMenuButtonMacros = "Makra", GameMenuButtonLogout = "Odhlasit",
+    GameMenuButtonQuit = "Ukoncit hru", GameMenuButtonContinue = "Zpet do hry", GameMenuButtonHelp = "Napoveda",
+}
+local function Czech()
+    for name, text in pairs(MENU_TEXT) do
+        local b = getglobal(name)
+        if b and b.SetText then b:SetText(text) end
+    end
+    -- Nabidka Esc podle napisu (nazvy tlacitek se mezi klienty lisi) a jeji nadpis.
+    local byText = { Video = "Obraz", Sound = "Zvuk", Interface = "Rozhrani", ["Key Bindings"] = "Klavesy",
+                     Macros = "Makra", Logout = "Odhlasit", ["Log Out"] = "Odhlasit", ["Exit Game"] = "Ukoncit hru",
+                     ["Return to Game"] = "Zpet do hry", Help = "Napoveda" }
+    local function MenuTexts()
+        for _, c in pairs({ GameMenuFrame:GetChildren() }) do
+            local t = c.GetText and c:GetText()
+            if t and byText[t] then c:SetText(byText[t]) end
+        end
+        for _, r in pairs({ GameMenuFrame:GetRegions() }) do
+            if r:GetObjectType() == "FontString" then
+                local t = r:GetText()
+                if t == "Options" or t == "Main Menu" or t == "Game Menu" then r:SetText("Menu hry") end
+            end
+        end
+    end
+    if GameMenuFrame then
+        MenuTexts()
+        -- Nektere napisy klient doplni az pri otevreni nabidky: znovu po kazdem zobrazeni.
+        if not GameMenuFrame.hdTexts then
+            GameMenuFrame.hdTexts = true
+            local origShow = GameMenuFrame:GetScript("OnShow")
+            GameMenuFrame:SetScript("OnShow", function(a1, a2, a3)
+                if origShow then origShow(a1, a2, a3) end
+                MenuTexts()
+            end)
+        end
+    end
+    BACKPACK_TOOLTIP = "Batoh"
+    if CharacterMicroButton then
+        CharacterMicroButton.tooltipText = "Postava"
+        CharacterMicroButton.newbieText = "Vybava a hodnoty hrdiny."
+    end
+    if SpellbookMicroButton then
+        SpellbookMicroButton.tooltipText = "Kniha kouzel"
+        SpellbookMicroButton.newbieText = "Kouzla hrdiny a jednotky tve rasy. Kouzlo pretahni do listy."
+    end
+    if MainMenuMicroButton then
+        MainMenuMicroButton.tooltipText = "Menu hry (Esc)"
+        MainMenuMicroButton.newbieText = "Nastaveni obrazu, zvuku a klaves, odhlaseni."
+    end
+    if SpellBookPrevPageButton then
+        for _, r in pairs({ SpellBookPrevPageButton:GetRegions() }) do
+            if r:GetObjectType() == "FontString" then r:SetText("Zpet") end
+        end
+    end
+    if SpellBookNextPageButton then
+        for _, r in pairs({ SpellBookNextPageButton:GetRegions() }) do
+            if r:GetObjectType() == "FontString" then r:SetText("Dalsi") end
+        end
+    end
+    PAGE_NUMBER = "Strana %d"
+    SPELLBOOK = "Kniha kouzel"
+    SPELL_PASSIVE = "Pasivni"
+    -- Kniha kouzel ma jedinou zalozku: jeji ousko pod oknem ("Spellbook") je zbytecne (backlog 38).
+    for i = 1, 3 do
+        local t = getglobal("SpellBookFrameTabButton" .. i)
+        if t then
+            t:Hide()
+            t.Show = function() end
+        end
+    end
+    -- Podklad policek knihy (hnedy ctverec) pryc: prazdne policko je prazdne.
+    for i = 1, 12 do
+        local bg = getglobal("SpellButton" .. i .. "Background")
+        if bg then bg:SetAlpha(0) end
+    end
+end
+-- Batoh se jmenuje podle klienta ("Backpack"): po kazdem otevreni cesky.
+if ContainerFrame_GenerateFrame then
+    local origGenerate = ContainerFrame_GenerateFrame
+    ContainerFrame_GenerateFrame = function(frame, size, id)
+        origGenerate(frame, size, id)
+        local name = frame and id == 0 and getglobal(frame:GetName() .. "Name")
+        if name then name:SetText("Batoh") end
+    end
+end
+
 local function SkinAll()
+    Czech()
     -- Menu (Esc) a nastaveni. Ve 3.3.5a: grafika, zvuk, rozhrani, chat; pod nimi nazvy z 1.12.
     Dialog("GameMenuFrame")
     Dialog("VideoOptionsFrame", { lists = true })

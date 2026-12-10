@@ -187,7 +187,7 @@ for i, label in pairs({ "Pokladnice", "Za vlnu", "Cista vlna" }) do
 end
 local invest = CreateFrame("Button", "HeroDefenseInvest", gold, "UIPanelButtonTemplate")
 HeroDefense_StyleButton(invest, 150)
-invest:SetPoint("TOP", gold, "BOTTOM", 0, -4)
+invest:SetPoint("TOP", gold, "BOTTOM", 0, 1)        -- prisazene k panelu Goldy (visi z nej)
 invest:Hide()
 
 -- ---- prepinac kamery (vlevo od listy, souměrne s goldy) --------------------------------------
@@ -196,8 +196,8 @@ invest:Hide()
 -- kolecko do 100 yd. Pohled nastavuje funkce naseho klienta HeroDefense_CameraPose
 -- (vzdalenost, sklon dolu ve stupnich); limit kolecka CVar cameraDistanceMax.
 local CAMERA_MODES = {
-    wow = { label = "WoW", max = 50, distance = 15, pitch = 26 },
-    war = { label = "War view", max = 100, distance = 80, pitch = 60 },
+    wow = { label = "Zblizka", max = 50, distance = 15, pitch = 26 },
+    war = { label = "Shora", max = 100, distance = 80, pitch = 60 },
 }
 
 local camPanel = Panel("HeroDefenseCamera", 150, 82)    -- stejna vyska jako lista a goldy
@@ -222,11 +222,11 @@ spectateButton:SetPoint("TOP", camButton, "BOTTOM", 0, -3)
 -- Odejit z lobby), ve hre a po ni statistiky. Drive dve okna (panel lobby vpravo a statistiky).
 local COLS = {
     { key = "name",   title = "Hrac (arena)", width = 120, justify = "LEFT" },
-    { key = "hero",   title = "HeroDMG",      width = 66,  justify = "RIGHT" },
-    { key = "tower",  title = "TroopsDMG",    width = 70,  justify = "RIGHT" },
-    { key = "earned", title = "TotalGold",    width = 70,  justify = "RIGHT" },
-    { key = "gold",   title = "Gold",         width = 70,  justify = "RIGHT" },
-    { key = "kills",  title = "Kills",        width = 50,  justify = "RIGHT" },
+    { key = "hero",   title = "Hrdina",       width = 66,  justify = "RIGHT" },
+    { key = "tower",  title = "Jednotky",     width = 70,  justify = "RIGHT" },
+    { key = "earned", title = "Vydelano",    width = 70,  justify = "RIGHT" },
+    { key = "gold",   title = "Goldy",        width = 70,  justify = "RIGHT" },
+    { key = "kills",  title = "Zabiti",       width = 50,  justify = "RIGHT" },
 }
 local MAX_PLAYERS = 8
 local LOBBY_FOOTER = 54     -- vyska spodku karty s tlacitky lobby
@@ -828,6 +828,10 @@ notice:SetScript("OnUpdate", function()
     if left < NOTICE_FADE_OUT then
         a = math.min(a, left / NOTICE_FADE_OUT)
     end
+    -- Pod kartami (kresli je klient nahore uprostred) by banner lezel pres jejich nadpis.
+    if HeroDefense_CardsOpen and HeroDefense_CardsOpen() then
+        a = 0
+    end
     notice:SetAlpha(a)
 end)
 
@@ -1005,6 +1009,8 @@ function HD.UpdateStats()
     local n = table.getn(list)
     -- V lobby je karta videt vzdy (je na ni ovladani lobby), jinak podle prepinace.
     local lobby = HD.state and HD.state[2] == "L"
+    -- V lobby prepinac nic nezmeni (karta je videt vzdy): tlacitko je sede (backlog 39).
+    if lobby then statsButton:Disable() else statsButton:Enable() end
     if not HD.state or not (HD.statsShown or lobby) then
         stats:Hide()
         return
@@ -1813,7 +1819,7 @@ BINDING_NAME_HERODEFENSE_TOWER5 = "Jednotka 5"
 BINDING_NAME_HERODEFENSE_TOWER6 = "Jednotka 6"
 BINDING_NAME_HERODEFENSE_TOWER7 = "Jednotka 7"
 BINDING_NAME_HERODEFENSE_STATS = "Statistiky"
-BINDING_NAME_HERODEFENSE_CAMERA = "Kamera: WoW / War view"
+BINDING_NAME_HERODEFENSE_CAMERA = "Kamera: zblizka / shora"
 BINDING_NAME_HERODEFENSE_SPECTATE = "Ocicko (volna kamera) / zpet k hrdinovi"
 
 function HeroDefense_ToggleStats()

@@ -74,7 +74,11 @@ local function Layout()
         Kill("ChatFrame" .. i .. "Tab")
         if i > 1 then Kill("ChatFrame" .. i) end
     end
+    -- Na 3.3.5a jsou sipky v ramci ChatFrame1ButtonFrame a u okraje okna sedi tlacitko pratel
+    -- (FriendsMicroButton): nazvy z 1.12 je nechavaly videt vlevo od chatu.
     for _, name in pairs({ "ChatFrameMenuButton", "ChatFrame1UpButton", "ChatFrame1DownButton", "ChatFrame1BottomButton",
+                     "ChatFrame1ButtonFrame", "ChatFrame1ButtonFrameUpButton", "ChatFrame1ButtonFrameDownButton",
+                     "ChatFrame1ButtonFrameBottomButton", "FriendsMicroButton",
                      "ChatFrame1ResizeTopLeft", "ChatFrame1ResizeTopRight", "ChatFrame1ResizeBottomLeft",
                      "ChatFrame1ResizeBottomRight", "ChatFrame1ResizeTop", "ChatFrame1ResizeBottom",
                      "ChatFrame1ResizeLeft", "ChatFrame1ResizeRight" }) do
@@ -137,6 +141,18 @@ SlashCmdList["HERODEFENSELOG"] = function()
     end
     ChatFrame1:AddMessage(on and "Argent Stand: bojovy log hrdiny zapnuty (/hdlog ho vypne)."
         or "Argent Stand: bojovy log hrdiny vypnuty.", 1, 0.82, 0)
+end
+
+-- Uvitaci hlasky jadra serveru ("Welcome to an AzerothCore server", "This server runs on
+-- AzerothCore www.azerothcore.org") do chatu hry nepatri.
+if ChatFrame_AddMessageEventFilter then
+    ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", function(self, ev, msg)
+        local text = type(msg) == "string" and msg or (type(self) == "string" and self) or arg1 or ""
+        if string.find(string.lower(text), "azerothcore", 1, true) then
+            return true
+        end
+        return false
+    end)
 end
 
 Layout()

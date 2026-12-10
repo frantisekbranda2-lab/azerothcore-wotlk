@@ -198,6 +198,24 @@ local function SkinEdit(e, name)
     Plate(e, -5, 0, 0, 0)
 end
 
+-- Sipky otaceni hrdiny (vyber a tvorba hrdiny): puvodni zlute kulate -> nase ctvercove.
+function HeroDefense_SkinArrows(left, right)
+    local l, r = getglobal(left), getglobal(right)
+    if not l or not r then return end
+    ArrowButton(l, "left", 12)
+    ArrowButton(r, "right", 12)
+    -- Puvodni tlacitka jsou velka s malym obrazkem uprostred: nase jsou mensi ctverce vedle sebe.
+    for _, b in pairs({ l, r }) do
+        b:SetWidth(30)
+        b:SetHeight(30)
+    end
+    local parent = l:GetParent()
+    l:ClearAllPoints()
+    l:SetPoint("BOTTOMRIGHT", parent, "BOTTOM", -3, 12)
+    r:ClearAllPoints()
+    r:SetPoint("BOTTOMLEFT", parent, "BOTTOM", 3, 12)
+end
+
 function HeroDefense_SkinControls(f)
     local kids = { f:GetChildren() }
     for _, c in pairs(kids) do

@@ -285,14 +285,14 @@ SLASH_HERODEFENSEFEEDBACK1 = "/feedback"
 SlashCmdList["HERODEFENSEFEEDBACK"] = function() HeroDefense_ToggleFeedback() end
 
 -- Tlacitko v levem hornim rohu okna chatu (vpravo je tlacitko Hraci ze Social.lua; vedle nej by
--- zasahovalo do stitku s nadpisem Chat). Odsazeni 20 zleva: pres levy okraj okna chatu sedi
--- ikona pratel WoW.
+-- zasahovalo do stitku s nadpisem Chat). Ikona pratel WoW, ktera sedela pres levy okraj okna
+-- chatu, je pryc (Chat.lua), tlacitko je proto u okraje stejne jako Hraci vpravo.
 if HeroDefenseChatPanel then
     local open = CreateFrame("Button", "HeroDefenseFeedbackButton", UIParent, "UIPanelButtonTemplate")
     HeroDefense_StyleButton(open, 72)
     open:SetHeight(18)
     open:SetFrameStrata("LOW")
-    open:SetPoint("TOPLEFT", HeroDefenseChatPanel, "TOPLEFT", 20, -5)
+    open:SetPoint("TOPLEFT", HeroDefenseChatPanel, "TOPLEFT", 6, -5)     -- zrcadlove k Hraci
     open:SetText("Feedback")
     open:SetScript("OnClick", function() HeroDefense_ToggleFeedback() end)
 end

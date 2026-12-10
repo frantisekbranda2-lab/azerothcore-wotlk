@@ -23,7 +23,7 @@ local missing = false   -- nektery kus jeste nema data predmetu (ikona se doplni
 
 local frame = CreateFrame("Frame", "HeroDefenseBankFrame", UIParent)
 frame:SetWidth(PAD * 2 + COLS * SLOT + (COLS - 1) * GAP)
-frame:SetHeight(PAD + 22 + ROWS * SLOT + (ROWS - 1) * GAP + 44)
+frame:SetHeight(PAD + 22 + ROWS * SLOT + (ROWS - 1) * GAP + 58)
 frame:SetPoint("RIGHT", UIParent, "RIGHT", -260, 0)     -- Frames.lua ho da vedle batohu
 HeroDefense_Skin(frame)
 frame:SetFrameStrata("MEDIUM")
@@ -44,7 +44,8 @@ hint:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", PAD, 12)
 hint:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PAD, 12)
 hint:SetJustifyH("LEFT")
 hint:SetTextColor(0.7, 0.7, 0.7)
-hint:SetText("Pravy klik na vybavu v batohu ji vlozi (nebo ji sem pretahni).\nKlik na kus tady si ho vezme. Banku maji vsichni hraci spolecnou.")
+-- Tri kratke radky: dva dlouhe se do sirky okna nevesly a koncily tremi teckami.
+hint:SetText("Vlozit: pravy klik na vybavu v batohu, nebo ji sem pretahni.\nVzit: klik na kus v bance.\nBanka je spolecna vsem hracum hry.")
 
 -- ---- vlozeni --------------------------------------------------------------------------------
 
@@ -206,11 +207,12 @@ function HeroDefense_ToggleBank()
         frame:Hide()
         return
     end
-    frame:Show()
-    -- Batoh k tomu: z nej se vklada a do nej se bere.
+    -- Batoh k tomu: z nej se vklada a do nej se bere. Otevrit ho driv nez banku: ta se stavi vedle
+    -- batohu (Frames.lua) a s batohem otevrenym az po ni zustala daleko od nej.
     if OpenBackpack and not (ContainerFrame1 and ContainerFrame1:IsShown()) then
         OpenBackpack()
     end
+    frame:Show()
 end
 
 -- ---- zpravy ze serveru ----------------------------------------------------------------------

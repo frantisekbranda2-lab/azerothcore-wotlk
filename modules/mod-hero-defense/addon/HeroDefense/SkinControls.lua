@@ -198,6 +198,20 @@ local function SkinEdit(e, name)
     Plate(e, -5, 0, 0, 0)
 end
 
+-- Sipky otaceni hrdiny v okne Postava: puvodni zlute kulate -> nase ctvercove.
+function HeroDefense_SkinArrows(left, right)
+    local l, r = getglobal(left), getglobal(right)
+    if not l or not r then return end
+    ArrowButton(l, "left", 10)
+    ArrowButton(r, "right", 10)
+    for _, b in pairs({ l, r }) do
+        b:SetWidth(22)
+        b:SetHeight(22)
+    end
+    r:ClearAllPoints()
+    r:SetPoint("LEFT", l, "RIGHT", 4, 0)
+end
+
 function HeroDefense_SkinControls(f)
     local kids = { f:GetChildren() }
     for _, c in pairs(kids) do

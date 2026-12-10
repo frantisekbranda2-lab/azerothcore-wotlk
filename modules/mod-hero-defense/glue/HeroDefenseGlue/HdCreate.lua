@@ -42,7 +42,7 @@ heading:SetText("Novy hrdina");
 
 local left = HDG.Panel("HdCreateClassPanel", root, 560, 600);
 left:SetPoint("TOPLEFT", root, "TOPLEFT", 20, -70);
-HDG.Header(left, "Vyber class", 260);
+HDG.Header(left, "Vyber tridu", 260);
 
 -- Karty ve dvou sloupcich, tri rady (5 class od changelogu 123: do te doby 4 karty 252 x 190 ve dvou
 -- radach). Licha posledni karta je uprostred. Ikona, vpravo od ni nazev a role, pod nimi popis.
@@ -178,6 +178,23 @@ local function HdCreate_Restyle()
         end
     end
     HDG.StyleEdit(CharacterCreateNameEdit);
+    -- Modra vypln pole WoW je textura, kterou puvodni OnShow znovu ukaze: pryc pokazde znovu.
+    -- (Regiony znovu: StyleEdit pri prvnim volani meni ram pole a stare odkazy prestanou platit.)
+    local fresh = { CharacterCreateNameEdit:GetRegions() };
+    for i = 1, table.getn(fresh) do
+        if ( fresh[i]:GetObjectType() == "Texture" ) then
+            fresh[i]:SetAlpha(0);
+        end
+    end
+    -- Ram a vypln pole kresli nas ramecek pod nim (barvu ramu pole WoW na teto obrazovce zmenit nejde).
+    if ( not HdCreate.nameBox ) then
+        HdCreate.nameBox = HDG.Slot("HdCreateNameBox", left, 330, NAME_H);
+        HdCreate.nameBox:SetPoint("TOPLEFT", left, "TOPLEFT", 26, -514);
+    end
+    HdCreate.nameBox:SetFrameLevel(left:GetFrameLevel() + 1);
+    CharacterCreateNameEdit:SetFrameLevel(left:GetFrameLevel() + 3);
+    if ( CharacterCreateNameEdit.SetTextInsets ) then CharacterCreateNameEdit:SetTextInsets(10, 10, 0, 0); end
+    if ( HeroDefense_SkinArrows ) then HeroDefense_SkinArrows("CharacterCreateRotateLeft", "CharacterCreateRotateRight"); end
 end
 
 local HdCreate_OrigOnShow = CharacterCreate_OnShow;

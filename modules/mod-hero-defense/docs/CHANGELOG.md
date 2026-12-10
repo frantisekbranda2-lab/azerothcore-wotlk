@@ -3,6 +3,74 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 10. 12. 2026 (62) – František: úpravy rozhraní po revizi (karty, menu, okna ve hře, web)
+
+Revize rozhraní celé hry (backlog 45 až 71). Hotové body z backlogu zmizely, zbytek je v něm
+pod čísly 54, 57, 65, 72 a 73.
+
+**Karty (výběr rasy, nový level)**
+
+- Dokud jsou karty vidět, okna pod nimi se schovají (Postava, Talenty, Encyklopedie, Hráči,
+  banka, Feedback, kniha kouzel, batoh) a mlčí banner hlášek i nápis Lobby: dřív ležely pod
+  kartami a pod jejich nadpisem (`Spellbook.lua` `HeroDefense_CardsOpen`, `HeroDefense.lua`,
+  `Lobby.lua`).
+- Nápověda je jen nad kartami („Klikni na kartu, kterou chceš“); řádek pod kartami zakrývala
+  lišta jednotek. Karty stojí o kus výš, tlačítko „Vybrat později“ už neleží přes lištu
+  jednotek. Vzácnost karty je česky (klient `cards.rs`).
+
+**Menu**
+
+- **Přihlašovací obrazovka klienta na Windows** má pozadí hlavního menu, nadpis Argent Stand
+  a panel Přihlášení s poli a tlačítkem ve stylu menu. Pryč je obrázek s cizím logem, červeným
+  tlačítkem a namalovanými poli (`HdLogin.lua`; dlaždice `Login/Bg` v addonu zůstaly nepoužité).
+- **Tvorba hrdiny** má stejné pozadí jako menu místo ulice z WoW (klient `glue_booth.rs`:
+  scéna se schová i při tvorbě; `HdSelect.lua`) a pole jména v našem stylu.
+- **Talenty** v menu jsou šedé s nápisem „připravujeme“; dřív otevřely okno, které jen řeklo,
+  že nic není.
+- **Smazat hrdinu** je malé tlačítko v seznamu hrdinů vedle Zpět, ne pod velkým Hrát.
+- Panel Vybraný hrdina: místo dlaždice „Volné talenty –“ je Level; text o tom, co udělá Hrát
+  (lobby), je bílý a hned nad tlačítkem.
+- Okna menu mají pod sebou jedno silnější ztmavení (hrdina a panely pod oknem ustoupí),
+  encyklopedie nezakrývá nadpis hry.
+- **Encyklopedie** (v menu i ve hře) má posuvníky: jezdec ukazuje polohu, klik nebo tažení
+  seznam posune (`HDG.ScrollBar`, `HeroDefense_ScrollBar`).
+- Žebříček zvýrazní hrdiny přihlášeného účtu; sloupec „Class“ je „Třída“ (i ve hře
+  a v tvorbě hrdiny).
+- Šipky otáčení hrdiny (menu, tvorba hrdiny, okno Postava) jsou v našem stylu.
+
+**Ve hře**
+
+- Chat: pryč jsou uvítací hlášky jádra serveru, šipky vlevo od chatu a ikona přátel WoW
+  (na 3.3.5a se jmenují jinak než na 1.12, proto zůstávaly); tlačítko Feedback je u okraje
+  zrcadlově k Hráči. Písmo chatu zůstalo: jako jediné umí diakritiku, kterou hráči píší.
+- „Připraven“ (dřív READY) a „Investovat“ visí přímo z lišty hradu a panelu Goldy.
+- Tlačítko Statistiky je v lobby šedé (tam nic nepřepíná, backlog 39).
+- Okno Postava ukazuje jen bonusy z vybavy, které hrdina má (dřív samé nuly).
+- Kniha kouzel: pryč je ouško „Spellbook“ pod oknem (backlog 38) a hnědé prázdné políčko;
+  nadpis a stránkování česky.
+- Banka: popisek ve třech krátkých řádcích (dřív končil třemi tečkami), okno se staví vedle
+  batohu (batoh se otevře dřív než banka).
+- Česky: kamera (Shora / Zblízka), sloupce statistik, nabídka Esc, batoh, popisky tlačítek
+  spodní lišty.
+
+**Web**
+
+- Přihlašovací stránka nemá pod tlačítkem prázdný pruh (řádek hlášky je jen s hláškou).
+- Správa na úzké obrazovce: hlavička se zalomí, filtr se zúží, tmavé posuvníky.
+
+**Diakritika:** písma hry (`FRIZQT__`, `MORPHEUS`, `SKURRI`) nemají ř, č, ě, ů, ť, ň a ď
+(ověřeno snímkem). Hra je proto celá bez diakritiky, i dříve smíšená přihlašovací obrazovka;
+web s diakritikou zůstává (backlog 72).
+
+### Zkoušeno a nezkoušeno
+
+Zkouška addonu bez okna (258 kroků bez chyby). Snímky místního klienta na Windows se zkušebním
+serverem: přihlášení, menu, seznam hrdinů, tvorba hrdiny, encyklopedie a žebříček v menu; ve hře
+karty rasy a nového levelu, okno Postava, kniha kouzel, banka s batohem, nabídka Esc. Správa
+na šířce 390 px v prohlížeči (zkušební data). **Nezkoušeno:** klient v prohlížeči (potřebuje
+nové sestavení kvůli kartám a pozadí tvorby hrdiny), tažení posuvníku myší, smazání hrdiny
+novým tlačítkem, přihlašovací stránka na hostingu, hra více hráčů.
+
 ## 10. 12. 2026 (61) – František: `hd aktualizovat` přežije aktualizaci systému
 
 - Hosting si sám instaluje bezpečnostní opravy Ubuntu (`unattended-upgrades`). Po opravě

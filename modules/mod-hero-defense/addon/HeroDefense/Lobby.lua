@@ -96,7 +96,12 @@ local function Update()
         info:Hide()
         return
     end
-    banner:Show()
+    -- Pod kartami (vyber rasy hned po startu) by napis lezel pres jejich nadpis.
+    if HeroDefense_CardsOpen and HeroDefense_CardsOpen() then
+        banner:Hide()
+    else
+        banner:Show()
+    end
     info:Show()
 
     if L.count == 0 then
@@ -129,7 +134,7 @@ events:SetScript("OnUpdate", function()
     elapsed = elapsed + (arg1 or 0)
     if elapsed > 0.5 then
         elapsed = 0
-        if banner:IsShown() then
+        if banner:IsShown() or info:IsShown() then
             Update()
         end
     end

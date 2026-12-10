@@ -1,21 +1,17 @@
--- Hero Defense: prihlasovaci obrazovka. Pozadi je obrazek (core/tools/ui/login.png, na dlazdice ho
--- rozreze gen_login.js do addonu: Interface\AddOns\HeroDefense\Login\Bg<radek><sloupec>), pres
--- celou obrazovku bez deformace (presah se orizne). V obrazku je namalovane logo, pole jmena a hesla
--- s popisky a tlacitko "Prihlasit se": skutecna pole a tlacitko Login jsou pruhledna a sedi presne
--- na namalovanych mistech (SPOTS, v pixelech obrazku). Pryc jsou odkazy WoW (spravce uctu, komunita,
--- podminky, filmy, titulky) a logo. Vpravo menu: LAN hra a Konec. LAN panel nastavi adresu serveru
+-- Hero Defense: prihlasovaci obrazovka. Pozadi je obrazek hlavniho menu (core/tools/ui/menu.png, na
+-- dlazdice ho rozreze gen_login.js do addonu: Interface\AddOns\HeroDefense\Login\Menu<radek><sloupec>),
+-- pres celou obrazovku bez deformace (presah se orizne) a ztmaveny jako v menu. Nahore nadpis hry,
+-- uprostred panel s poli jmena a hesla a tlacitkem ve stylu menu: puvodni pole a tlacitko Login se
+-- jen prestyluji a presunou do panelu. Pryc jsou odkazy WoW (spravce uctu, komunita, podminky,
+-- filmy, titulky) a logo. Vpravo menu: LAN hra a Konec. LAN panel nastavi adresu serveru
 -- (realmList), stejne jako tlacitko Realmlist nasi Benilly, ktere se schova.
+-- Drive tu byl obrazek s namalovanym logem, poli a cervenym tlacitkem (jiny nazev hry, jiny styl
+-- nez zbytek menu); jeho dlazdice Bg v addonu zustavaji nepouzite.
 
 -- ---- pozadi ---------------------------------------------------------------------------
 
 local BG_W, BG_H, TILE = 1536, 864, 512;
-local BG_DIR = "Interface\\AddOns\\HeroDefense\\Login\\Bg";
--- Namalovane prvky v obrazku: levy horni a pravy dolni roh v pixelech.
-local SPOTS = {
-    name  = { 650, 397, 887, 429 },
-    pass  = { 650, 463, 887, 494 },
-    login = { 647, 525, 890, 564 },
-};
+local BG_DIR = "Interface\\AddOns\\HeroDefense\\Login\\Menu";
 
 local bg = CreateFrame("Frame", "HdLoginBackground", AccountLoginUI);
 bg:SetAllPoints(AccountLoginUI);
@@ -25,26 +21,20 @@ black:SetTexture(HDG.WHITE);
 black:SetVertexColor(0, 0, 0, 1);
 black:SetAllPoints(bg);
 local tiles = {};
--- Obrazek je v addonu: kdyz se nenacte (addon neni zkopirovany, foceni klienta bez slozky hrace),
--- zustane puvodni scena a pole a tlacitko dostanou bezny styl menu.
-local painted = true;
+-- Obrazek je v addonu: kdyz se nenacte (addon neni zkopirovany), zustane cerne pozadi.
 for r = 1, 2 do
     for c = 1, 3 do
         local t = bg:CreateTexture(nil, "BORDER");
-        if ( not t:SetTexture(BG_DIR..r..c) ) then painted = false; end
+        t:SetTexture(BG_DIR..r..c);
         table.insert(tiles, { t = t, r = r, c = c });
     end
 end
-if ( not painted ) then bg:Hide(); end
-
--- Pole a tlacitko na namalovane misto.
-local function Place(f, spot, scale, ox, oy)
-    if ( not f ) then return; end
-    f:ClearAllPoints();
-    f:SetPoint("TOPLEFT", bg, "TOPLEFT", ox + spot[1] * scale, -(oy + spot[2] * scale));
-    f:SetWidth((spot[3] - spot[1]) * scale);
-    f:SetHeight((spot[4] - spot[2]) * scale);
-end
+local shade = bg:CreateTexture(nil, "ARTWORK");
+shade:SetTexture(HDG.WHITE);
+shade:SetVertexColor(0, 0, 0, 0.5);
+shade:SetAllPoints(bg);
+local gameTitle = HDG.Title(bg, 40, "TOP", bg, "TOP", 0, -30);
+gameTitle:SetText("Argent Stand");
 
 local lastW, lastH;
 local function Layout()
@@ -62,64 +52,55 @@ local function Layout()
         e.t:SetWidth(TILE * scale);
         e.t:SetHeight(TILE * scale);
     end
-    Place(AccountLoginAccountEdit, SPOTS.name, scale, ox, oy);
-    Place(AccountLoginPasswordEdit, SPOTS.pass, scale, ox, oy);
-    Place(AccountLoginLoginButton, SPOTS.login, scale, ox, oy);
-    -- Zaskrtavatka (jmeno, pod nim heslo) az pod namalovany text "Zapomenute heslo?" (konci 42 px
-    -- obrazku pod tlacitkem).
-    if ( AccountLoginSaveAccountNameText ) then
-        AccountLoginSaveAccountNameText:ClearAllPoints();
-        AccountLoginSaveAccountNameText:SetPoint("TOP", AccountLoginLoginButton, "BOTTOM", 10, -42 * scale);
-    end
 end
 bg:SetScript("OnUpdate", Layout);
 bg:SetScript("OnShow", function() lastW = nil; Layout(); end);
 
--- Popisek pole ("Account Name", "Password"): v obrazku je namalovany cesky.
+-- ---- panel prihlaseni -------------------------------------------------------------------
+
+local BOX_W, FIELD_W = 340, 260;
+local box = HDG.Panel("HdLoginBox", AccountLoginUI, BOX_W, 304);
+box:SetPoint("CENTER", AccountLoginUI, "CENTER", 0, -10);
+HDG.Header(box, "Prihlaseni", 200);
+local nameLabel = HDG.Text(box, "GlueFontNormalSmall", "TOPLEFT", box, "TOPLEFT", (BOX_W - FIELD_W) / 2, -40);
+nameLabel:SetText("Jmeno uctu");
+local passLabel = HDG.Text(box, "GlueFontNormalSmall", "TOPLEFT", box, "TOPLEFT", (BOX_W - FIELD_W) / 2, -108);
+passLabel:SetText("Heslo");
+
+-- Popisek pole ("Account Name", "Password"): mame vlastni nad polem.
 local function IsLabel(r)
     local t = r:GetText();
     return t and ( t == ACCOUNT_NAME or t == PASSWORD or string.find(t, "Account") or string.find(t, "Password") );
 end
 
--- Pruhledne pole: ram (backdrop) a popisek pryc, text a kurzor pole zustavaji (jsou to taky
--- regiony pole, proto se neschovava vse).
-local function Transparent(e)
-    if ( not e or e.hdPainted ) then return; end
-    e.hdPainted = true;
-    e:SetBackdrop(nil);
-    local regions = { e:GetRegions() };
-    for _, r in pairs(regions) do
-        if ( r:GetObjectType() == "Texture" ) then
-            r:SetAlpha(0);
-        elseif ( r:GetObjectType() == "FontString" and IsLabel(r) ) then
-            r:SetAlpha(0);
+-- Puvodni pole do panelu: ram a popisek WoW pryc (text a kurzor pole zustavaji, jsou to taky
+-- regiony pole, proto se neschovava vse), tmava vypln a tenky ram jako ostatni pole menu.
+local function Field(e, y)
+    if ( not e ) then return; end
+    if ( not e.hdPainted ) then
+        e.hdPainted = true;
+        local regions = { e:GetRegions() };
+        for _, r in pairs(regions) do
+            if ( r:GetObjectType() == "Texture" ) then
+                r:SetAlpha(0);
+            elseif ( r:GetObjectType() == "FontString" and IsLabel(r) ) then
+                r:SetAlpha(0);
+            end
         end
+        local name = e:GetName();
+        for _, suffix in pairs({ "Label", "Fill" }) do
+            local r = name and getglobal(name..suffix);
+            if ( r ) then r:SetAlpha(0); end
+        end
+        e:SetBackdrop(HDG.SLOT_BACKDROP);
+        HDG.SlotColors(e, false);
+        if ( e.SetTextInsets ) then e:SetTextInsets(10, 10, 0, 0); end
     end
-    local name = e:GetName();
-    for _, suffix in pairs({ "Label", "Fill" }) do
-        local r = name and getglobal(name..suffix);
-        if ( r ) then r:SetAlpha(0); end
-    end
-    if ( e.SetTextInsets ) then e:SetTextInsets(10, 10, 0, 0); end
-end
-
--- Pruhledne tlacitko Login (napis je v obrazku), pod mysi se lehce rozsviti.
-local function PaintedButton(b)
-    if ( not b or b.hdPainted ) then return; end
-    b.hdPainted = true;
-    for _, get in pairs({ "GetNormalTexture", "GetPushedTexture", "GetDisabledTexture" }) do
-        local t = b[get] and b[get](b);
-        if ( t ) then t:SetTexture(nil); t:SetAlpha(0); end
-    end
-    local glow = b:GetName() and getglobal(b:GetName().."Glow");
-    if ( glow ) then glow:SetAlpha(0); end
-    b:SetText("");
-    b:SetHighlightTexture(HDG.WHITE);
-    local h = b:GetHighlightTexture();
-    if ( h ) then
-        h:SetVertexColor(1, 0.85, 0.5, 0.15);
-        h:SetBlendMode("ADD");
-    end
+    e:ClearAllPoints();
+    e:SetPoint("TOP", box, "TOP", 0, y);
+    e:SetWidth(FIELD_W);
+    e:SetHeight(34);
+    e:SetFrameLevel(box:GetFrameLevel() + 2);
 end
 
 -- ---- menu vpravo ----------------------------------------------------------------------
@@ -217,13 +198,13 @@ local savePass = CreateFrame("CheckButton", "HdLoginSavePassword", AccountLoginU
 savePass:SetWidth(20);
 savePass:SetHeight(20);
 -- Pod zaskrtavatkem jmena (to je na 3.3.5a hned pod tlacitkem Login).
-savePass:SetPoint("TOPLEFT", AccountLoginSaveAccountName, "BOTTOMLEFT", 0, -2);
+savePass:SetPoint("TOPLEFT", AccountLoginSaveAccountName, "BOTTOMLEFT", 0, -6);
 savePass:SetNormalTexture("Interface\\Buttons\\UI-CheckBox-Up");
 savePass:SetPushedTexture("Interface\\Buttons\\UI-CheckBox-Down");
 savePass:SetHighlightTexture("Interface\\Buttons\\UI-CheckBox-Highlight");
 savePass:SetCheckedTexture("Interface\\Buttons\\UI-CheckBox-Check");
 local savePassText = savePass:CreateFontString(nil, "ARTWORK", "GlueFontNormalSmall");
-savePassText:SetPoint("LEFT", savePass, "LEFT", 24, 0);
+savePassText:SetPoint("LEFT", savePass, "RIGHT", 4, 0);
 savePassText:SetTextColor(1, 0.78, 0);
 savePassText:SetText("Zapamatuj si heslo");
 if ( not HeroDefense_SetCVar ) then savePass:Hide(); end
@@ -336,17 +317,33 @@ end
 -- ---- schovani puvodnich prvku ----------------------------------------------------------
 
 local function HdLogin_Restyle()
-    if ( painted ) then
-        PaintedButton(AccountLoginLoginButton);
-        Transparent(AccountLoginAccountEdit);
-        Transparent(AccountLoginPasswordEdit);
-        lastW = nil;
-        Layout();
-    else
-        HDG.StyleButton(AccountLoginLoginButton);
-        HDG.StyleEdit(AccountLoginAccountEdit);
-        HDG.StyleEdit(AccountLoginPasswordEdit);
+    Field(AccountLoginAccountEdit, -58);
+    Field(AccountLoginPasswordEdit, -126);
+    local login = AccountLoginLoginButton;
+    if ( login ) then
+        HDG.StyleButton(login);
+        login:SetText("Prihlasit se");
+        login:ClearAllPoints();
+        login:SetPoint("TOP", box, "TOP", 0, -182);
+        login:SetWidth(FIELD_W);
+        login:SetHeight(42);
+        login:SetFrameLevel(box:GetFrameLevel() + 2);
     end
+    -- Zaskrtavatka (jmeno, pod nim heslo) pod tlacitkem, v nasem stylu (HdControls.lua).
+    local saveName = AccountLoginSaveAccountName;
+    if ( saveName ) then
+        saveName:ClearAllPoints();
+        saveName:SetPoint("TOPLEFT", box, "TOPLEFT", (BOX_W - FIELD_W) / 2 - 4, -244);
+        saveName:SetFrameLevel(box:GetFrameLevel() + 2);
+        HdLoginSavePassword:SetFrameLevel(box:GetFrameLevel() + 2);
+        if ( AccountLoginSaveAccountNameText ) then
+            AccountLoginSaveAccountNameText:ClearAllPoints();
+            AccountLoginSaveAccountNameText:SetPoint("LEFT", saveName, "RIGHT", 4, 0);
+        end
+    end
+    if ( HeroDefense_SkinControls ) then HeroDefense_SkinControls(AccountLoginUI); end
+    lastW = nil;
+    Layout();
     -- Vlastni obrazky a texty puvodni obrazovky (logo Blizzardu, copyright, verze, hodnoceni):
     -- vsechny regiony AccountLoginUI, nase jsou na ramci pozadi.
     local own = { AccountLoginUI:GetRegions() };

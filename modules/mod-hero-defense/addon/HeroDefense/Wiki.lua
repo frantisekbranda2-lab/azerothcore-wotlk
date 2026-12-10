@@ -110,7 +110,7 @@ list.bg:SetVertexColor(0, 0, 0, 0.25)
 local listRows = {}
 for i = 1, LIST_ROWS do
     local r = CreateFrame("Button", "HeroDefenseWikiRow" .. i, list)
-    r:SetWidth(LIST_W)
+    r:SetWidth(LIST_W - 14)     -- vpravo posuvnik
     r:SetHeight(LIST_H)
     r:SetPoint("TOPLEFT", list, "TOPLEFT", 0, -(i - 1) * LIST_H)
     r.bg = r:CreateTexture(nil, "BACKGROUND")
@@ -151,7 +151,7 @@ detailTitle:SetJustifyH("LEFT")
 local detailRows = {}
 for i = 1, DETAIL_ROWS do
     local r = CreateFrame("Button", "HeroDefenseWikiLine" .. i, detail)
-    r:SetWidth(WIDTH - LIST_W - 60)
+    r:SetWidth(WIDTH - LIST_W - 72)
     r:SetHeight(DETAIL_H)
     r:SetPoint("TOPLEFT", detail, "TOPLEFT", 10, -32 - (i - 1) * DETAIL_H)
     r.text = r:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -167,6 +167,8 @@ end
 
 local detailMore = frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 detailMore:SetPoint("TOPRIGHT", detail, "BOTTOMRIGHT", -2, -6)
+local listBar = HeroDefense_ScrollBar(list)
+local detailBar = HeroDefense_ScrollBar(detail)
 
 -- ---- data -----------------------------------------------------------------------------
 
@@ -287,10 +289,11 @@ Redraw = function()
             r:Show()
         end
     end
+    listBar.Set(t.listOffset, LIST_ROWS, t.loaded and total or 0)
     if not t.loaded then
         listMore:SetText("Nacitam...")
     elseif total > LIST_ROWS then
-        listMore:SetText((t.listOffset + 1) .. " - " .. math.min(t.listOffset + LIST_ROWS, total) .. " z " .. total .. " (kolecko mysi)")
+        listMore:SetText((t.listOffset + 1) .. " - " .. math.min(t.listOffset + LIST_ROWS, total) .. " z " .. total)
     else
         listMore:SetText("")
     end
@@ -302,6 +305,7 @@ Redraw = function()
         SetColor(detailTitle, t.selected and "d" or "d")
         for i = 1, DETAIL_ROWS do detailRows[i]:Hide() end
         detailMore:SetText("")
+        detailBar.Set(0, DETAIL_ROWS, 0)
         return
     end
     detailTitle:SetText(d.title)
@@ -348,8 +352,9 @@ Redraw = function()
             r:Show()
         end
     end
+    detailBar.Set(detailOffset, DETAIL_ROWS, lines)
     if lines > DETAIL_ROWS then
-        detailMore:SetText((detailOffset + 1) .. " - " .. math.min(detailOffset + DETAIL_ROWS, lines) .. " z " .. lines .. " (kolecko mysi)")
+        detailMore:SetText((detailOffset + 1) .. " - " .. math.min(detailOffset + DETAIL_ROWS, lines) .. " z " .. lines)
     else
         detailMore:SetText("")
     end
@@ -368,6 +373,8 @@ local function DetailWheel()
     detailOffset = detailOffset - (arg1 or 0) * 3
     Redraw()
 end
+listBar.onJump = function(first) tabs[activeTab].listOffset = first; Redraw() end
+detailBar.onJump = function(first) detailOffset = first; Redraw() end
 list:SetScript("OnMouseWheel", ListWheel)
 detail:SetScript("OnMouseWheel", DetailWheel)
 for i = 1, LIST_ROWS do listRows[i]:SetScript("OnMouseWheel", ListWheel) end
