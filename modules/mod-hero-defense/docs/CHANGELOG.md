@@ -3,6 +3,66 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 10. 12. 2026 (68) – Adam: rámeček elity v prohlížeči, anglická jména nad hlavou, vlastní názvy míst
+
+**Co se změnilo**
+
+- **Zlatý rámeček elity na zavolání** (changelog 30) se kreslí i v klientovi pro prohlížeč. Commit
+  `02ba8ae` byl jen ve větvi `hero-defense` klienta (Windows); větev `web_client`, ze které se
+  staví klient pro hosting, se oddělila dřív a nikdy ho nedostala.
+- **Jména nad hlavou** NPC a jednotek jsou v angličtině anglicky, včetně podtitulu v lomených
+  závorkách (dřív česky, i když tooltip téže jednotky už anglicky byl).
+- **Názvy míst**: místo oblastí WoW (The Shimmering Flats, Mirage Raceway) ukazuje hra vlastní.
+  Zóna je „Argent Stand“, místo „Okolí hradu“ (anglicky Castle Area) nebo „Arena 1“ až „Arena 8“
+  podle toho, kde hrdina stojí. Hláška o objevení oblasti („Discovered: The Shimmering Flats“) se
+  už neukazuje.
+
+**Jak to funguje**
+
+- Rámeček: přenesený commit (cherry-pick do `web_client`). V `bars.rs` byla kolize, protože se ve
+  `web_client` mezitím přejmenoval seznam obdélníků (`quads` → `plain`).
+- Jména: mezipaměť za to nemohla. Jména nad hlavou kreslí klient v Rustu (`nameplates.rs`) přímo
+  z odpovědi serveru, kde jsou česky, a slovník addonu se k nim nedostal (changelog 63 to uváděl
+  jako známou mez). Nový `hero_defense/lang.rs` si z VM jednou za sezení načte tabulku
+  `HeroDefense_LangEN` (syrově, žádný kód Lua se nespouští) a `drive_nameplates` v ní při
+  `hdLanguage = en` hledá celé jméno a celý podtitul. Jména hráčů se nepřekládají. Když jméno ve
+  slovníku není, přeloží se aspoň začátek před číslicí, znakem `+` nebo závorkou („Puskar +2“).
+- Místa: `hero_defense/place.rs` má polohu hradu a tvar arén stejně jako server (`hd_defs.h`,
+  `HdArenaInArea`; aréna k leží na pozici k kruhu o devíti pozicích). `area.rs`
+  (`feed_zone_events`) do 400 yd od hradu přepíše text zóny a oblasti. Texty jsou česky bez
+  diakritiky jako ostatní texty hry a do angličtiny je přeloží addon při `SetText`; do slovníku
+  přibylo „Okoli hradu“ = „Castle Area“. Nádvoří, rampy pod arénami a cesta bosse jsou „Okolí
+  hradu“.
+- Události zóny: číslo zóny pro jejich volbu je na herní ploše jedno, takže hranice oblastí WoW
+  uprostřed plochy nic neohlásí. Přechod mezi hradem a arénou ohlásí `ZONE_CHANGED` (malý text,
+  jako u podoblasti ve WoW), příchod do světa `ZONE_CHANGED_NEW_AREA` (velký „Argent Stand“
+  a pod ním místo).
+- U hradu terén pod hrdinou číslo oblasti nemá, takže se tam dřív neukázalo nic a `GetZoneText()`
+  vracel prázdný text. Na herní ploše se teď v tom případě bere zóna 400 (Thousand Needles).
+- Objevení oblastí 400, 439 a 2240 klient neohlašuje (`combat_log/progress.rs`): žádná hláška,
+  řádek v chatu ani zvuk. Zkušenosti za objevení server dává dál.
+
+**Co udělat po stažení**
+
+- Klient: nové sestavení pro prohlížeč i pro Windows (všechny tři změny jsou v klientovi).
+- Server: `hd aktualizovat` kvůli slovníku (`LangEN.lua`, `HdLangEN.lua`), herní server se nemění.
+
+**Co zkoušet**
+
+- Elita zavolaná u Vyvolávače elit má větší ukazatel životů ve zlatém rámečku a vždy s čísly.
+- Anglicky označit Černý trh, Vyvolávače elit a vlastní jednotku: jméno nad hlavou je anglicky.
+  Česky beze změny. Po přepnutí jazyka se jména přepíšou.
+- Po příchodu do lobby „Argent Stand“ a „Castle Area“, po startu hry „Arena N“, u hradu znovu
+  „Castle Area“. Nikde „The Shimmering Flats“ ani „Mirage Raceway“. Nový hrdina nevidí žádné
+  „Discovered: …“.
+- Vyzkoušeno: jednotkové zkoušky klienta (tvar arén a názvy míst, slovník, původní zkoušky textu
+  zóny) a vývojový klient pro Windows proti místnímu serveru: elita zavolaná rozhovorem má zlatý
+  rámeček (snímek), v angličtině klient skládá jména „Black Market <Offer every wave>“ a „Elite
+  Summoner <Elite for next wave>“ (v češtině původní), v lobby ohlásí „Argent Stand / Okoli
+  hradu“ a po startu „Arena 4“, hláška o objevení nepřišla. V prohlížeči vyzkoušeno není.
+- Zkouška klienta `every_holder_of_the_vm_lends_the_world` selhává na `hero_defense.rs`,
+  `fn on_hd_data`. Selhávala už před touto změnou (funkce je v klientovi od 28. 11.).
+
 ## 10. 12. 2026 (67) – Adam: tutoriál pro nové hráče
 
 **Co se změnilo**

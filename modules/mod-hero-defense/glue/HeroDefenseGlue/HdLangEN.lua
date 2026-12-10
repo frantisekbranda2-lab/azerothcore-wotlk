@@ -1101,6 +1101,7 @@ HeroDefense_LangEN = {
 ["Ohnivy dest na zem:"]="Fire rain on the ground:",
 ["Okamzite ti vrati"]="Instantly restores",
 ["Okamzite:"]="Instantly:",
+["Okoli hradu"]="Castle Area",
 ["Omraceni"]="Stun",
 ["Omraci cil na"]="Stuns the target for",
 ["Online mimo lobby:"]="Online outside lobby:",
