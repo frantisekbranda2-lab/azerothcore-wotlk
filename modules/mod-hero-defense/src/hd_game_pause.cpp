@@ -16,6 +16,7 @@
 #include "hd_enemy.h"
 #include "hd_boss.h"
 #include "hd_log.h"
+#include "hd_status.h"
 
 using namespace HeroDefense;
 
@@ -32,6 +33,7 @@ bool HeroDefense::HdGamePaused(WorldObject const* pObject)
 
 HdGame::~HdGame()
 {
+    HdStatus::Unregister(this);
     // Instance zanikla za pauzy: jeji cislo muze dostat jina.
     if (m_paused && m_castle)
         s_hdPaused.erase(m_castle->GetInstanceId());

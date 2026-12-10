@@ -35,6 +35,7 @@
 #include "hd_defs.h"
 #include "hd_feedback.h"
 #include "hd_lobby.h"
+#include "hd_status.h"
 #include "hd_wiki.h"
 #include "WorldSessionMgr.h"
 
@@ -386,6 +387,7 @@ namespace
             if (g_serverBridge)
                 g_serverBridge->Flush();
             HdLobby::Update(diff);
+            HdStatus::Update(diff);
         }
     };
 }

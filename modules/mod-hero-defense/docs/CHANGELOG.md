@@ -3,6 +3,36 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 10. 12. 2026 (60) – František: Správa ve třech záložkách, stav serveru
+
+- **Stránka správy (`/sprava.html`) má tři záložky** místo jedné dlouhé stránky:
+  - **Obecné:** stav serveru a limity žádostí o účet.
+  - **Hráči:** žádosti, účty se statistikami, odmítané adresy a e-maily.
+  - **Feedback:** feedback hráčů.
+  Záložky Hráči a Feedback ukazují počet čekajících žádostí a nových feedbacků. Vybraná záložka
+  se drží v adrese (`#hraci`), filtr nahoře hledá v hráčích i ve feedbacku.
+- **Stav serveru** (záložka Obecné): herní server běží / neběží a jak dlouho, hráči ve hře
+  a připojené účty (i v menu), počet lobby a rozehraných her, zátěž procesoru a paměť stroje,
+  počet účtů a čekajících žádostí. Na záložce Obecné se obnovuje sám po 20 s.
+- Herní server svůj stav každých 10 s zapisuje do jediného řádku tabulky `hd_server_status`
+  v databázi postav (`src/hd_status.cpp`, `data/sql/db-characters/hd_06_stav_serveru.sql`);
+  řádek starší než 40 s znamená, že server neběží. Rozehrané hry počítá z evidence her
+  (`HdStatus::Register` v konstruktoru `HdGame`), lobby z `HdLobby::Count`.
+- Server stránky přidal do `/api/sprava/prehled` pole `server` (z tabulky; `null`, dokud ji herní
+  server nemá) a `stroj` (zátěž a paměť z `/proc`; `null` na Windows) (`ucty.rs` v repozitáři
+  klienta).
+
+### Zkoušeno a nezkoušeno
+
+Zkoušky serveru stránky procházejí (nová `the_machine_load_reads_the_minute_average_and_used_memory`).
+Místní herní server řádek stavu zapisuje a obnovuje. Stránka vykreslená v prohlížeči
+s ukázkovými daty: všechny tři záložky. **Nezkoušeno:** stránka proti skutečnému serveru stránky
+(místně není správa účtů zapnutá), počty lobby a her při rozehrané hře.
+
+### Co udělat po stažení
+
+Přeložit herní server (SQL se použije samo při startu) a server stránky; klient se nemění.
+
 ## 10. 12. 2026 (59) – František: Odhlásit v menu, okna a ovládací prvky WoW v našem vzhledu
 
 - **Tlačítko „Konec“ v hlavním menu je „Odhlasit“.** V prohlížeči dřív nedělalo nic (klient tam

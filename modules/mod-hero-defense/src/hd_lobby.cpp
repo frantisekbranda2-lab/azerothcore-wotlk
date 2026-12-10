@@ -717,6 +717,11 @@ void HdLobby::OnPlayerLogin(Player* pPlayer)
     }
 }
 
+uint32 HdLobby::Count()
+{
+    return uint32(g_lobbies.size());
+}
+
 void HdLobby::Update(uint32 diff)
 {
     std::vector<std::pair<uint32, std::string>> queue;

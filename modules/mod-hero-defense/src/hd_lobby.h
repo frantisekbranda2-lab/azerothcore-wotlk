@@ -64,6 +64,8 @@ namespace HdLobby
     void OnPlayerLogin(Player* pPlayer);
     // Jednou za cas ze smycky sveta: odpojeni clenove, zanik lobby.
     void Update(uint32 diff);
+    // Pocet lobby (pro hlaseni stavu serveru, hd_status.cpp).
+    uint32 Count();
 }
 
 #endif

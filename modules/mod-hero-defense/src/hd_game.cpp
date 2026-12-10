@@ -19,6 +19,7 @@
 #include "hd_log.h"
 #include "hd_shaman.h"
 #include "hd_raceway.h"
+#include "hd_status.h"
 
 using namespace HeroDefense;
 
@@ -36,6 +37,7 @@ HdGame::HdGame(Creature* pCastle) :
     // Naproti ceste bosse nejdriv: areny 4, 5, 3, 6, 2, 7, 1, 8.
     uint8 const order[HD_ARENA_COUNT] = { 3, 4, 2, 5, 1, 6, 0, 7 };
     m_order.assign(order, order + HD_ARENA_COUNT);
+    HdStatus::Register(this);
 }
 
 void HdGame::Update(uint32 const diff)
