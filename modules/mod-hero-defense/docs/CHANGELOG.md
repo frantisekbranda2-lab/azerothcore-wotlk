@@ -3,6 +3,52 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 10. 12. 2026 (64) – František: hlavní menu předělané kolem lobby
+
+Menu po přihlášení má tři sloupce vedle sebe a nic se v něm neotvírá přes jiné: vlevo hrdina,
+uprostřed lobby, vpravo hráči online. Okno Lobby se záložkami a přepínání Menu / Hrdinové zmizely.
+
+**Rozložení**
+
+- **Vlevo „1 - Hrdina“** (`HdSelect.lua`): nahoře okno s 3D modelem vybraného hrdiny, pod ním
+  jméno, class, level a statistiky (dva řádky textu místo šesti políček), seznam hrdinů a tlačítka
+  Nový hrdina a Smazat. Model se dřív kreslil přes celou obrazovku; klient ho kreslí do obdélníku
+  rámce `CharacterSelect`, proto se ten rámec zmenšil na okno v panelu a `CharacterSelectUI`
+  (rodič panelů) se ukotvil na celou obrazovku zvlášť. Klient se neměnil.
+- **Uprostřed „2 - Lobby“** (`HdLobby.lua`):
+  - bez lobby: velká tlačítka „Zalozit lobby“ a „Hrat sam“ a pod nimi seznam lobby na serveru
+    (Pozadat o vstup; s pozvánkou Vstoupit),
+  - v lobby: členové (účet, hrdina, stav, vedoucí může Vyradit), žádosti o vstup (Prijmout /
+    Zamitnout) a dole „Opustit lobby“ a hlavní tlačítko.
+- **Vpravo „Hraci online“** (`HdLobby.lua`): příchozí pozvánky jako políčka nahoře (dřív vyskakovací
+  dotaz), hledání, hráči s tlačítkem Pozvat (přátelé první a zlatě); kliknutím se hráč vybere
+  a tlačítko dole ho přidá do přátel nebo z nich odebere.
+- **Nahoře vpravo** malá tlačítka Žebříček, Encyklopedie, Feedback, Nastavení, Odhlásit.
+
+**Hlavní tlačítko**
+
+- Vedoucí: „Spustit hru“ (s počtem hráčů). Člen: „Ceka se na vedouciho“ (šedé).
+- Když menu člena uvidí, že vedoucí přešel z menu do hry, vstoupí člen do hry sám (hláška
+  „… spustil hru, vstupujes za nim“). Je to jen v menu, server se neměnil: do instance lobby dál
+  každého posadí při přihlášení postavy.
+- Kdo přijde do lobby s rozehranou hrou nebo se ze hry vrátí do menu, má „Vstoupit do hry“
+  a vstupuje sám; za vedoucím se podruhé samo nevstupuje.
+- Bez hrdiny jsou tlačítka šedá a text říká, že je potřeba hrdinu založit.
+
+**Co zůstalo**
+
+- Do cizího lobby se dál vstupuje žádostí, kterou vedoucí přijme, nebo pozvánkou. Přepínač
+  „kdokoli / jen pozvaní“ z návrhu není (chtěl by změnu serveru).
+- Čekárna ve hře před startem (addon `Lobby.lua`) zůstala.
+- Nová pozvánka nebo žádost se ohlásí zvukem.
+
+**Ostatní**
+
+- Okna přes menu (Žebříček, Encyklopedie, Feedback) mají pod sebou plnou černou, aby jimi
+  neprosvítal text menu (`HdCommon.lua`, `HDG.Dim`).
+- Slovník angličtiny doplněný o nové texty (`tools/preklad/en.tsv`, 38 řádků).
+- Zkouška klienta v prohlížeči `web/zkousky/hra.mjs --novy-hrdina` má nové souřadnice kliknutí.
+
 ## 10. 12. 2026 (63) – František: jazyk hry – čeština a angličtina
 
 Hráč si přepne jazyk hry a všechny nápisy se hned přepíšou. Výchozí je čeština.

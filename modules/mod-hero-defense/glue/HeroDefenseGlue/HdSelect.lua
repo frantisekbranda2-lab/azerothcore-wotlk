@@ -1,9 +1,9 @@
--- Hero Defense: hlavni menu a vyber hrdiny (obrazovka vyberu postavy, po prihlaseni).
--- Uprostred zustava 3D model vybraneho hrdiny. Vlevo bud menu (Lobby, Hrdinove,
--- Permanentni talenty, Zebricek, Nastaveni, Odhlasit), nebo seznam hrdinu. Vpravo vybrany
--- hrdina a statistiky. Statistiky a permanentni talenty zatim neposila server, ukazuji "-".
+-- Hero Defense: hlavni menu (obrazovka vyberu postavy, po prihlaseni). Tri sloupce (changelog 64):
+-- vlevo Hrdina (okno s 3D modelem vybraneho hrdiny, jeho statistiky a seznam hrdinu), uprostred
+-- Lobby a vpravo Hraci online (oboji HdLobby.lua). Zebricek, Encyklopedie, Feedback, Nastaveni
+-- a Odhlasit jsou mala tlacitka vpravo nahore.
 
-HdSelect = { mode = "menu" };
+HdSelect = {};
 
 local MAX_HEROES = 10;
 local root = CharacterSelectUI;
@@ -85,119 +85,119 @@ end
 bg:SetScript("OnUpdate", LayoutBackground);
 bg:SetScript("OnShow", function() bgW = nil; bgBar = nil; LayoutBackground(); end);
 
-local heading = HDG.Title(root, 40, "TOP", root, "TOP", 0, -30);
+local heading = HDG.Title(root, 34, "TOPLEFT", root, "TOPLEFT", 24, -22);
 heading:SetText("Argent Stand");
 
--- ---- menu vlevo -----------------------------------------------------------------------
+-- ---- horni lista ----------------------------------------------------------------------
+-- Vedlejsi veci menu: mala tlacitka vpravo nahore, zprava doleva.
 
-local menu = HDG.Panel("HdMainMenu", root, 280, 560);
-menu:SetPoint("TOPLEFT", root, "TOPLEFT", 20, -80);
-HDG.Header(menu, "Menu", 220);
-
-local function MenuButton(name, text, y, big)
-    local b = HDG.Button(name, menu, text, 220, big and 52 or 40, big);
-    b:SetPoint("TOP", menu, "TOP", 0, y);
+local NAV_W, NAV_H, NAV_GAP = 124, 30, 8;
+local navCount = 0;
+local function NavButton(name, text)
+    local b = HDG.Button(name, root, text, NAV_W, NAV_H);
+    b:SetPoint("TOPRIGHT", root, "TOPRIGHT", -20 - navCount * (NAV_W + NAV_GAP), -26);
+    navCount = navCount + 1;
     return b;
 end
+-- Odhlasit vpravo, pred nim Nastaveni, Feedback (HdFeedback.lua), Encyklopedie (HdWiki.lua), Zebricek.
+local quitButton = NavButton("HdMenuQuit", "Odhlasit");
+local optionsButton = NavButton("HdMenuOptions", "Nastaveni");
+local feedbackButton = NavButton("HdMenuFeedback", "Feedback");
+local wikiButton = NavButton("HdMenuWiki", "Encyklopedie");
+local boardButton = NavButton("HdMenuBoard", "Zebricek");
 
--- Hrat je jen jednou, velke tlacitko u vybraneho hrdiny vpravo.
--- Lobby (HdLobby.lua, changelog 45): spoluhraci pro spolecnou hru; tlacitka pod nim o 46 niz.
-local lobbyButton = MenuButton("HdMenuLobby", "Lobby", -40);
-local heroesButton = MenuButton("HdMenuHeroes", "Hrdinove", -86);
--- LAN hra (zakomentovano, changelog 42; tlacitka pod ni se posunula o 46 nahoru). Na prihlasovaci
--- obrazovce zustava (HdLogin.lua): prihlaseny hrac uz na serveru je, adresu menit nepotrebuje.
--- local lanButton = MenuButton("HdMenuLan", "LAN hra", -86);
--- Permanentni talenty server zatim neumi: tlacitko je sede a rika to rovnou (drive otevrelo okno,
--- ktere jen oznamilo, ze nic neni).
-local talentsButton = MenuButton("HdMenuTalents", "Talenty (pripravujeme)", -132);
-talentsButton:Disable();
--- Dokud talenty nejsou, tlacitko v menu neni videt vubec (changelog 63); tlacitka pod nim o 46 vys.
-talentsButton:Hide();
-local boardButton = MenuButton("HdMenuBoard", "Zebricek", -132);
-local optionsButton = MenuButton("HdMenuOptions", "Nastaveni", -178);
--- Encyklopedie (HdWiki.lua, changelog 50) az pod ostatnimi, at se tlacitka nad ni neposouvaji.
-local wikiButton = MenuButton("HdMenuWiki", "Encyklopedie", -224);
--- Feedback z beta testovani (HdFeedback.lua, changelog 58), take az pod ostatnimi.
-local feedbackButton = MenuButton("HdMenuFeedback", "Feedback", -270);
-local quitButton = HDG.Button("HdMenuQuit", menu, "Odhlasit", 220, 40);
-quitButton:SetPoint("BOTTOM", menu, "BOTTOM", 0, 22);
-HDG.Divider(menu, 240, "BOTTOM", quitButton, "TOP", 0, 2);
+-- ---- hrdina vlevo ---------------------------------------------------------------------
+-- Panel ma nahore okno bez vyplne: do nej klient kresli 3D model vybraneho hrdiny. Model kresli
+-- do obdelniku ramce CharacterSelect (ModelFFX, klient ui_script/glue_scene.rs: pane.rect), proto
+-- se ten ramec zmensi na okno v panelu a CharacterSelectUI (rodic vsech panelu) se ukotvi na celou
+-- obrazovku zvlast.
 
--- ---- seznam hrdinu (misto menu) -------------------------------------------------------
+local PANEL_TOP, PANEL_H = -84, 664;
+local HERO_W, MODEL_H = 300, 210;
+HdSelect.PANEL_TOP, HdSelect.PANEL_H = PANEL_TOP, PANEL_H;
 
-local heroes = HDG.Panel("HdHeroList", root, 280, 560);
-heroes:SetPoint("TOPLEFT", root, "TOPLEFT", 20, -80);
-heroes:Hide();
-HDG.Header(heroes, "Hrdinove", 220);
+local heroes = CreateFrame("Frame", "HdHeroPanel", root);
+heroes:SetWidth(HERO_W);
+heroes:SetHeight(PANEL_H);
+heroes:SetPoint("TOPLEFT", root, "TOPLEFT", 20, PANEL_TOP);
+heroes:SetBackdrop(HDG.EDGE_BACKDROP);
+heroes:SetBackdropBorderColor(HDG.RING[1], HDG.RING[2], HDG.RING[3], 0.9);
+local heroesFill = heroes:CreateTexture(nil, "BACKGROUND");
+heroesFill:SetTexture(HDG.WHITE);
+heroesFill:SetPoint("TOPLEFT", heroes, "TOPLEFT", 0, -(MODEL_H + 2));
+heroesFill:SetPoint("BOTTOMRIGHT", heroes, "BOTTOMRIGHT", 0, 0);
+heroesFill:SetGradientAlpha("VERTICAL", 0.02, 0.018, 0.016, 0.92, 0.065, 0.055, 0.035, 0.92);
+-- Okno modelu: jen lehky stin, at hrdina vynikne pred obrazkem pozadi.
+local modelShade = heroes:CreateTexture(nil, "BACKGROUND");
+modelShade:SetTexture(HDG.WHITE);
+modelShade:SetVertexColor(0, 0, 0, 0.35);
+modelShade:SetPoint("TOPLEFT", heroes, "TOPLEFT", 2, -2);
+modelShade:SetPoint("BOTTOMRIGHT", heroes, "TOPRIGHT", -2, -(MODEL_H + 2));
+local modelLine = heroes:CreateTexture(nil, "ARTWORK");
+modelLine:SetTexture(HDG.WHITE);
+modelLine:SetVertexColor(HDG.RING[1], HDG.RING[2], HDG.RING[3], 0.9);
+modelLine:SetHeight(2);
+modelLine:SetPoint("TOPLEFT", heroes, "TOPLEFT", 0, -(MODEL_H + 2));
+modelLine:SetPoint("TOPRIGHT", heroes, "TOPRIGHT", 0, -(MODEL_H + 2));
+HDG.Header(heroes, "1 - Hrdina", 220);
+HdSelect.heroPanel = heroes;
 
+local function LayoutModelPane()
+    if ( not CharacterSelect ) then return; end
+    root:ClearAllPoints();
+    root:SetAllPoints(GlueParent);
+    CharacterSelect:ClearAllPoints();
+    CharacterSelect:SetPoint("TOPLEFT", GlueParent, "TOPLEFT", 22, PANEL_TOP - 2);
+    CharacterSelect:SetWidth(HERO_W - 4);
+    CharacterSelect:SetHeight(MODEL_H);
+    -- Sipky otaceni modelu do rohu jeho okna.
+    if ( CharacterSelectRotateRight and CharacterSelectRotateLeft ) then
+        CharacterSelectRotateRight:ClearAllPoints();
+        CharacterSelectRotateRight:SetPoint("BOTTOMRIGHT", heroes, "TOPRIGHT", -6, -(MODEL_H - 2));
+        CharacterSelectRotateLeft:ClearAllPoints();
+        CharacterSelectRotateLeft:SetPoint("RIGHT", CharacterSelectRotateRight, "LEFT", -2, 0);
+    end
+end
+
+local heroIcon = heroes:CreateTexture(nil, "ARTWORK");
+heroIcon:SetTexture(HDG.CLASS_ICONS);
+heroIcon:SetWidth(34);
+heroIcon:SetHeight(34);
+heroIcon:SetPoint("TOPLEFT", heroes, "TOPLEFT", 16, -(MODEL_H + 12));
+local heroName = HDG.Title(heroes, 20, "TOPLEFT", heroIcon, "TOPRIGHT", 10, 2);
+local heroClass = HDG.Text(heroes, "GlueFontHighlightSmall", "BOTTOMLEFT", heroIcon, "BOTTOMRIGHT", 10, 0);
+-- Statistiky vybraneho hrdiny: dva radky textu (drive sest policek v panelu vpravo).
+local statLine1 = HDG.Text(heroes, "GlueFontHighlightSmall", "TOPLEFT", heroes, "TOPLEFT", 16, -(MODEL_H + 54));
+local statLine2 = HDG.Text(heroes, "GlueFontHighlightSmall", "TOPLEFT", heroes, "TOPLEFT", 16, -(MODEL_H + 70));
+HDG.Divider(heroes, HERO_W - 32, "TOP", heroes, "TOP", 0, -(MODEL_H + 74));
+
+local SLOT_TOP = MODEL_H + 100;
 local slots = {};
 for i = 1, MAX_HEROES do
     local s = CreateFrame("Button", "HdHeroSlot"..i, heroes);
-    s:SetWidth(240);
-    s:SetHeight(40);
-    s:SetPoint("TOP", heroes, "TOP", 0, -34 - (i - 1) * 42);
+    s:SetWidth(HERO_W - 32);
+    s:SetHeight(28);
+    s:SetPoint("TOP", heroes, "TOP", 0, -SLOT_TOP - (i - 1) * 30);
     s:SetBackdrop(HDG.SLOT_BACKDROP);
     HDG.SlotColors(s, false);
     s:SetID(i);
     s.icon = s:CreateTexture(nil, "ARTWORK");
     s.icon:SetTexture(HDG.CLASS_ICONS);
-    s.icon:SetWidth(28);
-    s.icon:SetHeight(28);
-    s.icon:SetPoint("LEFT", s, "LEFT", 7, 0);
-    s.name = HDG.Text(s, "GlueFontNormal", "TOPLEFT", s.icon, "TOPRIGHT", 8, 0);
-    s.info = HDG.Text(s, "GlueFontHighlightSmall", "BOTTOMLEFT", s.icon, "BOTTOMRIGHT", 8, 0);
+    s.icon:SetWidth(20);
+    s.icon:SetHeight(20);
+    s.icon:SetPoint("LEFT", s, "LEFT", 6, 0);
+    s.name = HDG.Text(s, "GlueFontNormalSmall", "LEFT", s.icon, "RIGHT", 8, 0);
+    s.info = HDG.Text(s, "GlueFontHighlightSmall", "RIGHT", s, "RIGHT", -8, 0);
     s:SetScript("OnClick", function(self) HdSelect_Pick(self:GetID()); end);
-    s:SetScript("OnDoubleClick", function(self) HdSelect_Pick(self:GetID()); CharacterSelect_EnterWorld(); end);
     slots[i] = s;
 end
 
-local newHero = HDG.Button("HdHeroNew", heroes, "Novy hrdina", 220, 40);
-newHero:SetPoint("BOTTOM", heroes, "BOTTOM", 0, 66);
--- Smazat je tady u seznamu, male a vedle Zpet: drive stalo hned pod velkym Hrat.
-local delete = HDG.Button("HdHeroDelete", heroes, "Smazat", 106, 40);
-delete:SetPoint("BOTTOMLEFT", heroes, "BOTTOMLEFT", 30, 22);
-local backButton = HDG.Button("HdHeroBack", heroes, "Zpet", 106, 40);
-backButton:SetPoint("BOTTOMRIGHT", heroes, "BOTTOMRIGHT", -30, 22);
+local newHero = HDG.Button("HdHeroNew", heroes, "Novy hrdina", 168, 34);
+newHero:SetPoint("BOTTOMLEFT", heroes, "BOTTOMLEFT", 16, 14);
+local delete = HDG.Button("HdHeroDelete", heroes, "Smazat", 92, 34);
+delete:SetPoint("BOTTOMRIGHT", heroes, "BOTTOMRIGHT", -16, 14);
 
--- ---- vybrany hrdina vpravo ------------------------------------------------------------
-
-local info = HDG.Panel("HdHeroInfo", root, 320, 560);
-info:SetPoint("TOPRIGHT", root, "TOPRIGHT", -20, -80);
-HDG.Header(info, "Vybrany hrdina", 240);
-
-local heroIcon = info:CreateTexture(nil, "ARTWORK");
-heroIcon:SetTexture(HDG.CLASS_ICONS);
-heroIcon:SetWidth(44);
-heroIcon:SetHeight(44);
-heroIcon:SetPoint("TOPLEFT", info, "TOPLEFT", 26, -40);
-local heroName = HDG.Title(info, 26, "TOPLEFT", heroIcon, "TOPRIGHT", 10, 2);
-local heroClass = HDG.Text(info, "GlueFontHighlight", "BOTTOMLEFT", heroIcon, "BOTTOMRIGHT", 10, 0);
-
-HDG.Divider(info, 270, "TOP", info, "TOP", 0, -94);
-
-local STATS = { "Odehrane hry", "Vyhry", "Zabiti bossu", "Nejvyssi vlna", "Zabiti celkem", "Level" };
-local statValues = {};
-for i = 1, table.getn(STATS) do
-    local cell = HDG.Slot(nil, info, 132, 50);
-    local col = math.fmod(i - 1, 2);
-    local row = floor((i - 1) / 2);
-    cell:SetPoint("TOPLEFT", info, "TOPLEFT", 22 + col * 140, -130 - row * 56);
-    local label = HDG.Text(cell, "GlueFontNormalSmall", "TOPLEFT", cell, "TOPLEFT", 10, -8);
-    label:SetText(STATS[i]);
-    statValues[i] = HDG.Text(cell, "GlueFontHighlight", "BOTTOMLEFT", cell, "BOTTOMLEFT", 10, 8);
-    statValues[i]:SetText("-");
-end
--- Co udela Hrat (HdLobby.lua sem pise stav lobby): citelne a hned nad tlacitkem.
-local statNote = HDG.Text(info, "GlueFontHighlightSmall", "BOTTOM", info, "BOTTOM", 0, 124);
-statNote:SetWidth(270);
-statNote:SetText("Hrat spusti hru s vybranym hrdinou.");
-HdSelect.statNote = statNote;   -- se serverem, ktery umi lobby, tu HdLobby.lua ukazuje stav lobby
-
-local enter = HDG.Button("HdHeroEnter", info, "Hrat", 250, 58, true);
-enter:SetPoint("BOTTOM", info, "BOTTOM", 0, 30);
-HDG.Divider(info, 270, "BOTTOM", enter, "TOP", 0, 4);
-
--- ---- panel "pripravujeme" (talenty, zebricek, nastaveni) ------------------------------
+-- ---- panel s hlaskou (nastaveni, ktere se nepodarilo otevrit) ------------------------------
 
 local soon = HDG.Panel("HdSoonPanel", root, 440, 230);
 soon:SetPoint("CENTER", root, "CENTER", 0, 0);
@@ -341,17 +341,6 @@ end);
 
 -- ---- logika ---------------------------------------------------------------------------
 
-function HdSelect_SetMode(mode)
-    HdSelect.mode = mode;
-    if ( mode == "heroes" ) then
-        menu:Hide();
-        heroes:Show();
-    else
-        heroes:Hide();
-        menu:Show();
-    end
-end
-
 function HdSelect_Pick(index)
     if ( index > GetNumCharacters() ) then
         return;
@@ -366,6 +355,12 @@ local function ClassOf(className)
     return file, file and HDG.CLASS[file];
 end
 
+-- Ma ucet vybraneho hrdinu (da se vstoupit do hry)?
+function HdSelect.HasHero()
+    local selected = CharacterSelect.selectedIndex or 0;
+    return selected > 0 and selected <= GetNumCharacters();
+end
+
 function HdSelect_Update()
     local count = GetNumCharacters();
     local selected = CharacterSelect.selectedIndex or 0;
@@ -377,13 +372,9 @@ function HdSelect_Update()
             local c = HDG.CLASS_TCOORDS[file or "WARRIOR"];
             s.icon:SetTexCoord(c[1], c[2], c[3], c[4]);
             s.name:SetText(name);
-            s.info:SetText((cinfo and cinfo.name or class or "").."  -  level "..(level or 1));
+            s.info:SetText((cinfo and cinfo.name or class or "").." - level "..(level or 1));
             if ( cinfo ) then s.info:SetTextColor(cinfo.r, cinfo.g, cinfo.b); else s.info:SetTextColor(1, 1, 1); end
-            if ( i == selected ) then
-                HDG.SlotColors(s, true);
-            else
-                HDG.SlotColors(s, false);
-            end
+            HDG.SlotColors(s, i == selected);
             s:Show();
         else
             s:Hide();
@@ -398,30 +389,26 @@ function HdSelect_Update()
         heroIcon:SetTexCoord(c[1], c[2], c[3], c[4]);
         heroIcon:Show();
         heroName:SetText(name);
-        heroClass:SetText(cinfo and cinfo.name or class);
+        heroClass:SetText((cinfo and cinfo.name or class or "").." - level "..(level or 1));
         if ( cinfo ) then heroClass:SetTextColor(cinfo.r, cinfo.g, cinfo.b); else heroClass:SetTextColor(1, 1, 1); end
-        enter:Enable();
         delete:Enable();
         -- Statistiky ze serveru; hrdina bez odehrane hry ma nuly.
         local s = HdSelect.stats[name] or {};
-        local values = { s.games or 0, s.wins or 0, s.bosses or 0, s.wave or 0, s.kills or 0, level or 1 };
-        for i = 1, table.getn(values) do
-            statValues[i]:SetText(values[i]);
-        end
+        statLine1:SetText("Her: "..(s.games or 0).."   Vyher: "..(s.wins or 0).."   Nejvyssi vlna: "..(s.wave or 0));
+        statLine2:SetText("Zabiti bossu: "..(s.bosses or 0).."   Zabiti celkem: "..(s.kills or 0));
     else
         heroIcon:Hide();
         heroName:SetText("Zadny hrdina");
-        heroClass:SetText("Zaloz noveho v Hrdinove.");
+        heroClass:SetText("Zaloz noveho tlacitkem dole.");
         heroClass:SetTextColor(1, 1, 1);
-        enter:Disable();
         delete:Disable();
-        for i = 1, table.getn(statValues) do
-            statValues[i]:SetText("-");
-        end
+        statLine1:SetText("");
+        statLine2:SetText("");
     end
+    -- Hlavni tlacitko lobby zavisi na tom, jestli je vybrany hrdina.
+    if ( HdLobby_Refresh ) then HdLobby_Refresh(); end
 end
 
-enter:SetScript("OnClick", function() CharacterSelect_EnterWorld(); end);
 delete:SetScript("OnClick", function() CharacterSelect_Delete(); end);
 wikiButton:SetScript("OnClick", function()
     soon:Hide();
@@ -433,13 +420,6 @@ feedbackButton:SetScript("OnClick", function()
     board:Hide();
     if ( HdFeedback_Toggle ) then HdFeedback_Toggle(); end
 end);
-lobbyButton:SetScript("OnClick", function()
-    soon:Hide();
-    board:Hide();
-    if ( HdLobby_Toggle ) then HdLobby_Toggle(); end
-end);
-heroesButton:SetScript("OnClick", function() HdSelect_SetMode("heroes"); end);
-backButton:SetScript("OnClick", function() HdSelect_SetMode("menu"); end);
 newHero:SetScript("OnClick", function()
     PlaySound("gsCharacterSelectionCreateNew");
     SetGlueScreen("charcreate");
@@ -450,9 +430,6 @@ end);
 --     HDG.openLan = 1;
 --     CharacterSelect_Exit();
 -- end);
-talentsButton:SetScript("OnClick", function()
-    ShowSoon("Permanentni talenty", "Body ziskas za zabiti bosse a dokoncenou hru. Strom talentu a jejich sprava prijdou s daty ze serveru.");
-end);
 boardButton:SetScript("OnClick", function()
     soon:Hide();
     UpdateBoard();
@@ -491,13 +468,13 @@ local function HdSelect_Restyle()
              "CharacterSelectLogo", "CharSelectRealmName", "CharSelectCreateCharacterButton",
              "CharSelectCharacterName", "CharacterSelectUpgradeAccountButton", "CharacterSelectRealmSplitButton");
     if ( HeroDefense_SkinArrows ) then HeroDefense_SkinArrows("CharacterSelectRotateLeft", "CharacterSelectRotateRight"); end
+    LayoutModelPane();
 end
 
 local HdSelect_OrigOnShow = CharacterSelect_OnShow;
 function CharacterSelect_OnShow()
     HdSelect_OrigOnShow();
     HdSelect_Restyle();
-    HdSelect_SetMode("menu");
     soon:Hide();
     board:Hide();
     HdSelect_Update();

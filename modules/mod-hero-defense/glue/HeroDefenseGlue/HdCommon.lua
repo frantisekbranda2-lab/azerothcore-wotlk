@@ -302,6 +302,11 @@ function HDG.Dim(f, onOutside)
     t:SetTexture(HDG.WHITE);
     t:SetVertexColor(0, 0, 0, DIM_ALPHA);
     t:SetAllPoints(d);
+    -- Primo pod oknem plna cerna: panely jsou pruhledne a menu pod nimi je plne textu (changelog 64).
+    local back = d:CreateTexture(nil, "ARTWORK");
+    back:SetTexture(HDG.WHITE);
+    back:SetVertexColor(0, 0, 0, 1);
+    back:SetAllPoints(f);
     if ( onOutside ) then d:SetScript("OnClick", onOutside); end
     d:Hide();
     table.insert(dims, { f = f, d = d });

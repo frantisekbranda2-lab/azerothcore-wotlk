@@ -2867,3 +2867,41 @@ root:	root:
 units_heal:	units_heal:
 shaman:	shaman:
 spell:	spell:
+Hraci online	Players online
+Yes	Yes
+No	No
+Hledat hrace	Search players
+- Lobby	- Lobby
+Hrat sam	Play solo
+Opustit lobby	Leave lobby
+Lobby je mistnost jedne hry: zalozis ho, pozves hrace ze seznamu vpravo a spustis hru. Hrat sam spusti hru hned, bez spoluhracu.	A lobby is the room of one game: create it, invite players from the list on the right and start the game. Play solo starts a game right away, without teammates.
+(ty)	(you)
+Volne misto: pozvi hrace ze seznamu vpravo.	Free slot: invite a player from the list on the right.
+mas pozvanku	you are invited
+ceka na vedouciho	waiting for the leader
+Prijetim opustis sve lobby.	Accepting leaves your current lobby.
+spustil hru, vstupujes za nim.	started the game, you are joining.
+- Tvoje lobby	- Your lobby
+- Lobby hrace	- Lobby of
+Nemas hrdinu: zaloz ho vlevo tlacitkem Novy hrdina.	You have no hero: create one on the left with New hero.
+Nejdriv vytvor hrdinu	Create a hero first
+Hra tohoto lobby bezi (ve hre:	This lobby's game is running (in game:
+). Muzes do ni vstoupit.	). You can join it.
+Vstoupit do hry	Join the game
+Vedes lobby. Hru spoustis ty; ostatni clenove do ni vstoupi hned za tebou.	You lead the lobby. You start the game; the other members join right after you.
+Spustit hru (hracu:	Start game (players:
+Hru spousti	The game is started by
+. Az ji spusti, vstoupis do ni sam. Hrdinu muzes do te doby menit vlevo.	. Once it starts, you join automatically. Until then you can change your hero on the left.
+Ceka se na vedouciho	Waiting for the leader
+Zadne lobby zatim neni. Zaloz vlastni.	There is no lobby yet. Create your own.
+Server lobby neumi (starsi verze). Hrat sam spusti hru s vybranym hrdinou.	The server has no lobbies (older version). Play solo starts a game with the selected hero.
+Nejsi v zadnem lobby. Zaloz vlastni, pozadej o vstup do ciziho, nebo hraj sam.	You are not in a lobby. Create your own, ask to join another one, or play solo.
+Pratele jsou zlate. Kliknutim vyber hrace.	Friends are gold. Click to select a player.
+- Hrdina	- Hero
+- level	- level
+Her:	Games:
+Vyher:	Wins:
+Nejvyssi vlna:	Highest wave:
+Zabiti bossu:	Boss kills:
+Zabiti celkem:	Total kills:
+Zaloz noveho tlacitkem dole.	Create one with the button below.
