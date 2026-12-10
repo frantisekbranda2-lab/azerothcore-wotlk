@@ -147,6 +147,10 @@ namespace HeroDefense
         char const* Join(Player* pPlayer);
         char const* Leave(Player* pPlayer);
         char const* StartGame();
+        // Start hry z lobby a ukonceni rozehrane hry: jediny hrac online rozhoduje sam, vice hracu
+        // hlasuje stejne jako o pauze (HD_PAUSE_VOTE_PCT, HD_PAUSE_VOTE_MS).
+        char const* ProposeStart(Player* pPlayer);
+        char const* ProposeEnd(Player* pPlayer);
         // Konec hry: zapise vysledek do zebricku a vrati se do lobby.
         // save = false: bez zapisu do zebricku a do exportu balancu (vyvojarsky prikaz DEV;end).
         void EndGame(char const* result, bool save = true);
@@ -694,6 +698,9 @@ namespace HeroDefense
         {
             bool active = false;
             bool pause = true;          // true = navrh pauzy, false = navrh pokracovat
+            // O cem se hlasuje: P pauza, R pokracovani, S start hry (v lobby), E ukonceni hry
+            // (changelog 70). U S a E se `pause` nepouziva.
+            char kind = 'P';
             std::string initiator;
             std::set<ObjectGuid> yes, no;
             uint32 msLeft = 0;
@@ -704,12 +711,14 @@ namespace HeroDefense
         uint32 m_resumeMs = 0;          // odpocet do pokracovani (0 = neodpocitava)
         std::map<ObjectGuid, uint32> m_voteCooldown;    // hrac -> ms do dalsiho navrhu
         std::vector<ObjectGuid> m_pauseImmune;          // nepratele, kterym pauza dala IMMUNE_TO_PLAYER
+        uint32 m_voteSendMs = 0;        // hlasovani o startu: do dalsiho odeslani stavu (v lobby HUD pauzu neposila)
         char const* ProposePause(Player* pPlayer);
+        char const* BeginVote(Player* pPlayer, char kind, char const* what);
         void CastPauseVote(Player* pPlayer, bool yes);
         void CheckPauseVote();
         void UpdatePause(uint32 diff);
         void SetPaused(bool on);
-        void SendPause();
+        void SendPause(bool force = false);
         void TellPlayers(std::string const& text);
     };
 

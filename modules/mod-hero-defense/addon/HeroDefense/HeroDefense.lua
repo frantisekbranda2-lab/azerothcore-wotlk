@@ -1165,7 +1165,7 @@ function HD.UpdateTowerBar()
     local n = HD.towerCount or 0
     if n == 0 then
         towerBar.title:SetText("Jednotky")
-        towerBar.hint:SetText("Rasu stavby vyber u Game mastera")
+        towerBar.hint:SetText("Rasu stavby vyberes na kartach po startu hry")
     else
         towerBar.title:SetText("Jednotky (" .. (HD.race or "") .. ")" .. (BuildPhase() and "" or " - stavba az po vlne"))
         towerBar.hint:SetText("")

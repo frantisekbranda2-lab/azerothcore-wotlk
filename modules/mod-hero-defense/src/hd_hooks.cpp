@@ -333,12 +333,11 @@ void HdAddonCommand(Player* pPlayer, std::string const& text)
         error = pGame->Leave(pPlayer);
     else if (text == "start")
     {
-        // Hru spusti kdokoli z pripojenych hracu.
-        if (!pGame->IsJoined(pPlayer->GetGUID()))
-            error = "Nejdriv se pripoj do lobby.";
-        else
-            error = pGame->StartGame();
+        // Jediny pripojeny hrac spousti sam, vice hracu o startu hlasuje (changelog 70).
+        error = pGame->ProposeStart(pPlayer);
     }
+    else if (text == "end")
+        error = pGame->ProposeEnd(pPlayer);     // ukonceni hry: tlacitko na liste hradu, hlasovani
     else if (text == "invest")
         error = pGame->Invest(pPlayer);     // Pokladnice: dalsi uroven prijmu (tlacitko pod goldy)
     else if (text == "MF")

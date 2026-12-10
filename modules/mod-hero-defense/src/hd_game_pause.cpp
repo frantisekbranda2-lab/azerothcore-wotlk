@@ -47,6 +47,8 @@ char const* HdGame::ProposePause(Player* pPlayer)
         return "Pauzu navrhuji jen hraci ve hre.";
     if (m_vote.active)
     {
+        if (m_vote.kind != 'P' && m_vote.kind != 'R')
+            return "Bezi jine hlasovani.";
         // Navrh uz bezi: navrhovani znovu = hlas pro.
         CastPauseVote(pPlayer, true);
         return nullptr;
@@ -71,6 +73,7 @@ char const* HdGame::ProposePause(Player* pPlayer)
     m_vote = PauseVote();
     m_vote.active = true;
     m_vote.pause = pause;
+    m_vote.kind = pause ? 'P' : 'R';
     m_vote.initiator = pPlayer->GetName().c_str();
     m_vote.yes.insert(pPlayer->GetGUID());
     m_vote.msLeft = HD_PAUSE_VOTE_MS;
@@ -80,6 +83,74 @@ char const* HdGame::ProposePause(Player* pPlayer)
         + std::to_string(need) + " z " + std::to_string(online) + " hlasu pro). Hlasuj v okne nebo /hdpauza ano | ne.");
     CheckPauseVote();
     SendPause();
+    return nullptr;
+}
+
+// Start hry z lobby (prikaz addonu "start"): jediny pripojeny hrac online spousti sam, jinak hlasovani.
+char const* HdGame::ProposeStart(Player* pPlayer)
+{
+    if (IsRunning())
+        return "Hra uz bezi.";
+    if (!IsJoined(pPlayer->GetGUID()))
+        return "Nejdriv se pripoj do lobby.";
+    if (m_vote.active)
+    {
+        if (m_vote.kind != 'S')
+            return "Bezi jine hlasovani.";
+        CastPauseVote(pPlayer, true);
+        return nullptr;
+    }
+    if (OnlinePlayerCount() <= 1)
+        return StartGame();
+    return BeginVote(pPlayer, 'S', " navrhuje spustit hru");
+}
+
+// Ukonceni rozehrane hry (prikaz addonu "end"): jediny hrac online konci sam, jinak hlasovani.
+char const* HdGame::ProposeEnd(Player* pPlayer)
+{
+    if (!IsRunning())
+        return "Zadna hra nebezi.";
+    if (!FindSlot(pPlayer->GetGUID()))
+        return "Hru ukoncuji jen hraci ve hre.";
+    if (m_vote.active)
+    {
+        if (m_vote.kind != 'E')
+            return "Bezi jine hlasovani.";
+        CastPauseVote(pPlayer, true);
+        return nullptr;
+    }
+    if (OnlinePlayerCount() <= 1)
+    {
+        EndGame("ukonceno");
+        return nullptr;
+    }
+    // Proti spamu: spolecny odstup s navrhy pauzy.
+    auto cd = m_voteCooldown.find(pPlayer->GetGUID());
+    if (cd != m_voteCooldown.end() && cd->second)
+    {
+        static char buf[96];
+        snprintf(buf, sizeof(buf), "Dalsi hlasovani muzes navrhnout za %u s.", (cd->second + 999) / 1000);
+        return buf;
+    }
+    m_voteCooldown[pPlayer->GetGUID()] = HD_PAUSE_COOLDOWN_MS;
+    return BeginVote(pPlayer, 'E', " navrhuje ukoncit hru");
+}
+
+char const* HdGame::BeginVote(Player* pPlayer, char kind, char const* what)
+{
+    m_vote = PauseVote();
+    m_vote.active = true;
+    m_vote.kind = kind;
+    m_vote.initiator = pPlayer->GetName().c_str();
+    m_vote.yes.insert(pPlayer->GetGUID());
+    m_vote.msLeft = HD_PAUSE_VOTE_MS;
+    m_voteSendMs = 0;
+    uint32 const online = OnlinePlayerCount();
+    uint32 const need = (online * HD_PAUSE_VOTE_PCT + 99) / 100;
+    TellPlayers(m_vote.initiator + what + " (potreba " + std::to_string(need) + " z " + std::to_string(online)
+        + " hlasu pro). Hlasuj v okne nebo /hdpauza ano | ne.");
+    CheckPauseVote();
+    SendPause(true);
     return nullptr;
 }
 
@@ -95,7 +166,7 @@ void HdGame::CastPauseVote(Player* pPlayer, bool yes)
     if (changed)
         TellPlayers(std::string(pPlayer->GetName().c_str()) + (yes ? " hlasuje pro." : " hlasuje proti."));
     CheckPauseVote();
-    SendPause();
+    SendPause(true);
 }
 
 void HdGame::CheckPauseVote()
@@ -112,6 +183,25 @@ void HdGame::CheckPauseVote()
             no += m_vote.no.count(slot.guid);
         }
     uint32 const need = std::max<uint32>(1, (online * HD_PAUSE_VOTE_PCT + 99) / 100);
+    char const kind = m_vote.kind;
+    if (yes >= need && (kind == 'S' || kind == 'E'))
+    {
+        m_vote.active = false;
+        std::string const count = " (" + std::to_string(yes) + " z " + std::to_string(online) + ").";
+        if (kind == 'S')
+        {
+            TellPlayers("start hry schvalen" + count);
+            if (char const* error = StartGame())
+                TellPlayers(std::string("hru nejde spustit: ") + error);
+        }
+        else
+        {
+            TellPlayers("ukonceni hry schvaleno" + count);
+            EndGame("ukonceno");
+        }
+        SendPause(true);
+        return;
+    }
     if (yes >= need)
     {
         m_vote.active = false;
@@ -131,13 +221,17 @@ void HdGame::CheckPauseVote()
     }
     // Uz nejde dosahnout (prilis hlasu proti), cas vyprsel, nebo zacal boss.
     bool const lost = yes + (online - std::min(online, yes + no)) < need;
-    bool const boss = m_vote.pause && IsBossFight();
-    if (lost || !m_vote.msLeft || boss || !IsRunning())
+    bool const boss = kind == 'P' && IsBossFight();
+    // Hlasovani o startu patri do lobby, ostatni do rozehrane hry.
+    bool const stale = kind == 'S' ? IsRunning() : !IsRunning();
+    if (lost || !m_vote.msLeft || boss || stale)
     {
         m_vote.active = false;
-        TellPlayers(std::string(m_vote.pause ? "navrh pauzy" : "navrh pokracovat") + " neprosel"
+        char const* const what = kind == 'S' ? "navrh spustit hru" : (kind == 'E' ? "navrh ukoncit hru"
+            : (m_vote.pause ? "navrh pauzy" : "navrh pokracovat"));
+        TellPlayers(std::string(what) + " neprosel"
             + (boss ? " (zacal souboj s bossem)." : " (" + std::to_string(yes) + " pro, potreba " + std::to_string(need) + ")."));
-        SendPause();
+        SendPause(true);
     }
 }
 
@@ -147,7 +241,24 @@ void HdGame::UpdatePause(uint32 diff)
         cd.second = cd.second > diff ? cd.second - diff : 0;
     if (!IsRunning())
     {
-        m_vote.active = false;
+        // V lobby bezi jen hlasovani o startu; stav addonu posila tady (HUD ho v lobby neposila).
+        if (m_vote.active && m_vote.kind == 'S')
+        {
+            m_vote.msLeft = m_vote.msLeft > diff ? m_vote.msLeft - diff : 0;
+            CheckPauseVote();
+            if (m_vote.active)
+            {
+                if (m_voteSendMs > diff)
+                    m_voteSendMs -= diff;
+                else
+                {
+                    m_voteSendMs = IN_MILLISECONDS;
+                    SendPause(true);
+                }
+            }
+        }
+        else
+            m_vote.active = false;
         if (m_paused)
             SetPaused(false);
         return;
@@ -239,10 +350,12 @@ void HdGame::SetPaused(bool on)
 }
 
 // Addonu (Pause.lua) kazdemu hraci ve hre:
-//   PZ;pauza 0/1;zbyva pauzy s;pokracuje za s;hlasovani 0/P/R;navrhuje;pro;proti;potreba;zbyva s;muj hlas -1/0/1
-void HdGame::SendPause()
+//   PZ;pauza 0/1;zbyva pauzy s;pokracuje za s;hlasovani 0/P/R/S/E;navrhuje;pro;proti;potreba;zbyva s;muj hlas -1/0/1;hra bezi 0/1
+// Hlasovani: P pauza, R pokracovani, S start hry, E ukonceni hry. `force` posle stav i v lobby
+// (hlasovani o startu a jeho konec).
+void HdGame::SendPause(bool force)
 {
-    if (!IsRunning() && !m_paused)
+    if (!IsRunning() && !m_paused && !force)
         return;
     uint32 online = 0, yes = 0, no = 0;
     for (HdPlayerSlot const& slot : m_players)
@@ -254,15 +367,16 @@ void HdGame::SendPause()
         }
     uint32 const need = std::max<uint32>(1, (online * HD_PAUSE_VOTE_PCT + 99) / 100);
     uint32 const left = m_paused && HD_PAUSE_MAX_MS > m_pauseMs ? (HD_PAUSE_MAX_MS - m_pauseMs + 999) / 1000 : 0;
-    char const kind = !m_vote.active ? '0' : (m_vote.pause ? 'P' : 'R');
+    char const kind = !m_vote.active ? '0' : m_vote.kind;
     for (HdPlayerSlot const& slot : m_players)
         if (Player* pPlayer = FindPlayer(slot.guid))
         {
             int const mine = m_vote.yes.count(slot.guid) ? 1 : (m_vote.no.count(slot.guid) ? 0 : -1);
             char buf[256];
-            snprintf(buf, sizeof(buf), "PZ;%d;%u;%u;%c;%s;%u;%u;%u;%u;%d",
+            snprintf(buf, sizeof(buf), "PZ;%d;%u;%u;%c;%s;%u;%u;%u;%u;%d;%d",
                 m_paused ? 1 : 0, left, (m_resumeMs + 999) / 1000, kind,
-                m_vote.active ? m_vote.initiator.c_str() : "", yes, no, need, (m_vote.msLeft + 999) / 1000, mine);
+                m_vote.active ? m_vote.initiator.c_str() : "", yes, no, need, (m_vote.msLeft + 999) / 1000, mine,
+                IsRunning() ? 1 : 0);
             HdSendAddon(pPlayer, buf);
         }
 }

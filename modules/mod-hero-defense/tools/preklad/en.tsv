@@ -191,7 +191,7 @@ Start hry	Start game
 Pripojit se	Join
 V lobby zatim nikdo neni. Pripoj se tlacitkem dole.	Nobody is in the lobby yet. Join with the button below.
 Celkem	Total
-Rasu stavby vyber u Game mastera	Pick the build race at the Game Master
+Rasu stavby vyberes na kartach po startu hry	You pick the build race on cards after the game starts
 Jednotky (	Units (
 - stavba az po vlne	- build after the wave
 Stavet se da jen ve stavebni fazi mezi vlnami.	You can build only in the build phase between waves.
@@ -385,7 +385,7 @@ v mem lobby	in my lobby
 Vstoupit	Enter
 Zadano	Requested
 Pozadat	Request
-Lobby hrace	Player's lobby
+Lobby hrace	Lobby of
 Lobby: hracu	Lobby: players
 , vede	, leader
 . Ve hre:	. In game:
@@ -483,7 +483,7 @@ Hra zacina! Hracu:	Game starting! Players:
 . Stavba: prvni vlna za	. Build phase: first wave in
 Konec hry (	Game over (
 ), vln:	), waves:
-. Vysledek je v zebricku u Game mastera.	. Result is on the leaderboard at the Game Master.
+. Vysledek je v zebricku v hlavnim menu.	. The result is on the leaderboard in the main menu.
 Aktivnich aren:	Active arenas:
 Spolecna banka funguje jen behem hry.	Shared bank works only during a game.
 Tenhle predmet do banky nejde.	This item can't go in the bank.
@@ -617,7 +617,7 @@ kriticky zasah tohoto kouzla	critical hit of this spell
 kriticke poskozeni vsech schopnosti (dokud aspekt trva)	critical damage of all abilities (while the aspect lasts)
 + Karty a talenty:	+ Cards and talents:
 + Karty:	+ Cards:
-Nejsi ve hre. Pripoj se u Game mastera.	You are not in a game. Join at the Game Master.
+Nejsi ve hre. Pripoj se v okne Statistiky.	You are not in a game. Join in the Stats window.
 Stavet muzes jen ve sve arene.	You can only build in your own arena.
 Behem pauzy se nestavi.	No building during a pause.
 Nemas dost goldu na tuto vez.	Not enough gold for this unit.
@@ -935,7 +935,7 @@ a pridava	and adds
 Jak jednotky funguji	How units work
 Stavba a vylepseni	Building and upgrades
 Jednotky stavis kouzly sve rasy ve stavebni fazi. Kazda linie ma tri urovne: zakladni jednotku, vylepseni a dve koncove varianty, ze kterych si vybiras. Vylepseni se plati zvlast, cena cele jednotky je soucet.	You build units with your race's spells in the build phase. Each line has three tiers: a base unit, an upgrade and two final variants to choose from. Upgrades are paid separately, the price of the whole unit is the sum.
-Rasu si vybiras na zacatku hry na kartach, zmenit ji jde u Game mastera.	You pick your race on cards at the start of the game, change it at the Game Master.
+Rasu si vybiras na zacatku hry na kartach a plati pro celou hru.	You pick your race on cards at the start of the game and it holds for the whole game.
 Koncova varianta jde dal vylepsovat hodnostmi: nejvys	The final variant can be upgraded further with ranks: at most
 x, kazda stoji	x, each costs
 % ceny cele jednotky a pridava	% of the whole unit's price and adds
@@ -2871,7 +2871,6 @@ Hraci online	Players online
 Yes	Yes
 No	No
 Hledat hrace	Search players
-- Lobby	- Lobby
 Hrat sam	Play solo
 Opustit lobby	Leave lobby
 Lobby je mistnost jedne hry: zalozis ho, pozves hrace ze seznamu vpravo a spustis hru. Hrat sam spusti hru hned, bez spoluhracu.	A lobby is the room of one game: create it, invite players from the list on the right and start the game. Play solo starts a game right away, without teammates.
@@ -2881,8 +2880,7 @@ mas pozvanku	you are invited
 ceka na vedouciho	waiting for the leader
 Prijetim opustis sve lobby.	Accepting leaves your current lobby.
 spustil hru, vstupujes za nim.	started the game, you are joining.
-- Tvoje lobby	- Your lobby
-- Lobby hrace	- Lobby of
+Tvoje lobby	Your lobby
 Nemas hrdinu: zaloz ho vlevo tlacitkem Novy hrdina.	You have no hero: create one on the left with New hero.
 Nejdriv vytvor hrdinu	Create a hero first
 Hra tohoto lobby bezi (ve hre:	This lobby's game is running (in game:
@@ -2897,7 +2895,6 @@ Zadne lobby zatim neni. Zaloz vlastni.	There is no lobby yet. Create your own.
 Server lobby neumi (starsi verze). Hrat sam spusti hru s vybranym hrdinou.	The server has no lobbies (older version). Play solo starts a game with the selected hero.
 Nejsi v zadnem lobby. Zaloz vlastni, pozadej o vstup do ciziho, nebo hraj sam.	You are not in a lobby. Create your own, ask to join another one, or play solo.
 Pratele jsou zlate. Kliknutim vyber hrace.	Friends are gold. Click to select a player.
-- Hrdina	- Hero
 - level	- level
 Her:	Games:
 Vyher:	Wins:
@@ -2957,3 +2954,17 @@ Kde co najdes	Where to find things
 Vic se doctes v Encyklopedii. Tutorial otevres znovu prikazem /tutorial.	You can read more in the Encyclopedia. Open the tutorial again with the /tutorial command.
 Tutorial pro nove hrace otevres prikazem /tutorial nebo tlacitkem v Encyklopedii.	Open the tutorial for new players with the /tutorial command or the button in the Encyclopedia.
 Okoli hradu	Castle Area
+hrac pripraven. Spust hru tlacitkem Start hry.	player ready. Start the game with the Start game button.
+hraci pripraveni. O startu hry se hlasuje.	players ready. Starting the game is put to a vote.
+Ukoncit rozehranou hru? Vice hracu o tom hlasuje.	End the running game? With more players it is put to a vote.
+navrhuje spustit hru	proposes to start the game
+navrhuje ukoncit hru	proposes to end the game
+Bezi jine hlasovani.	Another vote is in progress.
+Zadna hra nebezi.	No game is running.
+Hru ukoncuji jen hraci ve hre.	Only players in the game can end it.
+Dalsi hlasovani muzes navrhnout za	You can propose another vote in
+start hry schvalen	game start approved
+hru nejde spustit:	the game cannot be started:
+ukonceni hry schvaleno	ending the game approved
+navrh spustit hru	proposal to start the game
+navrh ukoncit hru	proposal to end the game

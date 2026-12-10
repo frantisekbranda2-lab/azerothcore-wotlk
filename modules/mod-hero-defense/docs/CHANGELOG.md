@@ -3,6 +3,54 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 10. 12. 2026 (70) – František: hlasování o startu a ukončení hry, tlačítko Ukončit hru, pryč Game master
+
+Backlog 41, 42 a 43.
+
+**Hlasování o startu a ukončení (43)**
+
+- Start hry z lobby a ukončení rozehrané hry jdou stejným hlasováním jako pauza: projde, když je
+  pro aspoň 60 % hráčů online ve hře (nahoru), hlasuje se 30 s, navrhovatel hlasuje pro. Kdo
+  nehlasuje, nepočítá se pro; po 30 s bez potřebných hlasů návrh padá.
+- Jediný hráč online rozhoduje sám: spustí i ukončí hru hned, bez hlasování.
+- Najednou běží jen jedno hlasování. Návrh ukončení má stejný odstup jako návrh pauzy (60 s
+  na hráče); start odstup nemá.
+- Server: `HdGame::ProposeStart`, `ProposeEnd`, `BeginVote` (`hd_game_pause.cpp`), druh hlasování
+  `PauseVote::kind` (P pauza, R pokračování, S start, E ukončení). Příkaz addonu `start` teď
+  navrhuje start, nový příkaz `end` navrhuje ukončení (`hd_hooks.cpp`). Zpráva `PZ` má nové druhy
+  hlasování S a E a dvanácté pole „hra běží“; při hlasování o startu ji server posílá i v lobby.
+- Addon: okno hlasování ukazuje i „… navrhuje spustit hru“ a „… navrhuje ukoncit hru“
+  (`Pause.lua`); nápis v lobby říká, že o startu se hlasuje (`Lobby.lua`).
+
+**Tlačítko Ukončit hru (42)**
+
+- Na liště hradu vlevo od Pauzy, jen v rozehrané hře, pro každého hráče ve hře. Kliknutí se
+  potvrzuje dotazem; pak jde návrh na server (sám hráč končí hned, víc hráčů hlasuje). Totéž
+  `/hdkonec`. Výsledek hry se zapíše jako „ukonceno“ (jako dřív u Game mastera).
+
+**Game master u hradu (41)**
+
+- Hrad už NPC Game master nestaví (`hero_defense_internal.h`). Co uměl: připojení, odchod a start
+  hry (má okno Statistiky), ukončení hry (nové tlačítko), žebříček (je v hlavním menu) a změnu
+  rasy stavby během hry. Změna rasy během hry náhradu nemá: rasa se vybírá na kartách po startu
+  a platí pro celou hru. Texty, které na Game mastera odkazovaly, jsou přepsané (lišta jednotek,
+  hláška konce hry, encyklopedie).
+- Šablona NPC, jeho skript a NPC Tester (jen pro vývoj) zůstaly.
+
+### Zkoušeno a nezkoušeno
+
+Sonda bez grafiky `hd_lobby_probe hlasovani` (klient, nový režim) na místním serveru, 12 kontrol
+bez chyby: dva hráči v lobby (start až po hlasu druhého, ukončení neprojde s hlasem proti a projde
+s hlasem pro) a hráč sám (start i ukončení bez hlasování). Zkouška addonu bez okna: 262 kroků bez
+chyby, okno hlasování a tlačítka podle stavu. **Nezkoušeno:** vzhled tlačítka na liště hradu
+a okna hlasování v klientovi (grafická karta byla obsazená), vypršení času hlasování, hlasování
+ve třech a více hráčích, že u hradu Game master opravdu nestojí (jen podle kódu).
+
+## 10. 12. 2026 (69) – František: štítky panelů v menu bez číslování
+
+Štítky panelů hlavního menu už nezačínají číslem: „Hrdina“, „Lobby“, „Tvoje lobby (N)“,
+„Lobby hrace X (N)“ (dřív „1 - Hrdina“, „2 - Lobby“…; `HdSelect.lua`, `HdLobby.lua`). V angličtině
+je „Lobby hrace“ všude „Lobby of“ (dřív v seznamu „Player's lobby“). Nezkoušeno v klientovi.
 ## 10. 12. 2026 (68) – Adam: rámeček elity v prohlížeči, anglická jména nad hlavou, vlastní názvy míst
 
 **Co se změnilo**

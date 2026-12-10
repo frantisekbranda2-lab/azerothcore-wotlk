@@ -443,7 +443,7 @@ void HdGame::EndGame(char const* result, bool save)
     ClearBank();
     // Hracum doprostred obrazovky jeste pred vymazanim seznamu (yell hradu do vzdalenych
     // aren nedoleti).
-    Announce(std::string("Konec hry (") + result + "), vln: " + std::to_string(m_waves) + ". Vysledek je v zebricku u Game mastera.", 'E');
+    Announce(std::string("Konec hry (") + result + "), vln: " + std::to_string(m_waves) + ". Vysledek je v zebricku v hlavnim menu.", 'E');
     // Totemy, stity a buffy Shamana konci s hrou.
     HdShaman::Reset(this);
     // Talenty ve hre konci s hrou.

@@ -1,7 +1,8 @@
 -- Hero Defense: lobby u hradu (navrh "Hero Defense menu", obrazovka 6).
 -- Lobby je oblast kolem hradu, hraci se volne pohybuji. Nahore napis LOBBY, vlevo info pred hrou.
 -- Pripojeni hraci a tlacitka (Pripojit se / Start hry / Odejit z lobby) jsou v karte Hraci a
--- statistiky (HeroDefense.lua). Hru spusti kdokoli z pripojenych, vsichni se pak teleportuji do svych aren.
+-- statistiky (HeroDefense.lua). Jediny hrac hru spusti sam, vice hracu o startu hlasuje (Pause.lua);
+-- vsichni se pak teleportuji do svych aren.
 -- Stav chodi ze serveru (S a P zpravy addonu), prikazy jdou na server pres
 -- SendAddonMessage("HD", "join"|"leave"|"start") (jadro: ChatHandler.cpp).
 
@@ -108,8 +109,9 @@ local function Update()
     if L.count == 0 then
         bannerText:SetText("Pripoj se a spust hru.")
     else
-        bannerText:SetText(L.count .. (L.count == 1 and " hrac pripraven" or " hraci pripraveni")
-            .. ". Hru muze spustit kdokoli z nich.")
+        -- Jediny hrac spousti sam, vice hracu o startu hlasuje (Pause.lua, changelog 70).
+        bannerText:SetText(L.count == 1 and "1 hrac pripraven. Spust hru tlacitkem Start hry."
+            or L.count .. " hraci pripraveni. O startu hry se hlasuje.")
     end
 end
 

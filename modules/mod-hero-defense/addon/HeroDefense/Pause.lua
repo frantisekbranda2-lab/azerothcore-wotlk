@@ -5,8 +5,13 @@
 -- 60 % hracu online ve hre. Pauza trva nejvys 5 minut, pak hra po odpoctu pokracuje sama. Behem
 -- souboje s bossem pauza nejde. Pri pauze hrdina chodi, ale nebojuje (krome duelu), a nestavi se.
 --
+-- Stejnym hlasovanim jde start hry z lobby a ukonceni rozehrane hry (changelog 70): start navrhne
+-- tlacitko Start hry v okne Statistiky, ukonceni tlacitko Ukoncit hru na liste hradu (nebo
+-- /hdkonec). Jediny hrac online rozhoduje sam, bez hlasovani.
+--
 -- Server posila kazdou sekundu (a pri zmene):
---   PZ;pauza 0/1;zbyva pauzy s;pokracuje za s;hlasovani 0/P/R;navrhuje;pro;proti;potreba;zbyva s;muj hlas -1/0/1
+--   PZ;pauza 0/1;zbyva pauzy s;pokracuje za s;hlasovani 0/P/R/S/E;navrhuje;pro;proti;potreba;zbyva s;muj hlas -1/0/1;hra bezi 0/1
+-- Hlasovani: P pauza, R pokracovani, S start hry, E ukonceni hry.
 
 local function split(s, sep)
     local t = {}
@@ -41,10 +46,35 @@ if HeroDefenseBar and HeroDefenseStatsButton then
     button:SetText("Pauza")
     button:SetScript("OnClick", function() Send("PZ") end)
     button:Hide()
-    -- Stav vlny vpravo konci u tlacitka pauzy (jinak by do nej narazel).
+end
+
+-- ---- tlacitko Ukoncit hru (vlevo od Pauzy) ---------------------------------------------------
+-- Ukonceni se potvrzuje: jediny hrac tim hru ukonci hned, vice hracu o nem hlasuje.
+
+StaticPopupDialogs["HERODEFENSE_END_GAME"] = {
+    text = "Ukoncit rozehranou hru? Vice hracu o tom hlasuje.",
+    button1 = "Ukoncit hru",
+    button2 = "Zpet",
+    OnAccept = function() Send("end") end,
+    timeout = 0,
+    whileDead = 1,
+    hideOnEscape = 1,
+}
+
+local endButton
+if button then
+    endButton = CreateFrame("Button", "HeroDefenseEndButton", HeroDefenseBar, "UIPanelButtonTemplate")
+    HeroDefense_StyleButton(endButton)
+    endButton:SetWidth(108)
+    endButton:SetHeight(button:GetHeight())
+    endButton:SetPoint("RIGHT", button, "LEFT", -6, 0)
+    endButton:SetText("Ukoncit hru")
+    endButton:SetScript("OnClick", function() StaticPopup_Show("HERODEFENSE_END_GAME") end)
+    endButton:Hide()
+    -- Stav vlny vpravo konci u tlacitek (jinak by do nich narazel).
     if HeroDefenseBar.status then
         HeroDefenseBar.status:ClearAllPoints()
-        HeroDefenseBar.status:SetPoint("RIGHT", button, "LEFT", -10, 0)
+        HeroDefenseBar.status:SetPoint("RIGHT", endButton, "LEFT", -10, 0)
     end
 end
 
@@ -110,6 +140,8 @@ local function Refresh()
     local live = state and GetTime() - stateAt < 3
     if not live then
         if button then button:Hide() end
+        if endButton then endButton:Hide() end
+        StaticPopup_Hide("HERODEFENSE_END_GAME")
         vote:Hide()
         overlay:Hide()
         return
@@ -118,9 +150,19 @@ local function Refresh()
     local resumeIn = tonumber(state[4]) or 0
     local kind = state[5]
 
+    -- Pauza a ukonceni jen v rozehrane hre (v lobby chodi stav jen kvuli hlasovani o startu).
+    local running = state[12] ~= "0"
     if button then
         button:SetText(paused and "Pokracovat" or "Pauza")
-        button:Show()
+        if running then button:Show() else button:Hide() end
+    end
+    if endButton then
+        if running then
+            endButton:Show()
+        else
+            endButton:Hide()
+            StaticPopup_Hide("HERODEFENSE_END_GAME")
+        end
     end
 
     if paused then
@@ -134,9 +176,10 @@ local function Refresh()
         overlay:Hide()
     end
 
-    if kind == "P" or kind == "R" then
+    local VOTE_TEXT = { P = " navrhuje pauzu", R = " navrhuje pokracovat", S = " navrhuje spustit hru", E = " navrhuje ukoncit hru" }
+    if VOTE_TEXT[kind] then
         local who = state[6] or "?"
-        vote.what:SetText(who .. (kind == "P" and " navrhuje pauzu" or " navrhuje pokracovat"))
+        vote.what:SetText(who .. VOTE_TEXT[kind])
         vote.count:SetText("|cff20ff20Pro " .. (state[7] or 0) .. "|r   |cffff4040Proti " .. (state[8] or 0) ..
             "|r   potreba " .. (state[9] or "?") .. "   (" .. (state[10] or 0) .. " s)")
         local mine = state[11]
@@ -169,6 +212,10 @@ events:SetScript("OnUpdate", function()
         Refresh()
     end
 end)
+
+SLASH_HERODEFENSEEND1 = "/hdkonec"
+SLASH_HERODEFENSEEND2 = "/hdend"
+SlashCmdList["HERODEFENSEEND"] = function() StaticPopup_Show("HERODEFENSE_END_GAME") end
 
 SLASH_HERODEFENSEPAUSE1 = "/hdpauza"
 SLASH_HERODEFENSEPAUSE2 = "/hdpause"

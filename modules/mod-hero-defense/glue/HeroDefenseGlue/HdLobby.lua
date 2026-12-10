@@ -1,7 +1,7 @@
 -- Hero Defense: lobby v menu (changelog 45; protokol v src/hd_lobby.h). Od changelogu 64 neni lobby
 -- okno, ale prostredni a pravy sloupec hlavniho menu (levy sloupec Hrdina je v HdSelect.lua):
 --
---   uprostred "2 - Lobby": bez lobby dve velka tlacitka (Zalozit lobby, Hrat sam) a seznam lobby
+--   uprostred "Lobby": bez lobby dve velka tlacitka (Zalozit lobby, Hrat sam) a seznam lobby
 --   na serveru (Pozadat o vstup); v lobby jeho clenove (ucet, hrdina, stav), zadosti o vstup
 --   a dole Opustit lobby a hlavni tlacitko.
 --   vpravo "Hraci online": prichozi pozvanky, hledani, hraci (pratele prvni) s tlacitkem Pozvat;
@@ -134,7 +134,7 @@ local panel = HDG.Panel("HdLobbyPanel", root, 400, PANEL_H);
 panel:ClearAllPoints();
 panel:SetPoint("TOPLEFT", HdSelect.heroPanel, "TOPRIGHT", 16, 0);
 panel:SetPoint("BOTTOMRIGHT", players, "BOTTOMLEFT", -16, 0);
-local _, panelTitle = HDG.Header(panel, "2 - Lobby", 220);
+local _, panelTitle = HDG.Header(panel, "Lobby", 220);
 
 local infoText = HDG.Text(panel, "GlueFontHighlightSmall", "TOPLEFT", panel, "TOPLEFT", 24, -34);
 infoText:SetJustifyH("LEFT");
@@ -394,7 +394,7 @@ Redraw = function()
     hintText:SetWidth(width - 48);
     local items, top, limit, empty;
     if ( inLobby ) then
-        panelTitle:SetText(( L.amLeader and "2 - Tvoje lobby" or "2 - Lobby hrace "..L.leader ).." ("..#L.members..")");
+        panelTitle:SetText(( L.amLeader and "Tvoje lobby" or "Lobby hrace "..L.leader ).." ("..#L.members..")");
         createButton:Hide();
         soloButton:Hide();
         listTitle:Hide();
@@ -424,7 +424,7 @@ Redraw = function()
             playButton:Disable();
         end
     else
-        panelTitle:SetText("2 - Lobby");
+        panelTitle:SetText("Lobby");
         leaveButton:Hide();
         playButton:Hide();
         createButton:Show();

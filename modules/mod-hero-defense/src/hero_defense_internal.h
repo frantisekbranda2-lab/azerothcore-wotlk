@@ -165,7 +165,8 @@ struct hd_castleAI : public ScriptedAI
             // (vmangos tu zvedal limit vyvolanych NPC; AzerothCore zadny limit nema)
             // Strazce (test vln), Testeri a obchodnici pro test itemu uz u hradu nestoji (17. 11. 2026):
             // vse je ve vyvojarskem okne addonu (/hdcheat, Dev.lua), jen pro GM ucet (HdDevCommand).
-            EnsureHelper(m_gameMaster, NPC_HD_GAME_MASTER, HD_GAME_MASTER_ANGLE, HD_GAME_MASTER_DIST);
+            // Game master (NPC_HD_GAME_MASTER) u hradu uz nestoji (changelog 70): pripojeni, start
+            // a ukonceni hry jsou v oknech addonu, rasa se vybira na kartach, zebricek je v menu.
             // Knihovnik (NPC_HD_SPELL_MASTER) uz nic neprodava (kouzla za level), hrad ho nevyvolava.
             // Spirit Healer za hradem, celem k hradu (hrbitov: tady padly hrdina ozije).
             EnsureHelperAt(m_spirit, NPC_HD_SPIRIT_HEALER, m_game.SpiritPoint(HD_SPIRIT_DIST),
@@ -174,9 +175,9 @@ struct hd_castleAI : public ScriptedAI
             if (!m_announced)
             {
                 m_announced = true;
-                HdLogInfo("HeroDefense: hrad stoji (mapa %u, %.1f %.1f %.1f), Game master %s, Spirit Healer %s",
+                HdLogInfo("HeroDefense: hrad stoji (mapa %u, %.1f %.1f %.1f), Spirit Healer %s",
                     me->GetMapId(), me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(),
-                    m_gameMaster.IsEmpty() ? "chybi" : "stoji", m_spirit.IsEmpty() ? "chybi" : "stoji");
+                    m_spirit.IsEmpty() ? "chybi" : "stoji");
             }
             m_keeperTimer = 2000;
         }

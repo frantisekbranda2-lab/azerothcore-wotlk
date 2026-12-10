@@ -139,7 +139,7 @@ modelLine:SetVertexColor(HDG.RING[1], HDG.RING[2], HDG.RING[3], 0.9);
 modelLine:SetHeight(2);
 modelLine:SetPoint("TOPLEFT", heroes, "TOPLEFT", 0, -(MODEL_H + 2));
 modelLine:SetPoint("TOPRIGHT", heroes, "TOPRIGHT", 0, -(MODEL_H + 2));
-HDG.Header(heroes, "1 - Hrdina", 220);
+HDG.Header(heroes, "Hrdina", 220);
 HdSelect.heroPanel = heroes;
 
 local function LayoutModelPane()

@@ -311,7 +311,7 @@ namespace
         Head(intro, "Stavba a vylepseni");
         Text(intro, "Jednotky stavis kouzly sve rasy ve stavebni fazi. Kazda linie ma tri urovne: zakladni jednotku, vylepseni "
             "a dve koncove varianty, ze kterych si vybiras. Vylepseni se plati zvlast, cena cele jednotky je soucet.");
-        Text(intro, "Rasu si vybiras na zacatku hry na kartach, zmenit ji jde u Game mastera.");
+        Text(intro, "Rasu si vybiras na zacatku hry na kartach a plati pro celou hru.");
         if (cfg.unitRankMax && cfg.unitRankBonusPct)
             Text(intro, "Koncova varianta jde dal vylepsovat hodnostmi: nejvys " + Num(cfg.unitRankMax) + "x, kazda stoji "
                 + Num(cfg.unitRankCostPct) + " % ceny cele jednotky a pridava " + Num(cfg.unitRankBonusPct) + " % poskozeni, zivotu a leceni.");

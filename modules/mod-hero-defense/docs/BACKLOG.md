@@ -131,15 +131,6 @@ a bossové Fel Reaver a Sindragosa changelog 17, seznam vzhledů a zmenšený kl
     jednoho, prohlížeče), titulek.
   Stránka nahradí `web/index.html`; hra se dál spustí až po přihlášení a server nepřihlášenému
   nevydá nic dalšího (případné obrázky stránky by musely přibýt do volných cest v `auth.rs`).
-- **41 – Odstranit NPC Game master od hradu** (František 10. 12. 2026). Postava „Game master“
-  u hradu má zmizet. Před odstraněním ověřit, co přes ni dnes jde udělat, a jestli to má náhradu
-  v panelech hry.
-- **42 – Tlačítko na ukončení hry** (František 10. 12. 2026). Hráč má mít tlačítko, kterým
-  rozehranou hru ukončí. Rozhodnout: kde bude (lišta hradu, nabídka Esc), kdo ho smí použít
-  a jestli ukončení projde přes hlasování z bodu 43.
-- **43 – Hlasování o startu a ukončení hry** (František 10. 12. 2026). Start hry i její ukončení
-  mají jít přes hlasování hráčů; dnes hru spustí kdokoli z připojených. Rozhodnout: potřebná
-  většina, čas na hlasování, co s hráčem, který nehlasuje, a jak se hlasuje ve hře jednoho hráče.
 - **44 – Lobby „pub“** (František 10. 12. 2026, zadáno jen heslem „přidat lobby pub“). Nejspíš
   veřejné lobby, do kterého se může přidat kdokoli bez pozvání; upřesnit s Františkem, co přesně
   má umět a jak se liší od dnešních lobby v menu.

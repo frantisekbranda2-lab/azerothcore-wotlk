@@ -27,7 +27,7 @@ char const* HdGame::PlaceTower(Creature* pTower, Player* pBuilder)
         // Ve hre jen ve vlastni arene stavitele.
         uint8 const own = pBuilder ? GetPlayerArena(pBuilder->GetGUID()) : uint8(HD_ARENA_NONE);
         if (own == HD_ARENA_NONE)
-            return "Nejsi ve hre. Pripoj se u Game mastera.";
+            return "Nejsi ve hre. Pripoj se v okne Statistiky.";
         HdArena& arena = m_arenas[own];
         if (!arena.CellAt(pTower->GetPositionX(), pTower->GetPositionY(), cell))
             return "Stavet muzes jen ve sve arene.";
