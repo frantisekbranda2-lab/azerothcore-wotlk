@@ -3,6 +3,22 @@
 Nejnovější záznam nahoře. Navazuje na `HERO_DEFENSE_CHANGELOG.md` verze 1.12 (poslední převzatý
 záznam je 127), čísluje se ale od 1: je to jiný repozitář a jiný server.
 
+## 10. 12. 2026 (61) – František: `hd aktualizovat` přežije aktualizaci systému
+
+- Hosting si sám instaluje bezpečnostní opravy Ubuntu (`unattended-upgrades`). Po opravě
+  systémových hlaviček (10. 12. `libc6-dev`) překladač odmítl předkompilované hlavičky herního
+  serveru a `hd aktualizovat` skončil chybou; běžela dál stará verze a hlavičky se musely smazat
+  ručně.
+- `hd aktualizovat` teď před překladem zastaralé předkompilované hlavičky smaže sám
+  (`tools/prostredi/linux/hd`). Poznají se podle toho, že systém od jejich vzniku změnil některý
+  soubor v `/usr/include` nebo ve složkách překladače. Překlad pak proběhne napoprvé, jen trvá
+  déle (celý server, na hostingu desítky minut) a skript to předem napíše.
+
+### Zkoušeno a nezkoušeno
+
+Na hostingu po nasazení: hlavičky vyrobené po dnešní opravě systému skript nemaže (běžná
+aktualizace zůstává rychlá). **Nezkoušeno:** samotné smazání při další opravě systému.
+
 ## 10. 12. 2026 (60) – František: Správa ve třech záložkách, stav serveru
 
 - **Stránka správy (`/sprava.html`) má tři záložky** místo jedné dlouhé stránky:

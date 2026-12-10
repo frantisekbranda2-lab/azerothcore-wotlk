@@ -240,6 +240,21 @@ aktualizovat)
     jen_root
     jako_hd git -C "$HD/azerothcore" pull --ff-only || exit 1
     jako_hd git -C "$HD/benilla-wotlk-web" pull --ff-only || exit 1
+    # Predkompilovane hlavicky serveru (cmake_pch.hxx.pch) plati jen pro systemove hlavicky, se
+    # kterymi vznikly. Kdyz je system mezitim vymenil (samocinne bezpecnostni opravy Ubuntu, treba
+    # libc6-dev nebo prekladac), prekladac je odmitne a preklad spadne. Proto se zastarale smazou
+    # a preklad si je vyrobi znovu; trva pak dele, protoze se preklada cely server. Porovnava se
+    # cas zmeny zaznamu souboru (-cnewer): cas obsahu ma balik z doby sveho vzniku, ne instalace.
+    stare=""
+    for pch in $(find "$HD/build" -name 'cmake_pch.hxx.pch' 2>/dev/null); do
+        if [ -n "$(find /usr/include /usr/lib/gcc /usr/lib/clang /usr/lib/llvm-* -type f -cnewer "$pch" -print -quit 2>/dev/null)" ]; then
+            stare="$stare $pch"
+        fi
+    done
+    if [ -n "$stare" ]; then
+        echo "System mezitim vymenil sve hlavicky: herni server se prelozi cely (desitky minut)."
+        rm -f $stare
+    fi
     echo "Prekladam herni server (vypis: $HD/log/aktualizace.log) ..."
     jako_hd bash -c "cd '$HD' && cmake -S azerothcore -B build > log/aktualizace.log 2>&1 && make -C build -j$(nproc) >> log/aktualizace.log 2>&1" \
         || { echo "Preklad herniho serveru selhal, bezi dal stara verze."; tail -20 "$HD/log/aktualizace.log"; exit 1; }
